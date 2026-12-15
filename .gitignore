@@ -1,7 +1,6 @@
 .DS_Store
 .svelte-kit
 .routify
-.astro
 build
 dist
 node_modules

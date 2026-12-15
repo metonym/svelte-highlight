@@ -6,9 +6,9 @@
   "author": "Eric Liu (https://github.com/metonym)",
   "type": "module",
   "scripts": {
-    "dev": "bun --bun astro dev",
-    "build": "bun --bun astro build",
-    "preview": "bun --bun astro preview",
+    "dev": "bun scripts/site/dev.ts",
+    "build": "bun scripts/site/build.ts",
+    "preview": "bun scripts/site/preview.ts",
     "build:lib": "bun scripts/index.ts && bun fmt",
     "package": "bun scripts/npm-package.ts",
     "test:unit": "bun test --parallel tests/*.ts",
@@ -23,12 +23,9 @@
     "fix": "bun fmt && bun lint --fix && svelte-lint --fix",
     "fix:changed": "bun fmt --changed=master && bun lint --changed=master --fix && svelte-lint --changed=master --fix",
     "upgrade-examples": "bun scripts/upgrade-examples.ts",
-    "astro": "astro",
     "playwright": "playwright"
   },
   "devDependencies": {
-    "@astrojs/sitemap": "^3.7.8",
-    "@astrojs/svelte": "^9.1.7",
     "@axe-core/playwright": "^4.14.1",
     "@jridgewell/trace-mapping": "^0.3.31",
     "@playwright/experimental-ct-svelte": "1.58.2",
@@ -37,7 +34,6 @@
     "@types/bun": "^1.4.5",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
-    "astro": "^7.5.1",
     "bivium": "0.4.0",
     "carbon-components-svelte": "^0.114.12",
     "carbon-preprocess-svelte": "^0.15.1",

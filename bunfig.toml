@@ -1,8 +1,12 @@
 # `bun fmt`, `bun lint` and svelte-lint. These replace Biome.
 
+[serve.static]
+# The site's dev server (scripts/site/dev.ts) compiles `.svelte` with these.
+plugins = ["./scripts/site/svelte.ts"]
+
 [lint]
 maxWarnings = 0
-ignorePatterns = ["examples/**", "astro.config.ts"]
+ignorePatterns = ["examples/**"]
 
 # ESLint and typescript-eslint recommended are on by default. These add the
 # stricter checks the project enforces on top.
@@ -131,7 +135,6 @@ ignorePatterns = [
   "**/*.yml",
   "**/*.yaml",
   "examples/**",
-  "astro.config.ts",
   # Written by scripts/build-conformance.ts.
   "spec/corpus.json",
 ]

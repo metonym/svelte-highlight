@@ -4,7 +4,9 @@
   import typescript from "svelte-highlight/languages/typescript";
   import atomOneDark from "svelte-highlight/themes/atom-one-dark";
   import atomOneLight from "svelte-highlight/themes/atom-one-light";
-  import "svelte-highlight/themes/base.css";
+  // Inline: Bun doesn't link a lazy page's CSS, and site-wide this resets
+  // the other pages' theme colors.
+  import baseCss from "svelte-highlight/themes/base.css" with { type: "text" };
 
   const code = `interface User {
   id: number;
@@ -28,6 +30,8 @@ const greet = (user: User): string => {
   $: resolvedMode = mode === "selector" ? selector : mode;
   $: dataTheme = mode === "selector" && darkSelectorOn ? "dark" : undefined;
 </script>
+
+<svelte:head>{@html `<style>${baseCss}</style>`}</svelte:head>
 
 <div class="controls">
   <fieldset>

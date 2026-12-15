@@ -5,7 +5,6 @@
   import { HighlightVirtual } from "svelte-highlight";
   import typescript from "svelte-highlight/languages/typescript";
   import { createSearch, highlightMatches } from "svelte-highlight/search";
-  import "svelte-highlight/search.css";
   import { generateTypeScript } from "./generate-large-code.js";
 
   const LINE_COUNT = 20_000;

@@ -58,7 +58,7 @@ async function replaceOnce(
 }
 
 /** `pattern`'s last capture group must be the slug the lines are sorted by. */
-async function insertImportAlphabetically(
+async function insertAlphabetically(
   path: string,
   pattern: RegExp,
   importLine: string,
@@ -175,28 +175,21 @@ export const ${camelName}PreviewSnippets: ${pascalName}PreviewSnippet[] = [];
 `,
 );
 
-await Bun.write(
-  `www/pages/preview-${name}.astro`,
-  `---
-import LanguagePreview from "@components/LanguagePreview.svelte";
-import Layout from "@layouts/Layout.astro";
----
-
-<Layout title="${displayName} language preview">
-  <LanguagePreview language="${name}" client:idle />
-</Layout>
-`,
+await insertAlphabetically(
+  "www/routes.ts",
+  /^ {2}"?([a-z0-9-]+)"?: "[^"\n]*language preview",$/gm,
+  `  ${/^[a-z]\w*$/.test(name) ? name : JSON.stringify(name)}: "${displayName} language preview",`,
 );
 
 const languagePreviewPath = "www/components/LanguagePreview.svelte";
 
-await insertImportAlphabetically(
+await insertAlphabetically(
   languagePreviewPath,
   /^ {2}import \{ (\w+)PreviewSnippets \} from "@www\/preview\/([a-z0-9-]+)-preview-snippets";$/gm,
   `  import { ${camelName}PreviewSnippets } from "@www/preview/${name}-preview-snippets";`,
 );
 
-await insertImportAlphabetically(
+await insertAlphabetically(
   languagePreviewPath,
   /^ {2}import (\w+) from "svelte-highlight\/languages\/([a-z0-9-]+)";$/gm,
   `  import ${camelName} from "svelte-highlight/languages/${name}";`,
@@ -208,12 +201,6 @@ await replaceOnce(
   `    "${name}": { lang: ${camelName}, snippets: ${camelName}PreviewSnippets },\n  };\n\n  $: ({ lang, snippets } = registry[language]);`,
 );
 
-await replaceOnce(
-  "www/components/globals/Header.svelte",
-  "  };\n\n  $: path = pathname",
-  `    "/preview-${name}": "${displayName} language preview",\n  };\n\n  $: path = pathname`,
-);
-
 console.log(`Scaffolded "${name}" (${displayName}):
   scripts/custom-languages/${name}.js               (new)
   scripts/build-languages.ts                          (CUSTOM_LANGUAGE_NAMES)
@@ -221,9 +208,8 @@ console.log(`Scaffolded "${name}" (${displayName}):
   tests/languages.test.ts                             (language count)
   tests/${name}-language.test.ts                     (new)
   www/preview/${name}-preview-snippets.ts            (new)
-  www/pages/preview-${name}.astro                    (new)
+  www/routes.ts                                       (LANGUAGE_PREVIEWS)
   www/components/LanguagePreview.svelte               (imports + registry)
-  www/components/globals/Header.svelte                (hiddenRoutes)
 
 Next steps:
   1. Fill in the grammar body in scripts/custom-languages/${name}.js.
