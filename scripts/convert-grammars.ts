@@ -89,6 +89,12 @@ function collectSubLanguageDependencies(ir: GrammarIR): string[] {
   return [...names];
 }
 
+/** Names in a highlight.js grammar's `Requires: xml.js, ruby.js` header. */
+function hljsRequires(source: string | undefined): string[] {
+  const line = source?.match(/^\s*Requires:\s*(.+)$/m)?.[1] ?? "";
+  return [...line.matchAll(/([\w-]+)\.js/g)].map((match) => match[1]!);
+}
+
 /** Rewrites each `src/languages/<name>.js` from buildLanguages() as JSON IR. */
 export async function convertGrammars() {
   console.time("convert grammars");
@@ -167,24 +173,29 @@ export async function convertGrammars() {
       let irJson = JSON.stringify(moduleExport);
       minifiedBytes += irJson.length;
 
-      // Custom grammars import their sublanguage deps for registerAll.
+      // Deps are imported so registerAll can register them. Custom grammars
+      // list every sublanguage. hljs grammars list only their `Requires:`
+      // header, since the optional ones (pgsql's 12, javascript <-> xml)
+      // would pull in large grammars or form an import cycle.
       let importLines = "";
-      if (entry.kind === "custom") {
-        const depEntries = collectSubLanguageDependencies(ir)
-          .map((name) => entryByName.get(name))
-          .filter((depEntry) => depEntry !== undefined);
-        if (depEntries.length > 0) {
-          const depModuleNames = depEntries.map(
-            (depEntry) => depEntry.moduleName,
-          );
-          importLines = depEntries
-            .map(
-              (depEntry) =>
-                `import ${depEntry.moduleName} from "./${depEntry.name}.js";\n`,
-            )
-            .join("");
-          irJson = `${irJson.slice(0, -1)},"dependencies":[${depModuleNames.join(",")}]}`;
-        }
+      const depNames =
+        entry.kind === "custom"
+          ? collectSubLanguageDependencies(ir)
+          : hljsRequires(hljsSources.get(entry.name));
+      const depEntries = depNames
+        .map((name) => entryByName.get(name))
+        .filter((depEntry) => depEntry !== undefined);
+      if (depEntries.length > 0) {
+        const depModuleNames = depEntries.map(
+          (depEntry) => depEntry.moduleName,
+        );
+        importLines = depEntries
+          .map(
+            (depEntry) =>
+              `import ${depEntry.moduleName} from "./${depEntry.name}.js";\n`,
+          )
+          .join("");
+        irJson = `${irJson.slice(0, -1)},"dependencies":[${depModuleNames.join(",")}]}`;
       }
 
       const banner = entry.kind === "hljs" ? licenseBanner(entry.name) : "";
