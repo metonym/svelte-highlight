@@ -1,3 +1,5 @@
+// A pure re-export, which sideEffects lets bivium skip.
+// @depends-on src/static.js
 import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import { highlightStatic } from "../src/static.js";
 

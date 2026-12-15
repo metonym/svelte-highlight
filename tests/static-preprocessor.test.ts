@@ -1,3 +1,5 @@
+// A pure re-export, which sideEffects lets bivium skip.
+// @depends-on src/static.js
 import { compile, preprocess } from "svelte/compiler";
 import { highlightStatic } from "../src/static.js";
 
