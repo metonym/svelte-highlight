@@ -19,10 +19,12 @@ async function compileForServer() {
   });
 
   // Written alongside the component (not in tests/) so its relative imports
-  // (e.g. "./tokenized-document.js") resolve.
+  // (e.g. "./tokenized-document.js") resolve. The name is unique to this
+  // file: under `bun test --parallel`, markdown-stream-ssr.test.ts writes
+  // and deletes its own HighlightStream copy at the same time.
   const outPath = path.join(
     import.meta.dir,
-    "../src/.tmp-highlight-stream.server.js",
+    "../src/.tmp-highlight-stream-virtualize.server.js",
   );
   fs.writeFileSync(outPath, js.code);
   try {
