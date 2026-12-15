@@ -18,7 +18,7 @@
   line-height: 1.34;
   letter-spacing: 0.32px;
   border-radius: 0.25rem;
-  background: var(--cds-ui-03);
+  background: var(--cds-layer-accent-01);
   padding: 0 0.5rem;
 }
 
@@ -43,19 +43,17 @@ li > .code {
 }
 
 .text-02 {
-  color: var(--cds-text-02);
+  color: var(--cds-text-secondary);
 }
 
 .body-short-01 {
-  font-family: var(--cds-body-short-01-font-family);
-  font-weight: var(--cds-body-short-01-font-weight);
-  font-size: var(--cds-body-short-01-font-size);
-  line-height: var(--cds-body-short-01-line-height);
-  letter-spacing: var(--cds-body-short-01-letter-spacing);
+  font-weight: var(--cds-body-compact-01-font-weight);
+  font-size: var(--cds-body-compact-01-font-size);
+  line-height: var(--cds-body-compact-01-line-height);
+  letter-spacing: var(--cds-body-compact-01-letter-spacing);
 }
 
 .label-01 {
-  font-family: var(--cds-label-01-font-family);
   font-weight: var(--cds-label-01-font-weight);
   font-size: var(--cds-label-01-font-size);
   line-height: var(--cds-label-01-line-height);
@@ -73,7 +71,7 @@ hr {
   margin-top: var(--cds-spacing-05);
   margin-bottom: var(--cds-spacing-05);
   border: 0;
-  border-bottom: 1px solid var(--cds-ui-03);
+  border-bottom: 1px solid var(--cds-layer-accent-01);
 }
 
 .hidden {
