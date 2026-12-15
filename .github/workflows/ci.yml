@@ -105,6 +105,11 @@ jobs:
       - name: Run typecheck
         run: bun test:types
 
+      # bun check skips .svelte files, so this checks the built package's
+      # .svelte.d.ts files the way an app would import them.
+      - name: Run package typecheck
+        run: bun test:package-types
+
       - name: Run perf budgets
         if: needs.plan.outputs.perf != 'none'
         env:

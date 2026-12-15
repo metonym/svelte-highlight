@@ -16,8 +16,8 @@ export default {
       run: "bun test {files}",
       root: "tests",
       wiring: BUILD,
-      // The e2e suite's files, and a page that imports `package/` for a
-      // manual check.
+      // The e2e suite's files, and the package type test, which
+      // `test:package-types` checks against the built `package/`.
       nonInputs: ["tests/e2e/**", "tests/SvelteHighlightPackage.test.svelte"],
       // `bun test` runs the code; `test:types` checks the types on its own.
       types: false,
