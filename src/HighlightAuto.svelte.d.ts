@@ -33,7 +33,8 @@ export type HighlightAutoEvents = {
      * Runner-up candidate and its relevance score; `undefined` when no other
      * candidate scored above zero.
      */
-    secondBest?: { language: string | undefined; relevance: number };
+    secondBest?:
+      { language: string | undefined; relevance: number } | undefined;
   }>;
 };
 

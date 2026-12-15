@@ -41,7 +41,7 @@ export interface TokenStylerOptions {
    * Text color for themes that leave `.hljs` uncolored or use
    * `currentColor`, standing in for the page's color.
    */
-  color?: string;
+  color?: string | undefined;
 }
 
 /**

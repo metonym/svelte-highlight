@@ -25,7 +25,10 @@ export type MarkdownStreamProps = HTMLAttributes<HTMLDivElement> & {
   resolveLanguage?: (
     lang: string | undefined,
     segment: FenceSegment,
-  ) => LanguageType<string> | Promise<LanguageType<string>> | undefined;
+  ) =>
+    | LanguageType<string>
+    | Promise<LanguageType<string> | undefined>
+    | undefined;
 
   /**
    * Show a blinking caret in the open fence while streaming.

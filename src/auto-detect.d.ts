@@ -16,7 +16,7 @@ export interface LazyAutoOptions {
    * Detect among these grammars only, and skip the fingerprint step.
    * Use canonical names (`"javascript"`, not `"js"`).
    */
-  languageNames?: (LanguageName | (string & {}))[];
+  languageNames?: (LanguageName | (string & {}))[] | undefined;
 
   /**
    * Registry to load grammars into and detect with.
