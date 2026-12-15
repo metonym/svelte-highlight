@@ -7,6 +7,8 @@
  *   `index.html`, which the client hydrates.
  * - The HighlightDiff preview's git data, the sitemap and `www/public/`
  *   are written next to the pages.
+ *
+ * The bundles and the git data build at the same time.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +16,7 @@ import { styleText } from "node:util";
 import type { BunPlugin } from "bun";
 import { optimizeCarbonBun } from "carbon-preprocess-svelte";
 import { svelte } from "svelte-bun";
-import { DIFF_DATA_PREFIX, diffDataFiles } from "./diff-data.ts";
+import { step, summary, time } from "./report.ts";
 import { options, ROOT } from "./svelte.ts";
 
 const SITE = "https://svhe.onrender.com";
@@ -42,44 +44,81 @@ const cssAsText: BunPlugin = {
 const start = performance.now();
 process.env.SITE_BUILD_TIME ??= new Date().toLocaleString();
 fs.rmSync(OUTDIR, { recursive: true, force: true });
+fs.rmSync(SERVER_OUTDIR, { recursive: true, force: true });
+console.log(styleText("bold", "Building the site"));
 
 // As under Astro, only the CSS is pruned. optimizeComponents reprints a
 // script's `<\/script>` escape as `</script>`, which ends the script early.
-const carbon = optimizeCarbonBun({ root: ROOT, optimizeComponents: false });
-
-const client = await Bun.build({
-  entrypoints: [path.join(ROOT, "www/index.html")],
+const carbon = optimizeCarbonBun({
   root: ROOT,
-  outdir: OUTDIR,
-  publicPath: "/",
-  target: "browser",
-  splitting: true,
-  minify: true,
-  metafile: true,
-  naming: {
-    entry: "[name].[ext]",
-    chunk: "_assets/[name]-[hash].[ext]",
-    asset: "_assets/[name]-[hash].[ext]",
+  optimizeComponents: false,
+  optimizeCss: { silent: true },
+});
+
+const outputs = (build: Bun.BuildOutput) => `${build.outputs.length} files`;
+
+const client = step(
+  "Client bundle",
+  async () => {
+    const build = await Bun.build({
+      entrypoints: [path.join(ROOT, "www/index.html")],
+      root: ROOT,
+      outdir: OUTDIR,
+      publicPath: "/",
+      target: "browser",
+      splitting: true,
+      minify: true,
+      metafile: true,
+      naming: {
+        entry: "[name].[ext]",
+        chunk: "_assets/[name]-[hash].[ext]",
+        asset: "_assets/[name]-[hash].[ext]",
+      },
+      plugins: [carbon, svelte({ ...options, production: true })],
+    });
+    await carbon.pruneBuild(build);
+    return build;
   },
-  plugins: [carbon, svelte({ ...options, production: true })],
-});
-await carbon.pruneBuild(client);
+  outputs,
+);
 
-fs.rmSync(SERVER_OUTDIR, { recursive: true, force: true });
-const server = await Bun.build({
-  entrypoints: [path.join(ROOT, "www/prerender.ts")],
-  root: ROOT,
-  outdir: SERVER_OUTDIR,
-  target: "bun",
-  splitting: true,
-  plugins: [
-    cssAsText,
-    svelte({ ...options, production: true, side: "server" }),
-  ],
-});
+const server = step(
+  "Server bundle",
+  () =>
+    Bun.build({
+      entrypoints: [path.join(ROOT, "www/prerender.ts")],
+      root: ROOT,
+      outdir: SERVER_OUTDIR,
+      target: "bun",
+      splitting: true,
+      plugins: [
+        cssAsText,
+        svelte({ ...options, production: true, side: "server" }),
+      ],
+    }),
+  outputs,
+);
+
+// A subprocess, so its synchronous git calls don't block the bundles.
+const diffData = step(
+  "Git diff data",
+  async () => {
+    const child = Bun.spawn(
+      ["bun", path.join(import.meta.dirname, "diff-data.ts"), OUTDIR],
+      { stdout: "pipe", stderr: "inherit" },
+    );
+    const files = await new Response(child.stdout).text();
+    if ((await child.exited) !== 0) throw new Error("diff-data.ts failed");
+    return Number(files);
+  },
+  (files) => `${files} files`,
+);
+
+const [, built] = await Promise.all([client, server]);
+
 const { ROUTES, renderRoute }: typeof import("../../www/prerender.ts") =
   await import(
-    server.outputs.find((output) => output.kind === "entry-point")!.path
+    built.outputs.find((output) => output.kind === "entry-point")!.path
   );
 
 const shellFile = path.join(OUTDIR, "index.html");
@@ -87,23 +126,22 @@ const shell = fs.readFileSync(shellFile, "utf8");
 if (!shell.includes(APP_TARGET))
   throw new Error(`index.html has no ${APP_TARGET}`);
 
-await Promise.all(
-  ROUTES.map(async (route) => {
-    const { head, body } = await renderRoute(route);
-    const html = shell
-      .replace("</head>", () => `${head}</head>`)
-      .replace(APP_TARGET, () => `<div id="app">${body}</div>`);
-    const file = path.join(OUTDIR, route.path, "index.html");
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, html);
-  }),
+await step(
+  "Prerender",
+  () =>
+    Promise.all(
+      ROUTES.map(async (route) => {
+        const { head, body } = await renderRoute(route);
+        const html = shell
+          .replace("</head>", () => `${head}</head>`)
+          .replace(APP_TARGET, () => `<div id="app">${body}</div>`);
+        const file = path.join(OUTDIR, route.path, "index.html");
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, html);
+      }),
+    ),
+  (pages) => `${pages.length} pages`,
 );
-
-for (const [name, data] of diffDataFiles()) {
-  const file = path.join(OUTDIR, DIFF_DATA_PREFIX, name);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(data));
-}
 
 fs.writeFileSync(
   path.join(OUTDIR, "sitemap.xml"),
@@ -114,7 +152,9 @@ fs.writeFileSync(
 
 fs.cpSync(path.join(ROOT, "www/public"), OUTDIR, { recursive: true });
 
-const seconds = ((performance.now() - start) / 1000).toFixed(2);
+await diffData;
+
+console.log(`\n${summary(OUTDIR)}\n`);
 console.log(
-  `${styleText("green", "✓")} Built build/ in ${seconds} s: ${ROUTES.length} pages, ${client.outputs.length} assets`,
+  `${styleText("green", "✓")} Built build/ in ${time(performance.now() - start)}`,
 );

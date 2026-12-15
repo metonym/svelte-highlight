@@ -1,7 +1,10 @@
 /**
  * The HighlightDiff preview's git data, as the JSON files it fetches from
- * `/diff-data/`: written by the build, and served by the dev server.
+ * `/diff-data/`: served by the dev server, and written by
+ * `bun scripts/site/diff-data.ts <outdir>`, which the build runs.
  */
+import fs from "node:fs";
+import path from "node:path";
 import {
   commitFiles,
   listCommits,
@@ -45,4 +48,18 @@ export function diffDataFiles(): [string, unknown][] {
       commitFiles(commit.sha),
     ]),
   ];
+}
+
+if (import.meta.main) {
+  const outdir = process.argv[2];
+  if (!outdir) throw new Error("usage: bun scripts/site/diff-data.ts <outdir>");
+  const files = diffDataFiles();
+  fs.mkdirSync(path.join(outdir, DIFF_DATA_PREFIX), { recursive: true });
+  for (const [name, data] of files) {
+    fs.writeFileSync(
+      path.join(outdir, DIFF_DATA_PREFIX, name),
+      JSON.stringify(data),
+    );
+  }
+  console.log(files.length);
 }
