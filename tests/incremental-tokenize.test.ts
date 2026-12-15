@@ -409,6 +409,8 @@ describe("reparseIncremental windowed scans", () => {
         }
       }
       assertEditSequenceMatchesOneShot(language, versions);
-    });
+      // 97 full re-parses of a 1,500-line doc: about 1.3 s locally, and over
+      // 5 s on a busy CI runner.
+    }, 20_000);
   }
 });
