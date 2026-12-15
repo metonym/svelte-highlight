@@ -1,5 +1,6 @@
-// Wraps any import() failure (typo or failed chunk fetch): validating names
-// up front would require importing the whole grammar catalog.
+import { LOADERS } from "./languages/loaders.js";
+
+// Wraps an unknown name and any import() failure, such as a failed chunk fetch.
 export class LanguageLoadError extends Error {
   /**
    * @param {string} name
@@ -18,7 +19,10 @@ export class LanguageLoadError extends Error {
  */
 export async function loadLanguage(name) {
   try {
-    const module = await import(`./languages/${name}.js`);
+    // Literal import() calls, since Bun doesn't split a template-literal one.
+    const load = Object.hasOwn(LOADERS, name) ? LOADERS[name] : undefined;
+    if (!load) throw new TypeError("Not a grammar");
+    const module = await load();
     return module.default;
   } catch (cause) {
     throw new LanguageLoadError(name, { cause });

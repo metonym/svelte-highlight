@@ -99,13 +99,6 @@ export default {
       "scripts/build-styles.ts",
       "scripts/custom-styles/**",
     ],
-    // `loadLanguage(name)` imports any generated grammar by name.
-    "src/load-language.js": [
-      "scripts/build-languages.ts",
-      "scripts/convert-grammars.ts",
-      "scripts/custom-languages/**",
-      "scripts/hljs-patches/**",
-    ],
   },
   reads: {
     "tests/*.test.ts": "tests/__snapshots__/$1.test.ts.snap",
@@ -165,12 +158,12 @@ export default {
     "tests/theme-fidelity.test.ts",
     "tests/theme-role-map-fidelity.test.ts",
     "tests/worker.test.ts",
+    // Imports a bundle it builds into a temp directory.
+    "tests/load-language.test.ts",
     // Imports the three modules it guards by path, named with `@depends-on`.
     "tests/perf-regression-guards.test.ts",
     // Imports a chunk URL in the browser.
     "tests/e2e/e2e.test.ts",
-    // Imports any generated grammar, as `edges` declares.
-    "src/load-language.js",
     // Imports the path its caller passes.
     "src/preprocessor.js",
     "scripts/utils/inline-css-urls.ts",
