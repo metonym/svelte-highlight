@@ -28,7 +28,7 @@
         "postcss-inline-css-vars": "^0.1.0",
         "postcss-merge-rules": "^9.1.5",
         "svelte": "^5.61.0",
-        "svelte-bun": "^0.2.1",
+        "svelte-bun": "^0.11.0",
         "svelte-lint": "^0.4.2",
         "vite": "^7.3.8",
       },
@@ -785,7 +785,7 @@
 
     "svelte": ["svelte@5.61.0", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@jridgewell/sourcemap-codec": "^1.6.0", "@sveltejs/acorn-typescript": "^1.0.13", "@types/estree": "^1.0.9", "acorn": "^8.18.0", "aria-query": "5.3.1", "axobject-query": "^4.1.0", "clsx": "^2.1.1", "devalue": "^6.0.4", "esm-env": "^1.2.1", "esrap": "^2.4.2", "is-reference": "^3.0.3", "locate-character": "^3.0.0", "magic-string": "^0.30.11", "zimmerframe": "^1.1.2" } }, "sha512-XRrFBqxmxrG3E/XYjxjq0fplc+fjIS//mR6+3jJqybxWoClOMQ+zmByv/j1nY5oLwLfTvZCzBjbMCDLq5wdNUA=="],
 
-    "svelte-bun": ["svelte-bun@0.2.1", "", { "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-S2UyOryAUFcH19bKNTaratpcgk/qQgTRSbbk8fKI8XtGM0wnglMlw/X90uUh2bsP9+jDKu9vPpDf6D0R6FeKmA=="],
+    "svelte-bun": ["svelte-bun@0.11.0", "", { "peerDependencies": { "svelte": "^3.0.0 || ^4.0.0 || ^5.0.0" } }, "sha512-xOWTumamNTIUSsEqCuedmMT68tom+IfmNg8tMWl65ZGcGkacfghUzlspSDExp2dD0hGH1wvFdnrhrb89qWoh2w=="],
 
     "svelte-lint": ["svelte-lint@0.4.2", "", { "bin": { "svelte-lint": "cli.js" } }, "sha512-XNJN0aUAFYKWmRD7yPVBXBwLmMarRTL/yQDdboLS2qOMgzDUg9mJCsxh4gtzuWiXKxqmqgtm5AjuZJrLXvh5lw=="],
 

@@ -11,7 +11,7 @@
     "preview": "bun --bun astro preview",
     "build:lib": "bun scripts/index.ts && bun fmt",
     "package": "bun scripts/npm-package.ts",
-    "test:unit": "bun test tests/*.ts",
+    "test:unit": "bun test --parallel tests/*.ts",
     "test:e2e": "bunx playwright test",
     "test:static-app": "bun run build:lib && bun run package && cd tests/e2e/static-app && bun install && bun run test",
     "test:types": "bun check && bun check -p tsconfig.core.json",
@@ -48,7 +48,7 @@
     "postcss-inline-css-vars": "^0.1.0",
     "postcss-merge-rules": "^9.1.5",
     "svelte": "^5.61.0",
-    "svelte-bun": "^0.2.1",
+    "svelte-bun": "^0.11.0",
     "svelte-lint": "^0.4.2",
     "vite": "^7.3.8"
   },
