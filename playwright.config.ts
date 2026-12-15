@@ -4,7 +4,9 @@ import { svelte, vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 
 export default defineConfig({
   testDir: "tests/e2e",
-  timeout: 10_000,
+  // macOS runners vary up to 3x in speed: the same chromium suite took 7 min
+  // on one run and 20 min on another. 10 s is enough locally but not there.
+  timeout: process.env.CI ? 30_000 : 10_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // A worker's first test on a cold CI runner sometimes spends its whole
