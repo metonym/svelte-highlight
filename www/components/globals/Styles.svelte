@@ -2,6 +2,7 @@
   import CodeSnippet from "@components/CodeSnippet.svelte";
   import ListSearch from "@components/ListSearch.svelte";
   import ScopedStyle from "@components/ScopedStyle.svelte";
+  import { renderInBatches } from "@components/render-in-batches.js";
   import scopedStylesUrl from "@www/data/scoped-styles.css" with { type: "file" };
   import styles from "@www/data/styles.json";
   import {
@@ -21,6 +22,7 @@
 
   let useCdnImport = false;
   let customOnly = false;
+  const rendered = renderInBatches(styles.length);
 </script>
 
 <!-- All 356 themes, 680 kB: only this page needs more than the preview set. -->
@@ -71,7 +73,7 @@
           </StructuredListRow>
         </StructuredListHead>
         <StructuredListBody>
-          {#each styles as style (style.name)}
+          {#each filteredIds.size < styles.length ? styles : styles.slice(0, $rendered) as style (style.name)}
             <StructuredListRow
               class={filteredIds.has(style.name) &&
               (!customOnly || style.custom)
