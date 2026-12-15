@@ -1,6 +1,6 @@
 # Supported Styles
 
-> 348 styles: 258 exported from highlight.js@11.12.0, 90 custom styles added by svelte-highlight
+> 356 styles: 266 exported from highlight.js@11.13.0, 90 custom styles added by svelte-highlight
 
 ## 1c-light (`_1cLight`)
 
@@ -3172,6 +3172,28 @@
 </script>
 ```
 
+## github-adaptive (`githubAdaptive`)
+
+**Injected Styles**
+
+```html
+<script>
+  import githubAdaptive from "svelte-highlight/styles/github-adaptive";
+</script>
+
+<svelte:head>
+  {@html githubAdaptive}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/github-adaptive.css";
+</script>
+```
+
 ## github-dark (`githubDark`)
 
 **Injected Styles**
@@ -3991,6 +4013,28 @@
 ```html
 <script>
   import "svelte-highlight/styles/ia-light.css";
+</script>
+```
+
+## ice (`ice`)
+
+**Injected Styles**
+
+```html
+<script>
+  import ice from "svelte-highlight/styles/ice";
+</script>
+
+<svelte:head>
+  {@html ice}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/ice.css";
 </script>
 ```
 
@@ -5016,6 +5060,94 @@
 </script>
 ```
 
+## night-coder-ash (`nightCoderAsh`)
+
+**Injected Styles**
+
+```html
+<script>
+  import nightCoderAsh from "svelte-highlight/styles/night-coder-ash";
+</script>
+
+<svelte:head>
+  {@html nightCoderAsh}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/night-coder-ash.css";
+</script>
+```
+
+## night-coder-charcoal (`nightCoderCharcoal`)
+
+**Injected Styles**
+
+```html
+<script>
+  import nightCoderCharcoal from "svelte-highlight/styles/night-coder-charcoal";
+</script>
+
+<svelte:head>
+  {@html nightCoderCharcoal}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/night-coder-charcoal.css";
+</script>
+```
+
+## night-coder-ember (`nightCoderEmber`)
+
+**Injected Styles**
+
+```html
+<script>
+  import nightCoderEmber from "svelte-highlight/styles/night-coder-ember";
+</script>
+
+<svelte:head>
+  {@html nightCoderEmber}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/night-coder-ember.css";
+</script>
+```
+
+## night-coder-flame (`nightCoderFlame`)
+
+**Injected Styles**
+
+```html
+<script>
+  import nightCoderFlame from "svelte-highlight/styles/night-coder-flame";
+</script>
+
+<svelte:head>
+  {@html nightCoderFlame}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/night-coder-flame.css";
+</script>
+```
+
 ## night-owl (`nightOwl`)
 
 **Injected Styles**
@@ -5299,6 +5431,28 @@
 ```html
 <script>
   import "svelte-highlight/styles/panda-syntax-light.css";
+</script>
+```
+
+## paper (`paper`)
+
+**Injected Styles**
+
+```html
+<script>
+  import paper from "svelte-highlight/styles/paper";
+</script>
+
+<svelte:head>
+  {@html paper}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/paper.css";
 </script>
 ```
 
@@ -6713,6 +6867,28 @@
 ```html
 <script>
   import "svelte-highlight/styles/tango.css";
+</script>
+```
+
+## tears-of-the-wild (`tearsOfTheWild`)
+
+**Injected Styles**
+
+```html
+<script>
+  import tearsOfTheWild from "svelte-highlight/styles/tears-of-the-wild";
+</script>
+
+<svelte:head>
+  {@html tearsOfTheWild}
+</svelte:head>
+```
+
+**CSS StyleSheet**
+
+```html
+<script>
+  import "svelte-highlight/styles/tears-of-the-wild.css";
 </script>
 ```
 

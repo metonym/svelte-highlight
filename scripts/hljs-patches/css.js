@@ -30,12 +30,6 @@ function register(hljs) {
   if (!match?.[1]) throw new Error("css patch: attribute pattern changed");
   const names = new Set(match[1].split("|"));
   const added = [
-    // Anchor positioning
-    "anchor-scope",
-    "position-area",
-    "position-try",
-    "position-try-fallbacks",
-    "position-try-order",
     // Sizing and layout
     "interpolate-size",
     "reading-flow",
@@ -55,7 +49,6 @@ function register(hljs) {
     "caret-animation",
     "dynamic-range-limit",
     "object-view-box",
-    "view-transition-class",
   ].filter((name) => !names.has(name));
   if (added.length === 0) throw new Error("css patch: nothing left to add");
 

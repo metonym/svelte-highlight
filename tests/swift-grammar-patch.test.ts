@@ -48,7 +48,7 @@ describe("swift grammar patch", () => {
     expect(html).toContain(
       '<span class="hljs-keyword">sending</span> <span class="hljs-type">Int</span>',
     );
-    expect(html).toContain("obj.sending");
+    expect(html).toContain('obj.<span class="hljs-property">sending</span>');
     expect(html).not.toContain('.<span class="hljs-keyword">sending</span>');
   });
 

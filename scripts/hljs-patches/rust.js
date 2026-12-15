@@ -53,15 +53,13 @@ function register(hljs) {
   if (!quoteString) throw new Error("rust patch: quote string mode not found");
   quoteString.begin = /[bc]?"/;
 
-  const rawString = contains
-    .flatMap((mode) => mode.variants ?? [])
-    .find(
-      (variant) =>
-        variant.begin instanceof RegExp &&
-        variant.begin.source.startsWith('b?r(#*)"'),
-    );
+  // END_SAME_AS_BEGIN mode, shared with the attribute modes.
+  const rawString = contains.find(
+    (mode) =>
+      mode.begin instanceof RegExp && mode.begin.source === 'b?r(#{0,255})"',
+  );
   if (!rawString) throw new Error("rust patch: raw string mode not found");
-  rawString.begin = /[bc]?r(#*)"(.|\n)*?"\1(?!#)/;
+  rawString.begin = /[bc]?r(#{0,255})"/;
 
   return lang;
 }

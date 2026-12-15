@@ -44,18 +44,21 @@ function register(hljs) {
     "(?:\\bnonisolated\\(unsafe\\)\\B|\\bnonisolated\\(nonsending\\)\\B|#(?:Preview|expect|require)\\b|",
   );
 
-  // KEYWORD_GUARD: `\.(?:actor|any|...)` consumes `.keyword` so member access
-  // isn't styled as a keyword. Keep `.sending` covered too.
+  // KEYWORD_PROP_GUARD: `[/\./, "(?:\bactor\b|...)", lookahead]` styles
+  // `.keyword` as a property instead of a keyword. Keep `.sending` covered.
   const keywordGuard = contains.find(
     (mode) =>
-      mode.relevance === 0 &&
-      mode.className === undefined &&
-      typeof mode.match === "string" &&
-      mode.match.startsWith("\\.(?:actor|"),
+      Array.isArray(mode.match) &&
+      mode.scope?.[2] === "property" &&
+      typeof mode.match[1] === "string" &&
+      mode.match[1].startsWith("(?:\\bactor\\b|"),
   );
   if (!keywordGuard)
     throw new Error("swift patch: keyword guard mode not found");
-  keywordGuard.match = keywordGuard.match.replace("\\.(?:", "\\.(?:sending|");
+  keywordGuard.match[1] = keywordGuard.match[1].replace(
+    "(?:",
+    "(?:\\bsending\\b|",
+  );
 
   return lang;
 }

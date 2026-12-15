@@ -520,6 +520,11 @@ exports[`style augmentations 1`] = `
   {
     "deadDeclarationsRemoved": 0,
     "gapsFilled": 4,
+    "name": "github-adaptive",
+  },
+  {
+    "deadDeclarationsRemoved": 0,
+    "gapsFilled": 4,
     "name": "github-dark",
   },
   {
@@ -529,7 +534,7 @@ exports[`style augmentations 1`] = `
   },
   {
     "deadDeclarationsRemoved": 0,
-    "gapsFilled": 6,
+    "gapsFilled": 8,
     "name": "gml",
   },
   {
@@ -684,6 +689,11 @@ exports[`style augmentations 1`] = `
   },
   {
     "deadDeclarationsRemoved": 0,
+    "gapsFilled": 1,
+    "name": "ice",
+  },
+  {
+    "deadDeclarationsRemoved": 0,
     "gapsFilled": 6,
     "name": "icy-dark",
   },
@@ -829,6 +839,26 @@ exports[`style augmentations 1`] = `
   },
   {
     "deadDeclarationsRemoved": 0,
+    "gapsFilled": 1,
+    "name": "night-coder-ash",
+  },
+  {
+    "deadDeclarationsRemoved": 0,
+    "gapsFilled": 1,
+    "name": "night-coder-charcoal",
+  },
+  {
+    "deadDeclarationsRemoved": 0,
+    "gapsFilled": 1,
+    "name": "night-coder-ember",
+  },
+  {
+    "deadDeclarationsRemoved": 0,
+    "gapsFilled": 1,
+    "name": "night-coder-flame",
+  },
+  {
+    "deadDeclarationsRemoved": 0,
     "gapsFilled": 2,
     "name": "night-owl",
   },
@@ -886,6 +916,11 @@ exports[`style augmentations 1`] = `
     "deadDeclarationsRemoved": 1,
     "gapsFilled": 0,
     "name": "panda-syntax-dark",
+  },
+  {
+    "deadDeclarationsRemoved": 0,
+    "gapsFilled": 1,
+    "name": "paper",
   },
   {
     "deadDeclarationsRemoved": 0,
