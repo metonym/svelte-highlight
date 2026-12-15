@@ -66,7 +66,7 @@ export type HighlightStreamProps = HTMLAttributes<HTMLPreElement> & {
    * `CodeWindow`, the window's `title` or `label` is the default.
    * @default "Code"
    */
-  label?: string;
+  label?: string | undefined;
 
   /**
    * Width of the blinking caret.

@@ -10,9 +10,9 @@ export interface HighlightTokensBlock {
   /** The scope-event stream the lines come from. */
   events: ScopeEvent[];
   /** The theme's text color, or `color`. */
-  foreground?: string;
+  foreground?: string | undefined;
   /** The theme's background. */
-  background?: string;
+  background?: string | undefined;
 }
 
 export interface HighlightTokensProps {

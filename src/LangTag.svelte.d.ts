@@ -13,10 +13,10 @@ export type LangTagProps = HTMLAttributes<HTMLPreElement> &
     highlighted: string;
 
     /** Language name. @default "plaintext" */
-    languageName?: LanguageName | (string & {});
+    languageName?: LanguageName | (string & {}) | undefined;
 
     /** Bindable `<code>` element. Set after mount. */
-    codeElement?: HTMLElement;
+    codeElement?: HTMLElement | undefined;
   };
 
 export type LangTagEvents = {};

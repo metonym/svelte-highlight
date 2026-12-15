@@ -1,9 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": {
-    // The public .svelte.d.ts props don't accept `undefined` yet, and the
-    // components forward optional props as-is.
-    "exactOptionalPropertyTypes": false
-  },
   "include": ["src/**/*.svelte"]
 }
