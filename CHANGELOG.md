@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.28.0](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.0) - 2026-12-15
+
+**Features**
+
+- upgrade highlight.js to 11.13.0, which adds the `github-adaptive`, `ice`, `paper`, `tears-of-the-wild` and four `night-coder-*` styles and fixes ReDoS in about 20 grammars; Coq is now named Rocq, with a `rocq` alias ([#668](https://github.com/metonym/svelte-highlight/issues/668))
+- keep `light-dark()` colors in a `ThemePalette`, so `github-adaptive` has a background and follows the page's color scheme ([#668](https://github.com/metonym/svelte-highlight/issues/668))
+- convert highlight.js 11.13's Markdown and YAML callbacks in the engine instead of dropping them, so fences, links, anchors and long keys highlight as they do upstream ([#668](https://github.com/metonym/svelte-highlight/issues/668))
+
+**Fixes**
+
+- `loadLanguage` imports each grammar by a literal path, so it works in apps bundled with Bun, which threw `LanguageLoadError` for every name ([#676](https://github.com/metonym/svelte-highlight/issues/676))
+- let optional props and event fields accept `undefined`, so apps with `exactOptionalPropertyTypes` can pass a value that may be undefined, such as `label={maybeLabel}` ([#674](https://github.com/metonym/svelte-highlight/issues/674))
+
 ## [7.27.1](https://github.com/metonym/svelte-highlight/releases/tag/v7.27.1) - 2026-11-26
 
 **Fixes**
