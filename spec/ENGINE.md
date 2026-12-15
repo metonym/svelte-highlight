@@ -79,8 +79,9 @@ A state is one mode of the tokenizer: the top level, a string, a comment, a func
 | `endWrapScope` | Like `wrapScope`, for the `end` match. |
 | `endCaptureScopes` | Like `captureScopes`, for the `end` match. |
 | `endSameAsBegin` | `end` only matches when its group 1 equals the `begin` match's group 1 (heredocs). |
+| `endAtLeastBegin` | `end` only matches when its group 1 is at least as long as the `begin` match's group 1 (Markdown fences). |
 | `starts` | Index of a state to enter right after this one ends. |
-| `onlyAtInputStart`, `notAfterDot`, `xmlTagGuard`, `letterBoundaryGuard`, `beginWordSet` | Extra conditions on a `begin` match. See [Guards](#guards). |
+| `onlyAtInputStart`, `notAfterDot`, `xmlTagGuard`, `letterBoundaryGuard`, `beginWordSet`, `lineBefore`, `runLimit`, `linkGuard` | Extra conditions on a `begin` match. See [Guards](#guards). |
 
 ### Patterns
 
@@ -94,7 +95,7 @@ Positions and lengths in this document count UTF-16 code units, as JavaScript st
 
 The tokenizer keeps:
 
-- a stack of frames, each a state plus the position its `begin` matched at and, for `endSameAsBegin`, its group 1. It starts with state `0`.
+- a stack of frames, each a state plus the position its `begin` matched at and, for `endSameAsBegin` and `endAtLeastBegin`, its group 1. It starts with state `0`.
 - `pos`, the position up to which input is consumed.
 - a text buffer: consumed input not yet emitted.
 - `relevance`, starting at 0, and a count of hits per keyword.
@@ -186,10 +187,15 @@ A `begin` candidate also has to pass the first of these that its state sets:
 | `xmlTagGuard` | The match (`<Name`) is a real tag and not a type parameter. See below. |
 | `letterBoundaryGuard` | The match is at position 0, or the character before it is a digit or `_`. |
 | `beginWordSet` | The matched text is one of the listed words. |
+| `lineBefore` | Take the `window` characters before the match, and keep the part after the last `\n`. `pattern` matches it. |
+| `runLimit` | Count the characters before the match that match `chars`, back to the first one that doesn't. That count plus the match length is at most `max`. |
+| `linkGuard` | A Markdown link of the given kind completes later on the same line. See below. |
 
 For `xmlTagGuard`, look at the character after the match. The match is not a tag when that character is `<` or `,`. Nor when it is `>` and `</Name` doesn't occur later. Nor when the text after the match starts with optional whitespace and `=`, or with whitespace, `extends` and whitespace. Otherwise it is a tag.
 
-For `endSameAsBegin`, an `end` candidate has to have the same group 1 as the frame's `begin` match.
+For `linkGuard`, scan from the match to the end of its line (`\n`, `\r`, U+2028 or U+2029). A `]` followed by `[` is a `reference` separator. A `]` followed by `(` is an `any` separator. It is also `absolute` when the text after `(` starts with a URL scheme (`data:`, `javascript:`, `mailto:`, or a letter, then letters, digits, `+`, `.` or `-`, then `://`), and `relative` when it starts with `.`, `/`, `?`, `&` or `#`. A separator completes at the next `]` for `reference`, and at the next `)` for the others. The match passes when the last completed separator of its kind is at least 2 characters after the match, or 1 for `any`.
+
+For `endSameAsBegin`, an `end` candidate has to have the same group 1 as the frame's `begin` match. For `endAtLeastBegin`, its group 1 has to be at least as long.
 
 ### Embedded languages
 

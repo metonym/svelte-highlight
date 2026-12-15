@@ -40,6 +40,14 @@ export interface GrammarState {
   xmlTagGuard?: boolean;
   letterBoundaryGuard?: boolean;
   beginWordSet?: string[];
+  /** The text before the match on its line, at most `window` back, matches `pattern`. */
+  lineBefore?: { pattern: string; window: number };
+  /** The run of `chars` ending at the match, the match included, is at most `max` long. */
+  runLimit?: { chars: string; max: number };
+  /** A markdown link of this kind completes later on the line. */
+  linkGuard?: "reference" | "absolute" | "relative" | "any";
+  /** `end` only matches when its group 1 is at least as long as the `begin` match's. */
+  endAtLeastBegin?: boolean;
   starts?: number;
 }
 
