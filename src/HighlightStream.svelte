@@ -100,6 +100,13 @@
   let vClientHeight = 0;
   /** @type {ReturnType<typeof requestAnimationFrame> | undefined} */
   let vFrame;
+  /** @type {ReturnType<typeof requestAnimationFrame> | undefined} */
+  let vSyncFrame;
+  // Line count at the last sync, to tell a shrink from growth.
+  let vSyncedLineCount = 0;
+  // scrollTop right after the last pin to the bottom.
+  /** @type {number | undefined} */
+  let pinnedScrollTop;
   /** @type {ResizeObserver | undefined} */
   let resizeObserver;
   /** @type {ReturnType<typeof createTokenizedDocument> | undefined} */
@@ -155,9 +162,13 @@
 
   function onScroll() {
     if (!container || !virtualize) return;
-    const gap =
-      container.scrollHeight - container.scrollTop - container.clientHeight;
-    stickToBottom = gap <= 4;
+    const top = container.scrollTop;
+    // The document may have grown since the last pin, and the next frame pins
+    // again, so only a scroll up from the pin unsticks.
+    stickToBottom =
+      (pinnedScrollTop !== undefined && top >= pinnedScrollTop - 4) ||
+      container.scrollHeight - top - container.clientHeight <= 4;
+    if (!stickToBottom) pinnedScrollTop = undefined;
     scheduleVirtualRepaint();
   }
 
@@ -223,13 +234,33 @@
     }
   }
 
-  // Stick to the growing bottom, or clamp scrollTop if the document shrank.
-  async function syncVirtualFromContainer() {
-    await tick();
+  function readVirtualContainer() {
     if (!container) return;
+    vScrollTop = container.scrollTop;
+    vClientHeight = container.clientHeight;
+  }
+
+  // Each sync forces a layout, and a stream can push several chunks a frame.
+  function scheduleVirtualSync() {
+    if (vSyncFrame != null) return;
+    vSyncFrame = requestAnimationFrame(() => {
+      vSyncFrame = undefined;
+      syncVirtualFromContainer();
+    });
+  }
+
+  // Stick to the growing bottom, or clamp scrollTop if the document shrank.
+  function syncVirtualFromContainer() {
+    if (!container) return;
+    const shrank = vLineCount < vSyncedLineCount;
+    vSyncedLineCount = vLineCount;
     if (autoScroll && stickToBottom) {
       container.scrollTop = container.scrollHeight;
+      pinnedScrollTop = container.scrollTop;
     } else {
+      pinnedScrollTop = undefined;
+      // Growth can't push scrollTop past the end, so skip the layout read.
+      if (!shrank) return;
       const maxScrollTop = Math.max(
         0,
         container.scrollHeight - container.clientHeight,
@@ -238,14 +269,17 @@
         container.scrollTop = maxScrollTop;
       }
     }
-    vScrollTop = container.scrollTop;
-    vClientHeight = container.clientHeight;
+    readVirtualContainer();
   }
 
   function cancelVirtualFrame() {
     if (vFrame != null) {
       cancelAnimationFrame(vFrame);
       vFrame = undefined;
+    }
+    if (vSyncFrame != null) {
+      cancelAnimationFrame(vSyncFrame);
+      vSyncFrame = undefined;
     }
   }
 
@@ -301,7 +335,7 @@
     doc.setCode(code);
     vLineCount = doc.lineCount();
     computeVirtualWindow();
-    syncVirtualFromContainer();
+    scheduleVirtualSync();
   }
 
   $: if (virtualize && mounted) {
@@ -319,7 +353,7 @@
     mounted = true;
     if (virtualize) {
       measureVirtualLineHeight();
-      syncVirtualFromContainer();
+      tick().then(readVirtualContainer);
       if (typeof ResizeObserver !== "undefined" && container) {
         resizeObserver = new ResizeObserver(() => {
           if (container) vClientHeight = container.clientHeight;

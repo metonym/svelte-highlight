@@ -357,6 +357,11 @@ class FakeElement extends FakeNode {
 
   scrollIntoView() {}
 
+  // The virtualized components measure a line-height probe on mount.
+  getBoundingClientRect() {
+    return { top: 0, left: 0, width: 0, height: 0, right: 0, bottom: 0 };
+  }
+
   override _shallowClone(): FakeNode {
     const copy = createElement(this.localName, this.namespaceURI);
     for (const [name, value] of this._attributes)
@@ -550,6 +555,9 @@ export interface Mounted {
   target: FakeElement;
   /** Updates props, then flushes effects and queued animation frames. */
   set(props: Record<string, unknown>): void;
+  /** Updates props and flushes effects, but leaves animation frames queued,
+   * like several updates within one browser frame. */
+  update(props: Record<string, unknown>): void;
   destroy(): void;
 }
 
@@ -583,6 +591,10 @@ export function mountComponent(
     set(next) {
       instance.$set(next);
       flush();
+    },
+    update(next) {
+      instance.$set(next);
+      flushSync();
     },
     destroy() {
       instance.$destroy();
