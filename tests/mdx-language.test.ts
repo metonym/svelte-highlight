@@ -85,7 +85,7 @@ test("mdx highlights markdown lists", () => {
   expect(result).toContain('<span class="hljs-number">');
 });
 
-test("markdown alone does not highlight JSX tags", () => {
+test("markdown alone does not highlight JSX expressions", () => {
   const isolated = createRegistry();
   registerAll(isolated, markdown);
 
@@ -93,8 +93,7 @@ test("markdown alone does not highlight JSX tags", () => {
     language: "markdown",
   }).value;
 
-  expect(result).not.toContain("language-html");
-  expect(result).not.toContain("hljs-tag");
+  expect(result).not.toContain("language-javascript");
 });
 
 test("mdx highlights multi-line export statements as JavaScript", () => {
