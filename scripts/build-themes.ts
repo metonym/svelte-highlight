@@ -5,6 +5,7 @@ import postcss from "postcss";
 import { shorthandBackgroundColor, substituteVars } from "../src/css-walk.js";
 import { scopeSelectors } from "../src/scoped.js";
 import { paletteToCss } from "../src/theme.js";
+import type { ThemePalette } from "../src/theme.d.ts";
 import type { ThemeInput } from "./build-styles.ts";
 import { createMarkdown } from "./utils/create-markdown.ts";
 import {
@@ -47,7 +48,7 @@ type UnionEntry = {
 type ThemeArtifact = {
   name: string;
   moduleName: string;
-  colorScheme: "light" | "dark";
+  colorScheme: ThemePalette["colorScheme"];
   vars: Map<string, string>;
   extrasRaw: string;
   custom?: boolean;
@@ -234,7 +235,11 @@ function processTheme(
   }
   const extrasRaw = rawBlocks.join("");
 
-  const colorScheme = colorSchemeFor(vars.get("--shl-bg"));
+  const bg = vars.get("--shl-bg");
+  // An inline `color-scheme: light` would pin every `light-dark()` var.
+  const colorScheme = bg?.startsWith("light-dark(")
+    ? "light dark"
+    : colorSchemeFor(bg);
 
   return {
     artifact: {
