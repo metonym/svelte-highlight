@@ -10,11 +10,11 @@
   /**
    * @typedef {object} Props
    * @property {import("@www/routes").Route} route
-   * @property {import("svelte").Component<any>} page
+   * @property {import("@www/routes").Page} page
    */
 
   /** @type {Props} */
-  let { route, page: Page } = $props();
+  let { route, page } = $props();
 
   let mounted = $state(false);
   let navigation = 0;
@@ -47,12 +47,12 @@
       return;
     }
     const id = ++navigation;
-    const { default: nextPage } = await next.load();
+    const nextPage = await next.load();
     if (id !== navigation) return;
     if (push) history.pushState(null, "", url);
     if (next !== route) {
       route = next;
-      Page = nextPage;
+      page = nextPage;
       await tick();
     }
     // On back and forward, the browser restores the scroll position.
@@ -114,7 +114,7 @@
       <h1 class="mb-5">{route.heading}</h1>
     {/if}
     {#if !route.clientOnly || mounted}
-      <Page {...route.props} />
+      <page.default {...page.props} />
     {/if}
   {/key}
 </Header>

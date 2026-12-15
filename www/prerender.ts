@@ -5,6 +5,6 @@ import { ROUTES, type Route } from "./routes.ts";
 export { ROUTES };
 
 export async function renderRoute(route: Route) {
-  const { default: page } = await route.load();
+  const page = await route.load();
   return render(App, { props: { route, page } });
 }

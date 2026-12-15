@@ -181,24 +181,10 @@ await insertAlphabetically(
   `  ${/^[a-z]\w*$/.test(name) ? name : JSON.stringify(name)}: "${displayName} language preview",`,
 );
 
-const languagePreviewPath = "www/components/LanguagePreview.svelte";
-
 await insertAlphabetically(
-  languagePreviewPath,
-  /^ {2}import \{ (\w+)PreviewSnippets \} from "@www\/preview\/([a-z0-9-]+)-preview-snippets";$/gm,
-  `  import { ${camelName}PreviewSnippets } from "@www/preview/${name}-preview-snippets";`,
-);
-
-await insertAlphabetically(
-  languagePreviewPath,
-  /^ {2}import (\w+) from "svelte-highlight\/languages\/([a-z0-9-]+)";$/gm,
-  `  import ${camelName} from "svelte-highlight/languages/${name}";`,
-);
-
-await replaceOnce(
-  languagePreviewPath,
-  "  };\n\n  $: ({ lang, snippets } = registry[language]);",
-  `    "${name}": { lang: ${camelName}, snippets: ${camelName}PreviewSnippets },\n  };\n\n  $: ({ lang, snippets } = registry[language]);`,
+  "www/preview/snippet-loaders.ts",
+  /^ {2}"?([a-z0-9-]+)"?: \(\) => import\("\.\/[a-z0-9-]+-preview-snippets"\),$/gm,
+  `  ${/^[a-z]\w*$/.test(name) ? name : JSON.stringify(name)}: () => import("./${name}-preview-snippets"),`,
 );
 
 console.log(`Scaffolded "${name}" (${displayName}):
@@ -209,7 +195,7 @@ console.log(`Scaffolded "${name}" (${displayName}):
   tests/${name}-language.test.ts                     (new)
   www/preview/${name}-preview-snippets.ts            (new)
   www/routes.ts                                       (LANGUAGE_PREVIEWS)
-  www/components/LanguagePreview.svelte               (imports + registry)
+  www/preview/snippet-loaders.ts                      (SNIPPET_LOADERS)
 
 Next steps:
   1. Fill in the grammar body in scripts/custom-languages/${name}.js.

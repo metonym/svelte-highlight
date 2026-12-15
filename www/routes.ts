@@ -8,8 +8,13 @@ export interface Route {
   heading?: string;
   /** Rendered in the browser only: the component reads browser APIs. */
   clientOnly?: boolean;
+  load: () => Promise<Page>;
+}
+
+/** A route's component, with the props it needs to render. */
+export interface Page {
+  default: Component<any>;
   props?: Record<string, unknown>;
-  load: () => Promise<{ default: Component<any> }>;
 }
 
 /** The language preview pages, by language name, with their titles. */
@@ -212,11 +217,10 @@ export const ROUTES: Route[] = [
     title: "Languages",
     description:
       "Browse all 342 languages supported by svelte-highlight, with per-language import syntax and preview pages.",
-    // A getter, as ROUTES isn't defined yet when this entry is.
-    get props() {
-      return { previewPaths: BY_PATH };
-    },
-    load: () => import("@components/globals/Languages.svelte"),
+    load: async (): Promise<Page> => ({
+      default: (await import("@components/globals/Languages.svelte")).default,
+      props: { previewPaths: BY_PATH },
+    }),
   },
   {
     path: "/preview-ansi",
@@ -323,8 +327,17 @@ export const ROUTES: Route[] = [
   ...Object.entries(LANGUAGE_PREVIEWS).map(([language, title]) => ({
     path: `/preview-${language}`,
     title,
-    props: { language },
-    load: () => import("@components/LanguagePreview.svelte"),
+    // Loads only this page's grammar and snippets before render, so the
+    // prerendered HTML matches what hydration sees.
+    load: async (): Promise<Page> => {
+      const [page, props] = await Promise.all([
+        import("@components/LanguagePreview.svelte"),
+        import("@www/preview/snippet-loaders").then((m) =>
+          m.loadPreview(language),
+        ),
+      ]);
+      return { default: page.default, props };
+    },
   })),
 ];
 

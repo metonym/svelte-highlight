@@ -39,11 +39,11 @@ A bundled custom grammar touches 8 files across `scripts/`, `tests/`, and `www/`
    Then run `bun scripts/build-conformance.ts` to add the new snippet to `spec/corpus.json`, the conformance corpus for other hosts, and commit it with the grammar.
 8. Add `www/preview/<name>-preview-snippets.ts` (type `<Name>PreviewSnippet[]`, ≥3 entries, each `{ title, description?, code }` — follow `www/preview/csv-preview-snippets.ts`'s shape). *Scaffolded as an empty array with a `// TODO`; you still need to author real snippets.*
 9. Add `<name>: "<Display Name> language preview",` to `LANGUAGE_PREVIEWS` in `www/routes.ts` (alphabetical; quote a name with a hyphen). This adds the `/preview-<name>` page. *Automated by the scaffold.*
-10. Wire `www/components/LanguagePreview.svelte`: an `import <name> from "svelte-highlight/languages/<name>";` (alphabetical among the existing `svelte-highlight/languages/*` imports), an `import { <name>PreviewSnippets } from "@www/preview/<name>-preview-snippets";` (alphabetical among the `@www/preview/*` imports), and a `<name>: { lang: <name>, snippets: <name>PreviewSnippets },` entry appended to the `registry` object (that object is populated in the chronological order languages were added, not alphabetically — append at the end). *Automated by the scaffold.*
+10. Add `<name>: () => import("./<name>-preview-snippets"),` to `SNIPPET_LOADERS` in `www/preview/snippet-loaders.ts` (alphabetical). The preview page loads only this grammar and these snippets. *Automated by the scaffold.*
 
 Steps 1/2/6/8/9/10 are stubbed out by the scaffold script (some as working code — 2, 9, 10 — some as `// TODO` placeholders you fill in — 1, 6, 8). Steps 3, 4, 5, and 7 either need hand-authored content or are commands you run yourself.
 
-Split the work into two commits, matching how every language pair in this repo's history has landed: a `feat(languages): …` commit covering steps 1-7 (grammar, registration, differential snippet, count bump, build output, language test, updated snapshots), and a `docs(languages): …` commit covering steps 8-10 (preview snippets, preview route, `LanguagePreview.svelte` wiring).
+Split the work into two commits, matching how every language pair in this repo's history has landed: a `feat(languages): …` commit covering steps 1-7 (grammar, registration, differential snippet, count bump, build output, language test, updated snapshots), and a `docs(languages): …` commit covering steps 8-10 (preview snippets, preview route, `snippet-loaders.ts` entry).
 
 ### Auditing an existing custom grammar
 
@@ -115,7 +115,7 @@ Note that custom grammars which embed an hljs built-in (`astro`, `svelte`, `vue`
 bun scripts/add-language.ts <name> "<Display Name>"
 ```
 
-`<name>` must be lowercase `[a-z][a-z0-9-]*` and must not already exist. The script writes the 4 new files (grammar stub, language test stub, preview-snippets stub, preview page) and edits the 5 existing ones (`build-languages.ts`, `differential-corpus.ts`, `languages.test.ts`, `LanguagePreview.svelte`, `Header.svelte`) described above, then prints a summary and the exact follow-up commands to run once you've filled in the grammar.
+`<name>` must be lowercase `[a-z][a-z0-9-]*` and must not already exist. The script writes the 4 new files (grammar stub, language test stub, preview-snippets stub, preview page) and edits the 5 existing ones (`build-languages.ts`, `differential-corpus.ts`, `languages.test.ts`, `snippet-loaders.ts`, `Header.svelte`) described above, then prints a summary and the exact follow-up commands to run once you've filled in the grammar.
 
 ### Choosing a language to add
 
