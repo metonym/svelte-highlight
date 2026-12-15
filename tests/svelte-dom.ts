@@ -8,21 +8,23 @@
  *   Svelte's client runtime touches. `innerHTML` stores the raw string as one
  *   opaque node instead of parsing it, so `@html` output round-trips through
  *   `outerHTML` unchanged.
- * - A compile step: `.svelte` files compiled for the client with
- *   `fragments: "tree"` (built from `createElement` calls, so no HTML
- *   parser is needed), written next to their sources so relative imports
- *   resolve.
+ * - svelte-bun, registered for the client, so `.svelte` imports compile
+ *   with `fragments: "tree"` (built from `createElement` calls, so no HTML
+ *   parser is needed). Needs `bun test --parallel` or `--isolate`: a
+ *   file that imports tests/svelte-server.ts compiles the same components
+ *   for the server.
  *
  * Not a general-purpose DOM. Layout is inert (`scrollHeight` and friends are
  * plain numbers), and `requestAnimationFrame` queues callbacks until
  * `flushFrames()` runs them.
  */
 
+import { plugin } from "bun";
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { compile } from "svelte/compiler";
+import { svelte } from "svelte-bun";
+
+const dispatchShim = path.join(import.meta.dir, "svelte-dispatch-shim.ts");
 
 const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
@@ -491,26 +493,28 @@ if (!installed) {
   for (const [name, value] of domGlobals) globals[name] = value;
 }
 
-// Bun resolves `svelte` with its default (server) export condition, so
-// point compiled components at the client entry points by file path.
-const svelteDir = path.dirname(
-  createRequire(import.meta.url).resolve("svelte/package.json"),
+// Imported for the client, with the browser build of `svelte`, after the
+// DOM above exists. `fragments: "tree"` builds markup with
+// `createElement`, so the fake DOM needs no HTML parser.
+plugin(
+  svelte({
+    side: "client",
+    production: true,
+    compilerOptions: { fragments: "tree" },
+    // So `onDispatch` sees each component's events.
+    load: (file) =>
+      fs
+        .readFileSync(file, "utf8")
+        .replaceAll(
+          ' from "svelte";',
+          ` from ${JSON.stringify(dispatchShim)};`,
+        ),
+    onwarn: () => {},
+  }),
 );
-const svelteClient = path.join(svelteDir, "src/index-client.js");
-const svelteLegacy = path.join(svelteDir, "src/legacy/legacy-client.js");
-// Svelte 5.59.2+ components import this for its side effect; the default
-// condition is the server no-op, which leaves the DOM uninitialized.
-const svelteInitOperations = path.join(
-  svelteDir,
-  "src/internal/init-operations.js",
-);
-
-let loadCount = 0;
 
 /**
- * Compiles `<srcDir>/<name>.svelte` for each name and imports the results.
- * Imports between the listed components (`./HighlightStream.svelte`) point
- * at each other's compiled copies.
+ * Imports `<srcDir>/<name>.svelte` for each name.
  *
  * Every `createEventDispatcher` call in them is wrapped, so
  * `onDispatch(fn)` sees each dispatched event with the id of the component
@@ -520,60 +524,16 @@ export async function loadComponents<const Name extends string>(
   srcDir: string,
   names: readonly Name[],
 ): Promise<Record<Name, unknown>> {
-  const tag = `${process.pid}-${loadCount++}`;
-  const file = (name: string) => `.tmp-${name}.${tag}.client.js`;
-  const shim = file("svelte-shim");
-  const written = [path.join(srcDir, shim)];
-  fs.writeFileSync(
-    written[0] as string,
-    [
-      `export * from ${JSON.stringify(svelteClient)};`,
-      `import { createEventDispatcher as create } from ${JSON.stringify(svelteClient)};`,
-      "export function createEventDispatcher() {",
-      "  const state = globalThis.__svelteDom;",
-      "  const id = state.nextInstance++;",
-      "  const dispatch = create();",
-      "  return (type, detail, options) => {",
-      "    state.onDispatch?.(id, type, detail);",
-      "    return dispatch(type, detail, options);",
-      "  };",
-      "}",
-    ].join("\n"),
+  const loaded = await Promise.all(
+    names.map(
+      async (name) =>
+        [
+          name,
+          (await import(path.join(srcDir, `${name}.svelte`))).default,
+        ] as const,
+    ),
   );
-  for (const name of names) {
-    const source = fs.readFileSync(path.join(srcDir, `${name}.svelte`), "utf8");
-    let code = compile(source, {
-      generate: "client",
-      fragments: "tree",
-      filename: `${name}.svelte`,
-    })
-      .js.code.replaceAll(' from "svelte";', ` from "./${shim}";`)
-      .replaceAll(
-        "'svelte/internal/init-operations'",
-        JSON.stringify(svelteInitOperations),
-      );
-    for (const other of names) {
-      code = code.replaceAll(`"./${other}.svelte"`, `"./${file(other)}"`);
-    }
-    const out = path.join(srcDir, file(name));
-    fs.writeFileSync(out, code);
-    written.push(out);
-  }
-  try {
-    const loaded = await Promise.all(
-      names.map(
-        async (name) =>
-          [
-            name,
-            (await import(pathToFileURL(path.join(srcDir, file(name))).href))
-              .default,
-          ] as const,
-      ),
-    );
-    return Object.fromEntries(loaded) as Record<Name, unknown>;
-  } finally {
-    for (const out of written) fs.unlinkSync(out);
-  }
+  return Object.fromEntries(loaded) as Record<Name, unknown>;
 }
 
 /** Sees every event dispatched by a component from `loadComponents`. */
@@ -593,13 +553,13 @@ export interface Mounted {
   destroy(): void;
 }
 
-const { createClassComponent } = (await import(svelteLegacy)) as {
+const { createClassComponent } = (await import("svelte/legacy")) as {
   createClassComponent(options: unknown): {
     $set(props: Record<string, unknown>): void;
     $destroy(): void;
   };
 };
-const { flushSync } = (await import(svelteClient)) as {
+const { flushSync } = (await import("svelte")) as {
   flushSync(): void;
 };
 

@@ -98,7 +98,7 @@ jobs:
           if [ -z "$FILES" ] || [ "$FILES" = all ]; then
             bun test:unit
           else
-            bun test $FILES
+            bun test --parallel $FILES
           fi
 
       # Always: it checks every file, not just the ones a test reaches.
