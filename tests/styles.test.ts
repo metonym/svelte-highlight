@@ -5,6 +5,6 @@ test("Styles", () => {
 
   // @ts-expect-error: the module has no default export
   expect(styles.default).toBeUndefined();
-  expect(styleNames.length).toEqual(348);
+  expect(styleNames.length).toEqual(356);
   expect(styleNames).toMatchSnapshot();
 });

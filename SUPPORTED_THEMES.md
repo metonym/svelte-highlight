@@ -1,6 +1,6 @@
 # Supported Themes
 
-> 348 themes: 258 exported from highlight.js@11.12.0, 90 custom themes added by svelte-highlight
+> 356 themes: 266 exported from highlight.js@11.13.0, 90 custom themes added by svelte-highlight
 
 ## 1c-light (`_1cLight`)
 
@@ -3595,6 +3595,31 @@
 </HighlightStyle>
 ```
 
+## github-adaptive (`githubAdaptive`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/github-adaptive.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import githubAdaptive from "svelte-highlight/themes/github-adaptive";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={githubAdaptive}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
 ## github-dark (`githubDark`)
 
 **CSS variables (global)**
@@ -4524,6 +4549,31 @@
 </script>
 
 <HighlightStyle theme={iaLight}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
+## ice (`ice`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/ice.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import ice from "svelte-highlight/themes/ice";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={ice}>
   <Highlight ... />
 </HighlightStyle>
 ```
@@ -5685,6 +5735,106 @@
 </HighlightStyle>
 ```
 
+## night-coder-ash (`nightCoderAsh`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/night-coder-ash.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import nightCoderAsh from "svelte-highlight/themes/night-coder-ash";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={nightCoderAsh}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
+## night-coder-charcoal (`nightCoderCharcoal`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/night-coder-charcoal.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import nightCoderCharcoal from "svelte-highlight/themes/night-coder-charcoal";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={nightCoderCharcoal}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
+## night-coder-ember (`nightCoderEmber`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/night-coder-ember.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import nightCoderEmber from "svelte-highlight/themes/night-coder-ember";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={nightCoderEmber}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
+## night-coder-flame (`nightCoderFlame`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/night-coder-flame.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import nightCoderFlame from "svelte-highlight/themes/night-coder-flame";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={nightCoderFlame}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
 ## night-owl (`nightOwl`)
 
 **CSS variables (global)**
@@ -6006,6 +6156,31 @@
 </script>
 
 <HighlightStyle theme={pandaSyntaxLight}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
+## paper (`paper`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/paper.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import paper from "svelte-highlight/themes/paper";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={paper}>
   <Highlight ... />
 </HighlightStyle>
 ```
@@ -7609,6 +7784,31 @@
 </script>
 
 <HighlightStyle theme={tango}>
+  <Highlight ... />
+</HighlightStyle>
+```
+
+## tears-of-the-wild (`tearsOfTheWild`)
+
+**CSS variables (global)**
+
+```html
+<script>
+  import "svelte-highlight/themes/base.css";
+  import "svelte-highlight/themes/tears-of-the-wild.css";
+</script>
+```
+
+**Palette object**
+
+```svelte
+<script>
+  import { HighlightStyle } from "svelte-highlight";
+  import tearsOfTheWild from "svelte-highlight/themes/tears-of-the-wild";
+  import "svelte-highlight/themes/base.css";
+</script>
+
+<HighlightStyle theme={tearsOfTheWild}>
   <Highlight ... />
 </HighlightStyle>
 ```

@@ -218,7 +218,6 @@ export const CUSTOM_LANGUAGES: readonly CustomLanguage[] =
 const HLJS_PATCH_NAMES = [
   "bash",
   "c",
-  "coq",
   "cpp",
   "csharp",
   "css",

@@ -12,12 +12,14 @@ import base from "highlight.js/lib/languages/c";
 function register(hljs) {
   const lang = base(hljs);
   const keywords =
-    /** @type {{ keyword: string[]; type: string[]; literal: string; built_in: string }} */ (
+    /** @type {{ keyword: string[]; type: string[]; literal: string[]; built_in: string[] }} */ (
       lang.keywords
     );
 
-  // The stock literal list is a space-separated string built per call.
-  keywords.literal = `${keywords.literal} nullptr`;
+  if (!Array.isArray(keywords.literal)) {
+    throw new Error("c patch: literal list is not an array");
+  }
+  keywords.literal = [...keywords.literal, "nullptr"];
 
   const contains = /** @type {any[]} */ (lang.contains);
   const numbers = contains.find((mode) => mode.className === "number");

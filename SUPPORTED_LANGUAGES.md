@@ -1,6 +1,6 @@
 # Supported Languages
 
-> 381 languages: 193 exported from highlight.js@11.12.0, 188 custom grammars added by svelte-highlight
+> 381 languages: 193 exported from highlight.js@11.13.0, 188 custom grammars added by svelte-highlight
 
 ## 1c (`_1c`)
 
@@ -827,8 +827,6 @@
 ```
 
 ## coq (`coq`)
-
-> Exported from highlight.js with svelte-highlight patches on top (see `scripts/hljs-patches/coq.js`)
 
 ```html
 <script>

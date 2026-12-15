@@ -4247,7 +4247,13 @@
     [
      "language:bash"
     ],
-    "\n    install -d ",
+    "\n    install ",
+    [
+     "attr"
+    ],
+    "-d",
+    0,
+    " ",
     [
      "variable"
     ],
@@ -4258,7 +4264,13 @@
     ],
     "${bindir}",
     0,
-    "\n    install -m 0755 tool ",
+    "\n    install ",
+    [
+     "attr"
+    ],
+    "-m",
+    0,
+    " 0755 tool ",
     [
      "variable"
     ],
@@ -4287,7 +4299,13 @@
     [
      "language:python"
     ],
-    "\n    d.setVar(",
+    "\n    d.",
+    [
+     "title.function.invoke"
+    ],
+    "setVar",
+    0,
+    "(",
     [
      "string"
     ],
@@ -7950,7 +7968,12 @@
     [
      "language:bash"
     ],
-    "/usr/local/bin/backup.sh --quiet",
+    "/usr/local/bin/backup.sh ",
+    [
+     "attr"
+    ],
+    "--quiet",
+    0,
     0,
     "\n",
     [
@@ -8505,7 +8528,13 @@
     ],
     "from",
     0,
-    " libc.stdlib ",
+    " libc.",
+    [
+     "property"
+    ],
+    "stdlib",
+    0,
+    " ",
     [
      "keyword"
     ],
@@ -8733,7 +8762,13 @@
     ],
     "self",
     0,
-    ".n):\n                s += a[i, ",
+    ".",
+    [
+     "property"
+    ],
+    "n",
+    0,
+    "):\n                s += a[i, ",
     [
      "number"
     ],
@@ -10276,7 +10311,13 @@
     [
      "language:bash"
     ],
-    " go build -o bin",
+    " go build ",
+    [
+     "attr"
+    ],
+    "-o",
+    0,
+    " bin",
     0,
     "\n    ",
     0,
@@ -10383,7 +10424,13 @@
     [
      "language:bash"
     ],
-    " go build -o bin",
+    " go build ",
+    [
+     "attr"
+    ],
+    "-o",
+    0,
+    " bin",
     0,
     "\n    ",
     0,
@@ -17961,7 +18008,7 @@
     0,
     ".",
     [
-     "built_in"
+     "title.function.invoke"
     ],
     "format",
     0,
@@ -17971,7 +18018,13 @@
     ],
     "self",
     0,
-    ".name)",
+    ".",
+    [
+     "property"
+    ],
+    "name",
+    0,
+    ")",
     0,
     "\n",
     [
@@ -17983,7 +18036,13 @@
     [
      "language:python"
     ],
-    " root.handle_press(",
+    " root.",
+    [
+     "title.function.invoke"
+    ],
+    "handle_press",
+    0,
+    "(",
     [
      "variable.language"
     ],
@@ -36817,7 +36876,7 @@
   {
    "code": "VERSION 0.8\nFROM golang:1.22\nbuild:\n    COPY src .\n    RUN go build -o bin\n    SAVE ARTIFACT bin\n",
    "language": "earthfile",
-   "relevance": 28
+   "relevance": 29
   },
   {
    "code": "FROM logs-*\n| WHERE status >= 500\n| STATS count = COUNT(*) BY host\n| SORT count DESC\n| LIMIT 10\n",
@@ -36831,8 +36890,8 @@
   },
   {
    "code": "pub fn main() {\n  let x = 0\n  io.println(\"hello\")\n}\n",
-   "language": "dns",
-   "relevance": 5
+   "language": "stylus",
+   "relevance": 6
   },
   {
    "code": "*[_type == \"post\" && published == true] {\n  title,\n  \"slug\": slug.current\n} | order(publishedAt desc)\n",
@@ -36851,8 +36910,8 @@
   },
   {
    "code": "local f(x) = x + 1;\n{\n  a: std.length([]),\n  b: f(2),\n}\n",
-   "language": "dns",
-   "relevance": 7
+   "language": "stylus",
+   "relevance": 10
   },
   {
    "code": "{# greeting #}\n{% macro hello(name) %}\n  <p>Hello {{ name | e }}</p>\n{% endmacro %}\n{% for item in items %}\n  {{ hello(item) }}\n{% endfor %}\n",
@@ -36896,18 +36955,18 @@
   },
   {
    "code": "let x = 1\nmut y = 2\nls | where size > 10 | sort-by name\n",
-   "language": "kql",
+   "language": "gml",
    "relevance": 5
   },
   {
    "code": "main :: proc() {\n    x := 5\n    fmt.println(x)\n}\n",
-   "language": "civet",
-   "relevance": 7
+   "language": "stylus",
+   "relevance": 8
   },
   {
    "code": "function add(x, y) = x + y\n\nresult = add(1, 2)\n",
-   "language": "dafny",
-   "relevance": 6
+   "language": "gml",
+   "relevance": 8
   },
   {
    "code": "sum(rate(http_requests_total[5m])) by (job)\n",
@@ -36981,7 +37040,7 @@
   },
   {
    "code": "{ resource.service.name = \"api\" && status = error }\n{ span.http.status_code >= 500 } >> { name = \"SQL SELECT\" } | count()\n",
-   "language": "just",
+   "language": "gml",
    "relevance": 8
   },
   {
@@ -36996,8 +37055,8 @@
   },
   {
    "code": "fn main() {\n    mut x := int(1)\n    println(x)\n}\n",
-   "language": "civet",
-   "relevance": 7
+   "language": "stylus",
+   "relevance": 8
   },
   {
    "code": "@external\ndef transfer(to: address, amount: uint256) -> bool:\n    self.balanceOf[msg.sender] -= amount\n    return True\n",
@@ -37016,8 +37075,8 @@
   },
   {
    "code": "pub fn main() !void {\n    const x: i32 = 0;\n    std.debug.print(\"{}\\n\", .{x});\n}\n",
-   "language": "dns",
-   "relevance": 6
+   "language": "stylus",
+   "relevance": 9
   },
   {
    "code": "public with sharing class AccountService {\n    @AuraEnabled\n    public static void markHot(List<Id> accountIds) {\n        List<Account> accounts = [\n            SELECT Id, Rating FROM Account WHERE Id IN :accountIds\n        ];\n        for (Account a : accounts) {\n            a.Rating = 'Hot';\n        }\n        update accounts;\n        System.debug('Updated ' + accounts.size() + ' accounts');\n    }\n}\n",
