@@ -129,6 +129,13 @@ jobs:
     if: needs.plan.outputs.e2e != 'none'
     runs-on: macos-15
     timeout-minutes: 30
+    # One job per browser, so the three run at once instead of sharing
+    # one runner's 3 cores.
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
+    name: e2e-tests (${{ matrix.project }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -143,15 +150,15 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/Library/Caches/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('node_modules/@playwright/test/package.json') }}
+          key: ${{ runner.os }}-playwright-${{ matrix.project }}-${{ hashFiles('node_modules/@playwright/test/package.json') }}
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: bunx playwright install --with-deps chromium firefox webkit
+        run: bunx playwright install --with-deps ${{ matrix.project }}
 
       - name: Install Playwright OS dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: bunx playwright install-deps chromium firefox webkit
+        run: bunx playwright install-deps ${{ matrix.project }}
 
       - name: Build library
         run: bun build:lib
@@ -161,7 +168,7 @@ jobs:
           FILES: ${{ needs.plan.outputs.e2e }}
         run: |
           if [ -z "$FILES" ] || [ "$FILES" = all ]; then
-            bun test:e2e
+            bun test:e2e --project=${{ matrix.project }}
           else
-            bunx playwright test $FILES
+            bunx playwright test --project=${{ matrix.project }} $FILES
           fi
