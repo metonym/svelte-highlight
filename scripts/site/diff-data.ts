@@ -13,13 +13,12 @@ import {
   commitFiles,
   git,
   listCommits,
-  RANGES,
+  RANGE,
   rangePatch,
 } from "../../www/diff-data.ts";
 
 export const DIFF_DATA_PREFIX = "diff-data";
 
-const RANGE_FILE = /^range-(\d+)\.json$/;
 const COMMIT_FILE = /^([0-9a-f]+)\.json$/;
 
 const CACHE = path.resolve(
@@ -37,13 +36,7 @@ interface Manifest {
 /** The data in file `name`, or `undefined` for a file there is none. */
 export function diffData(name: string): unknown {
   if (name === "commits.json") return listCommits();
-  const range = RANGE_FILE.exec(name);
-  if (range) {
-    const value = RANGES[Number(range[1])];
-    return value === undefined
-      ? undefined
-      : { range: value, patch: rangePatch(value) };
-  }
+  if (name === "range.json") return { range: RANGE, patch: rangePatch(RANGE) };
   const sha = COMMIT_FILE.exec(name)?.[1];
   if (sha && listCommits().some((commit) => commit.sha === sha)) {
     return commitFiles(sha);
@@ -55,10 +48,7 @@ export function diffData(name: string): unknown {
 export function diffDataFiles(commits: CommitSummary[]): [string, unknown][] {
   return [
     ["commits.json", commits],
-    ...RANGES.map((range, index): [string, unknown] => [
-      `range-${index}.json`,
-      { range, patch: rangePatch(range) },
-    ]),
+    ["range.json", { range: RANGE, patch: rangePatch(RANGE) }],
     ...commits.map((commit): [string, unknown] => [
       `${commit.sha}.json`,
       commitFiles(commit.sha),
@@ -80,7 +70,7 @@ function cacheKey(commits: CommitSummary[]) {
     return sha256(
       JSON.stringify([
         commits,
-        git(["rev-parse", ...RANGES]),
+        git(["rev-parse", RANGE]),
         git(["version"]),
         git(["config", "--list"]),
         fs.readFileSync(

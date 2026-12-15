@@ -3,15 +3,13 @@
   import { onDestroy, tick } from "svelte";
   import { DiffFileList, parsePatch } from "svelte-highlight";
 
-  const ranges = ["v7.22.0..v7.23.1", "v7.21.0..v7.23.1", "v7.20.0..v7.23.1"];
-
-  let rangeIndex = 0;
   /** @type {"windowed" | "lazy" | "none"} */
   let windowing = "windowed";
   /** @type {"unified" | "split"} */
   let view = "unified";
   /** @type {import("svelte-highlight").DiffFile[]} */
   let files = [];
+  let range = "";
   let loading = false;
   let metrics = {
     fetchMs: 0,
@@ -51,9 +49,9 @@
     files = [];
     await tick();
     const t0 = performance.now();
-    const { patch } = await (
-      await fetch(`/diff-data/range-${rangeIndex}.json`)
-    ).json();
+    const data = await (await fetch("/diff-data/range.json")).json();
+    range = data.range;
+    const { patch } = data;
     const t1 = performance.now();
     const parsed = parsePatch(patch);
     const t2 = performance.now();
@@ -106,11 +104,6 @@
 </p>
 
 <div class="controls">
-  <select bind:value={rangeIndex}>
-    {#each ranges as range, i}
-      <option value={i}>{range}</option>
-    {/each}
-  </select>
   <select bind:value={windowing}>
     <option value="windowed">windowed (default)</option>
     <option value="lazy">lazy (never unmount)</option>
@@ -133,6 +126,7 @@
 
 {#if files.length}
   <div class="metrics label-01" data-testid="pr-metrics">
+    <code class="code">{range}</code> ·
     {files.length}
     files ·
     <span class="add">+{totals.add}</span>

@@ -252,12 +252,8 @@ export function commitFiles(sha: string): CommitFile[] {
   return files;
 }
 
-/** Release ranges in this repo, sized like large real PRs. */
-export const RANGES = [
-  "v7.22.0..v7.23.1",
-  "v7.21.0..v7.23.1",
-  "v7.20.0..v7.23.1",
-];
+/** A release range in this repo, sized like a very large real PR. */
+export const RANGE = "v7.20.0..v7.23.1";
 
 /** The unified patch for a range, or "" without that history. */
 export function rangePatch(range: string) {
