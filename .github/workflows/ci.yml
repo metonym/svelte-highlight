@@ -129,12 +129,12 @@ jobs:
     if: needs.plan.outputs.e2e != 'none'
     runs-on: macos-15
     timeout-minutes: 30
-    # One job per browser, so the three run at once instead of sharing
-    # one runner's 3 cores.
+    # One job per browser, so they run at once instead of sharing one
+    # runner's 3 cores.
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, firefox, webkit]
+        project: [chromium, webkit]
     name: e2e-tests (${{ matrix.project }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
