@@ -1,15 +1,13 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
+  import { onMount } from "svelte";
   import { Button, NumberInput } from "carbon-components-svelte";
   import typescript from "svelte-highlight/languages/typescript";
   import { createTokenizedDocument } from "svelte-highlight/tokenized-document";
   import { generateTypeScript } from "./generate-large-code.js";
 
   const LINE_COUNT = 25_000;
-  const code = generateTypeScript(LINE_COUNT);
-
   const doc = createTokenizedDocument({ language: typescript });
-  doc.setCode(code);
 
   let start = 15_000;
   let end = 15_010;
@@ -26,8 +24,12 @@
     checkpointCount = doc.checkpointCount();
   }
 
-  // Show a live result immediately rather than an empty box pre-interaction.
-  run();
+  // Tokenizing 15,000 lines takes a while, so the prerender skips it.
+  // Show a live result on mount rather than an empty box pre-interaction.
+  onMount(() => {
+    doc.setCode(generateTypeScript(LINE_COUNT));
+    run();
+  });
 </script>
 
 <p class="label-01 mb-3">

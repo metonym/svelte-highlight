@@ -1,15 +1,20 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
   import { Button, Search } from "carbon-components-svelte";
-  import { onDestroy } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { HighlightVirtual } from "svelte-highlight";
   import typescript from "svelte-highlight/languages/typescript";
   import { createSearch, highlightMatches } from "svelte-highlight/search";
   import { generateTypeScript } from "./generate-large-code.js";
 
   const LINE_COUNT = 20_000;
-  const code = generateTypeScript(LINE_COUNT);
+  // Built in the browser: prerendered, the full text would ship as HTML.
+  let code = "";
   const search = createSearch(code);
+  onMount(() => {
+    code = generateTypeScript(LINE_COUNT);
+    search.setSource(code);
+  });
 
   let query = "value";
   let label = "0 of 0";

@@ -1,5 +1,6 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
+  import { onMount } from "svelte";
   import { HighlightVirtual } from "svelte-highlight";
   import json from "svelte-highlight/languages/json";
   import {
@@ -8,7 +9,11 @@
   } from "./generate-large-code.js";
 
   const LINE_COUNT = 80_000;
-  const code = generateJsonLog(LINE_COUNT);
+  // Built in the browser: prerendered, the full text would ship as HTML.
+  let code = "";
+  onMount(() => {
+    code = generateJsonLog(LINE_COUNT);
+  });
 
   let renderedLineCount = 0;
 </script>
