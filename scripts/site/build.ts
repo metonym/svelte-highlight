@@ -16,6 +16,7 @@ import { styleText } from "node:util";
 import type { BunPlugin } from "bun";
 import { optimizeCarbonBun } from "carbon-preprocess-svelte";
 import { svelte } from "svelte-bun";
+import type { Route } from "../../www/routes.ts";
 import { step, summary, time } from "./report.ts";
 import { options, ROOT } from "./svelte.ts";
 
@@ -96,6 +97,7 @@ const server = step(
       outdir: SERVER_OUTDIR,
       target: "bun",
       splitting: true,
+      metafile: true,
       // Matches the client's, so a file import's URL is the same in both.
       naming: { asset: "_assets/[name]-[hash].[ext]" },
       plugins: [
@@ -121,7 +123,55 @@ const diffData = step(
   (detail) => detail,
 );
 
-const [, built] = await Promise.all([client, server]);
+const [clientBuild, built] = await Promise.all([client, server]);
+
+/**
+ * Each route's page chunk and the chunks it imports, as `modulepreload`
+ * links. Without them the browser finds the page code only after the
+ * entry runs `route.load()`, then its imports one level at a time.
+ */
+function pagePreloads() {
+  const sourceOf = new Map<string, string>();
+  for (const [file, output] of Object.entries(built.metafile!.outputs)) {
+    if (output.entryPoint) sourceOf.set(path.basename(file), output.entryPoint);
+  }
+  const clientOutputs = clientBuild.metafile!.outputs;
+  const chunkOf = new Map<string, string>();
+  for (const [file, output] of Object.entries(clientOutputs)) {
+    if (output.entryPoint && file.endsWith(".js"))
+      chunkOf.set(output.entryPoint, file);
+  }
+  const inShell = new Set(
+    Array.from(shell.matchAll(/href="\/(_assets\/[^"]+\.js)"/g), (m) => m[1]),
+  );
+  const cache = new Map<string, string>();
+  return (route: Route) => {
+    // The server bundle keeps `load` as `() => import("../chunk-….js")`.
+    const chunk = /import\("([^"]+)"\)/.exec(String(route.load))?.[1];
+    const source = chunk && sourceOf.get(path.basename(chunk));
+    const page = source && chunkOf.get(source);
+    if (!page) throw new Error(`No client chunk for ${route.path}`);
+    let links = cache.get(page);
+    if (links === undefined) {
+      const files = new Set<string>();
+      const visit = (file: string) => {
+        const name = file.replace(/^\.\//, "");
+        if (files.has(name) || inShell.has(name)) return;
+        files.add(name);
+        for (const dep of clientOutputs[file]?.imports ?? []) {
+          if (dep.kind === "import-statement") visit(dep.path);
+        }
+      };
+      visit(page);
+      links = Array.from(
+        files,
+        (name) => `<link rel="modulepreload" crossorigin href="/${name}">`,
+      ).join("");
+      cache.set(page, links);
+    }
+    return links;
+  };
+}
 
 const { ROUTES, renderRoute }: typeof import("../../www/prerender.ts") =
   await import(
@@ -132,6 +182,7 @@ const shellFile = path.join(OUTDIR, "index.html");
 const shell = fs.readFileSync(shellFile, "utf8");
 if (!shell.includes(APP_TARGET))
   throw new Error(`index.html has no ${APP_TARGET}`);
+const preloads = pagePreloads();
 
 await step(
   "Prerender",
@@ -140,7 +191,7 @@ await step(
       ROUTES.map(async (route) => {
         const { head, body } = await renderRoute(route);
         const html = shell
-          .replace("</head>", () => `${head}</head>`)
+          .replace("</head>", () => `${preloads(route)}${head}</head>`)
           .replace(APP_TARGET, () => `<div id="app">${body}</div>`);
         const file = path.join(OUTDIR, route.path, "index.html");
         fs.mkdirSync(path.dirname(file), { recursive: true });
