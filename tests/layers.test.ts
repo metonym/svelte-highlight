@@ -133,7 +133,9 @@ function violation(
 describe("source layers", () => {
   it("assigns every top-level module in src/ to exactly one layer", () => {
     const modules = readdirSync(SRC)
-      .filter((name) => name.endsWith(".js"))
+      // SSR tests compile components to src/.tmp-* while this runs in
+      // parallel with them.
+      .filter((name) => name.endsWith(".js") && !name.startsWith(".tmp-"))
       .sort();
     const assigned = [...CORE, ...DOM, ...SVELTE].sort();
     expect(assigned).toEqual(modules);
