@@ -30,7 +30,7 @@ import {
 
 /**
  * A grammar state with IR defaults filled in and patterns compiled.
- * @typedef {Omit<GrammarState, "rules" | "keywords" | "relevance" | "beginWordSet"> & {
+ * @typedef {Omit<GrammarState, "rules" | "keywords" | "relevance" | "beginWordSet" | "lineBefore" | "runLimit"> & {
  *   rules: number[],
  *   relevance: number,
  *   keywords: Record<string, [string, number]> | null,
@@ -39,6 +39,8 @@ import {
  *   illegalRe: RegExp | null,
  *   keywordRe: RegExp | null,
  *   beginWordSet: Set<string> | null,
+ *   lineBefore: { re: RegExp, window: number } | null,
+ *   runLimit: { re: RegExp, max: number } | null,
  * }} CompiledState
  */
 
@@ -68,6 +70,17 @@ import {
  */
 
 /** @typedef {{ idx: number, beginMatch: string | undefined, beginPos: number }} FrameSnapshot */
+
+/**
+ * `lastLinkSeparator`'s scan of one line, valid for `[start, end)` while the
+ * code length holds.
+ * @typedef {{
+ *   codeLen: number,
+ *   start: number,
+ *   end: number,
+ *   last: { reference: number, absolute: number, relative: number, any: number },
+ * }} LinkScan
+ */
 
 /** @typedef {{ beginPos: number, frames: FrameSnapshot[] }} SubContinuation */
 
@@ -137,6 +150,11 @@ function windowRegExp(re, level) {
 
 const XML_TAG_DEFAULT_PARAM_RE = /^\s*=/;
 const XML_TAG_EXTENDS_CONSTRAINT_RE = /^\s+extends\s+/;
+// Mirror hljs markdown's `scanLinks`.
+const LINE_BREAK_RE = /[\n\r\u2028\u2029]/;
+const LINK_SCHEME_RE =
+  /(?:(?:data|javascript|mailto):|[A-Za-z][A-Za-z0-9+.-]*:\/\/)/y;
+const RELATIVE_LINK_START_RE = /[./?&#]/;
 
 /** Event kinds. Events are {t: TEXT, v} | {t: OPEN, s} | {t: CLOSE}. */
 export const TEXT = 0;
@@ -264,6 +282,12 @@ function compileProgram(ir) {
     illegalRe: re(s.illegal),
     keywordRe: s.keywords == null ? null : re(s.keywordPattern || "\\w+"),
     beginWordSet: s.beginWordSet ? new Set(s.beginWordSet) : null,
+    lineBefore: s.lineBefore
+      ? { re: new RegExp(s.lineBefore.pattern), window: s.lineBefore.window }
+      : null,
+    runLimit: s.runLimit
+      ? { re: new RegExp(`^${s.runLimit.chars}$`), max: s.runLimit.max }
+      : null,
   }));
   return { ir, states };
 }
@@ -327,6 +351,8 @@ class Tokenizer {
     /** @type {Map<string, number>} */
     this.noClosingTag = new Map();
     this.noClosingTagCodeLen = 0;
+    /** @type {LinkScan | null} */
+    this.linkScan = null;
     /** @type {MatchKind} */
     this.matchKind = "begin";
     /** @type {number | null} */
@@ -557,7 +583,81 @@ class Tokenizer {
       const wordSet = state.beginWordSet;
       return (m) => wordSet.has(m[0]);
     }
+    if (state.lineBefore) {
+      const { re, window } = state.lineBefore;
+      return (m) => {
+        const lookback = this.code.slice(
+          Math.max(0, m.index - window),
+          m.index,
+        );
+        return re.test(lookback.slice(lookback.lastIndexOf("\n") + 1));
+      };
+    }
+    if (state.runLimit) {
+      const { re, max } = state.runLimit;
+      return (m) => {
+        // Reject once the run before the match pushes the total past `max`.
+        const room = max - m[0].length + 1;
+        let i = m.index - 1;
+        for (let run = 0; run < room; run++, i--) {
+          if (i < 0 || !re.test(/** @type {string} */ (this.code[i])))
+            return true;
+        }
+        return false;
+      };
+    }
+    if (state.linkGuard) {
+      const kind = state.linkGuard;
+      return (m) =>
+        this.lastLinkSeparator(m.index)[kind] >=
+        m.index + (kind === "any" ? 1 : 2);
+    }
     return null;
+  }
+
+  /**
+   * The last complete markdown link separator of each kind on the line from
+   * `index`. One scan serves every `[` on the line (hljs #4631).
+   * @param {number} index
+   * @returns {LinkScan["last"]}
+   */
+  lastLinkSeparator(index) {
+    const cached = this.linkScan;
+    if (
+      cached &&
+      cached.codeLen === this.code.length &&
+      index >= cached.start &&
+      index < cached.end
+    ) {
+      return cached.last;
+    }
+    const text = this.code;
+    const last = { reference: -1, absolute: -1, relative: -1, any: -1 };
+    const pending = { ...last };
+    let end = index;
+    for (
+      ;
+      end < text.length &&
+      !LINE_BREAK_RE.test(/** @type {string} */ (text[end]));
+      end++
+    ) {
+      if (text[end] === "]") {
+        last.reference = pending.reference;
+        if (text[end + 1] === "[") pending.reference = end;
+        if (text[end + 1] !== "(") continue;
+        pending.any = end;
+        LINK_SCHEME_RE.lastIndex = end + 2;
+        if (LINK_SCHEME_RE.test(text)) pending.absolute = end;
+        if (RELATIVE_LINK_START_RE.test(text[end + 2] ?? ""))
+          pending.relative = end;
+      } else if (text[end] === ")") {
+        last.any = pending.any;
+        last.absolute = pending.absolute;
+        last.relative = pending.relative;
+      }
+    }
+    this.linkScan = { codeLen: text.length, start: index, end, last };
+    return last;
   }
 
   /**
@@ -705,7 +805,12 @@ class Tokenizer {
    * @returns {((m: RegExpExecArray) => boolean) | null}
    */
   endGuard(frame) {
-    return frame.state.endSameAsBegin ? (m) => m[1] === frame.beginMatch : null;
+    if (frame.state.endSameAsBegin) return (m) => m[1] === frame.beginMatch;
+    if (frame.state.endAtLeastBegin) {
+      const minLength = /** @type {string} */ (frame.beginMatch).length;
+      return (m) => /** @type {string} */ (m[1]).length >= minLength;
+    }
+    return null;
   }
 
   /**
@@ -907,7 +1012,8 @@ class Tokenizer {
     this.frames.push({
       idx,
       state,
-      beginMatch: state.endSameAsBegin ? match[1] : undefined,
+      beginMatch:
+        state.endSameAsBegin || state.endAtLeastBegin ? match[1] : undefined,
       beginPos: match.index,
     });
   }

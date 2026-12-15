@@ -31,6 +31,12 @@ const FLAGS = /** @type {const} */ ([
  */
 
 const SET_MEMBERSHIP_GUARD_RE = /(\w+)\.has\(match\[0\]\)/;
+const LINE_BEFORE_REF_RE = /(\w+)\.test\(before\)/;
+const LINE_BEFORE_WINDOW_RE = /match\.index - (\d+)\)/;
+const REGEX_LITERAL_RE = /\/.+\/[a-z]*/;
+const RUN_LIMIT_MAX_RE = /T = (\d+) - \(match\[0\]\.length - 1\)/;
+const RUN_LIMIT_CHARS_RE =
+  /new RegExp\("\^(\[(?:\\.|[^\]\\])*\])\{" \+ T \+ "\}\$"\)/;
 
 /**
  * Extracts an `on:begin` Set-membership guard (e.g. mathematica's
@@ -62,6 +68,92 @@ function extractBeginWordSet(onBegin, grammarSource) {
     // not a plain literal
   }
   return null;
+}
+
+/**
+ * Evaluates a `const NAME = <literal>` from the grammar's raw source
+ * (trusted hljs source, not user input).
+ * @param {string | undefined} grammarSource
+ * @param {string} name
+ * @param {RegExp} literalRe matches the literal right after `NAME = `
+ * @returns {unknown}
+ */
+function extractLiteral(grammarSource, name, literalRe) {
+  if (!grammarSource) return undefined;
+  const decl = grammarSource.match(
+    new RegExp(`\\b${name}\\s*=\\s*(${literalRe.source})\\s*;`),
+  );
+  if (!decl) return undefined;
+  try {
+    return new Function(`return (${decl[1]});`)();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * yaml's anchor/alias guard: the text before the match on its line, at
+ * most `window` characters back, has to match a pattern.
+ * @param {string} onBegin
+ * @param {string | undefined} grammarSource
+ * @returns {{ pattern: string, window: number } | null}
+ */
+function extractLineBefore(onBegin, grammarSource) {
+  const ref = onBegin.match(LINE_BEFORE_REF_RE);
+  const window = onBegin.match(LINE_BEFORE_WINDOW_RE);
+  if (!ref?.[1] || !window || !onBegin.includes("lastIndexOf(")) return null;
+  const re = extractLiteral(grammarSource, ref[1], REGEX_LITERAL_RE);
+  if (!(re instanceof RegExp) || re.flags !== "") return null;
+  return { pattern: re.source, window: Number(window[1]) };
+}
+
+/**
+ * yaml's implicit-key limit: the run of key characters ending at the
+ * match, counting the match itself, fits in `max`. The published build
+ * inlines both constants into the callback.
+ * @param {string} onBegin
+ * @returns {{ chars: string, max: number } | null}
+ */
+function extractRunLimit(onBegin) {
+  const max = onBegin.match(RUN_LIMIT_MAX_RE);
+  const chars = onBegin.match(RUN_LIMIT_CHARS_RE);
+  if (!max || !chars?.[1]) return null;
+  try {
+    return { chars: JSON.parse(`"${chars[1]}"`), max: Number(max[1]) };
+  } catch {
+    return null;
+  }
+}
+
+/** Which probe inputs each markdown link variant accepts. */
+const LINK_KINDS = /** @type {const} */ ({
+  1000: "reference",
+  "0100": "absolute",
+  "0010": "relative",
+  "0111": "any",
+});
+const LINK_PROBES = ["[a][b]", "[a](http://x)", "[a](./x)", "[](x)"];
+
+/**
+ * markdown's link variants share one `scanLinks` callback that closes over
+ * `kind`, which `toString()` can't show. Run it on inputs that tell the
+ * kinds apart instead.
+ * @param {(match: any, response: any) => void} onBegin
+ * @returns {GrammarState["linkGuard"] | null}
+ */
+function probeLinkKind(onBegin) {
+  let key = "";
+  for (const input of LINK_PROBES) {
+    let ignored = false;
+    const match = Object.assign(["["], { index: 0, input });
+    try {
+      onBegin(match, { data: {}, ignoreMatch: () => (ignored = true) });
+    } catch {
+      return null;
+    }
+    key += ignored ? "0" : "1";
+  }
+  return LINK_KINDS[/** @type {keyof typeof LINK_KINDS} */ (key)] ?? null;
 }
 
 /**
@@ -115,10 +207,27 @@ export function convertLanguage(hljs, name, grammarSource) {
         state.xmlTagGuard = true; // JSX opening tag vs generic/comparison
       } else if (onBegin.includes("charBeforeMatch")) {
         state.letterBoundaryGuard = true; // hljs gcode LETTER_BOUNDARY_CALLBACK
+      } else if (onBegin.includes("_beginLen = m[1].length")) {
+        state.endAtLeastBegin = true; // markdown fences (CommonMark 4.5)
       } else {
         const wordSet = extractBeginWordSet(onBegin, grammarSource);
+        const lineBefore = wordSet
+          ? null
+          : extractLineBefore(onBegin, grammarSource);
+        const runLimit =
+          wordSet || lineBefore ? null : extractRunLimit(onBegin);
+        const linkGuard =
+          wordSet || lineBefore || runLimit || !onBegin.includes("scanLinks(")
+            ? null
+            : probeLinkKind(mode["on:begin"]);
         if (wordSet) {
           state.beginWordSet = wordSet;
+        } else if (lineBefore) {
+          state.lineBefore = lineBefore;
+        } else if (runLimit) {
+          state.runLimit = runLimit;
+        } else if (linkGuard) {
+          state.linkGuard = linkGuard;
         } else {
           warnings.add(
             `on:begin not convertible (scope: ${mode.scope ?? "<none>"}, begin: ${source(mode.begin)})`,
@@ -139,7 +248,11 @@ export function convertLanguage(hljs, name, grammarSource) {
         state.relevance = 0;
       }
     }
-    if (onEnd && !onEnd.includes("_beginMatch !== m[1]")) {
+    const endGuardKnown =
+      (state.endSameAsBegin && onEnd.includes("_beginMatch !== m[1]")) ||
+      (state.endAtLeastBegin &&
+        onEnd.includes("m[1].length < resp.data._beginLen"));
+    if (onEnd && !endGuardKnown) {
       warnings.add(
         `on:end not convertible (scope: ${mode.scope ?? "<none>"}, end: ${source(mode.end)})`,
       );
