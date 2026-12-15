@@ -1589,6 +1589,9 @@ for (const [label, theme] of [
     mount,
     page,
   }) => {
+    // Mounts every sample under both engines and types one key at a time.
+    // That takes up to 10 s on its own in WebKit under load.
+    test.slow();
     const supported = await page.evaluate(
       () => typeof CSS !== "undefined" && "highlights" in CSS,
     );
