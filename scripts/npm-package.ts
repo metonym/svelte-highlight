@@ -2,7 +2,7 @@ import { $ } from "bun";
 
 console.time("package");
 await $`rm -rf package; mkdir package`;
-await $`cp README.md LICENSE LICENSE.highlight.txt package; cp -r src/ package`;
+await $`cp README.md LICENSE LICENSE.highlight.txt package; cp -r src/. package`;
 
 const pkgJson = await Bun.file("./package.json").json();
 pkgJson.scripts = undefined;
