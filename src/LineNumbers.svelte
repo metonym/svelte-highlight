@@ -53,8 +53,11 @@
    * @param {Record<number, "highlighted" | "focus" | "added" | "removed">} lineStates
    */
   function buildStateByIndex(highlightedLines, lineStates) {
+    /** @type {Map<number, "highlighted" | "focus" | "added" | "removed">} */
     const map = new Map(highlightedLines.map((i) => [i, "highlighted"]));
-    for (const key in lineStates) map.set(Number(key), lineStates[key]);
+    for (const [key, state] of Object.entries(lineStates)) {
+      map.set(Number(key), state);
+    }
     return map;
   }
 

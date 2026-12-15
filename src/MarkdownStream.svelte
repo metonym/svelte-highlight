@@ -15,7 +15,7 @@
    * Resolves a fence's language, cached per name. A language returned
    * directly, not in a promise, highlights the fence on the first render,
    * on the server too; the default loads grammars with `import()`.
-   * @type {(lang: string | undefined, segment: import("./fence.d.ts").FenceSegment) => import("./languages").LanguageType<string> | Promise<import("./languages").LanguageType<string>> | undefined}
+   * @type {(lang: string | undefined, segment: import("./fence.d.ts").FenceSegment) => import("./languages").LanguageType<string> | Promise<import("./languages").LanguageType<string> | undefined> | undefined}
    */
   export let resolveLanguage = defaultResolveLanguage;
 
@@ -91,11 +91,16 @@
       // In this render, so the server renders the fence highlighted.
       resolvedLanguages = {
         ...resolvedLanguages,
-        [key]: resolved ?? plaintext,
+        [key]:
+          /** @type {import("./languages").LanguageType<string> | undefined} */ (
+            resolved
+          ) ?? plaintext,
       };
       return;
     }
-    resolved
+    /** @type {Promise<import("./languages").LanguageType<string> | undefined>} */ (
+      resolved
+    )
       .then((language) => {
         resolvedLanguages = {
           ...resolvedLanguages,

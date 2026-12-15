@@ -105,6 +105,7 @@
   /** @type {ReturnType<typeof createTokenizedDocument> | undefined} */
   let vdoc;
   let vdocLanguageName = "";
+  /** @type {number | undefined} */
   let vdocCheckpointInterval;
   let vLineCount = 0;
   let vStart = 0;
@@ -295,8 +296,10 @@
     void language;
     void checkpointInterval;
     ensureVirtualDoc();
-    vdoc.setCode(code);
-    vLineCount = vdoc.lineCount();
+    // ensureVirtualDoc() always sets `vdoc`.
+    const doc = /** @type {NonNullable<typeof vdoc>} */ (vdoc);
+    doc.setCode(code);
+    vLineCount = doc.lineCount();
     computeVirtualWindow();
     syncVirtualFromContainer();
   }

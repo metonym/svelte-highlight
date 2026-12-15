@@ -94,6 +94,7 @@
     editor?.selectAll();
   }
 
+  /** @param {string} text */
   export function insert(text) {
     editor?.insert(text);
   }
@@ -106,6 +107,7 @@
     editor?.outdent();
   }
 
+  /** @param {string} value */
   export function setCode(value) {
     editor?.setCode(value);
   }

@@ -68,6 +68,7 @@
   /** @type {ReturnType<typeof createTokenizedDocument> | undefined} */
   let doc;
   let docLanguageName = "";
+  /** @type {number | undefined} */
   let docCheckpointInterval;
 
   let lineCount = 0;
@@ -208,8 +209,10 @@
     void language;
     void checkpointInterval;
     ensureDoc();
-    doc.setCode(source);
-    lineCount = doc.lineCount();
+    // ensureDoc() always sets `doc`.
+    const ready = /** @type {NonNullable<typeof doc>} */ (doc);
+    ready.setCode(source);
+    lineCount = ready.lineCount();
     computeWindow();
     syncFromContainer();
     scheduleTokenizeAhead();
