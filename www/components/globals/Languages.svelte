@@ -2,6 +2,7 @@
   import CodeSnippet from "@components/CodeSnippet.svelte";
   import ListSearch from "@components/ListSearch.svelte";
   import ScopedLanguage from "@components/ScopedLanguage.svelte";
+  import { renderInBatches } from "@components/render-in-batches.js";
   import languages from "@www/data/languages.json";
   import {
     Column,
@@ -17,6 +18,8 @@
 
   /** @type {ReadonlyMap<string, unknown>} The site's paths, to link languages with a preview page. */
   export let previewPaths;
+
+  const rendered = renderInBatches(languages.length);
 </script>
 
 <svelte:head>{@html atomOneDark}</svelte:head>
@@ -40,7 +43,7 @@
           </StructuredListRow>
         </StructuredListHead>
         <StructuredListBody>
-          {#each languages as language (language.name)}
+          {#each filteredIds.size < languages.length ? languages : languages.slice(0, $rendered) as language (language.name)}
             <StructuredListRow
               class={filteredIds.has(language.name) ? "" : "hidden"}
               style="content-visibility: auto; contain-intrinsic-size: 0 204px;"
