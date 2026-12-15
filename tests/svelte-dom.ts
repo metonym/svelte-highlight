@@ -467,6 +467,8 @@ if (!installed) {
     ["window", globalThis],
     ["document", fakeDocument],
     ["navigator", { userAgent: "svelte-dom" }],
+    // Svelte 5.61 reads the registry when it caches attribute setters.
+    ["customElements", { get: () => undefined }],
     ["Node", FakeNode],
     ["CharacterData", FakeCharacterData],
     ["Text", FakeText],
@@ -496,6 +498,12 @@ const svelteDir = path.dirname(
 );
 const svelteClient = path.join(svelteDir, "src/index-client.js");
 const svelteLegacy = path.join(svelteDir, "src/legacy/legacy-client.js");
+// Svelte 5.59.2+ components import this for its side effect; the default
+// condition is the server no-op, which leaves the DOM uninitialized.
+const svelteInitOperations = path.join(
+  svelteDir,
+  "src/internal/init-operations.js",
+);
 
 let loadCount = 0;
 
@@ -538,7 +546,12 @@ export async function loadComponents<const Name extends string>(
       generate: "client",
       fragments: "tree",
       filename: `${name}.svelte`,
-    }).js.code.replaceAll(' from "svelte";', ` from "./${shim}";`);
+    })
+      .js.code.replaceAll(' from "svelte";', ` from "./${shim}";`)
+      .replaceAll(
+        "'svelte/internal/init-operations'",
+        JSON.stringify(svelteInitOperations),
+      );
     for (const other of names) {
       code = code.replaceAll(`"./${other}.svelte"`, `"./${file(other)}"`);
     }
