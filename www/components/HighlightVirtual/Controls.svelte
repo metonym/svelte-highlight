@@ -1,12 +1,17 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
+  import { onMount } from "svelte";
   import { Button, NumberInput, Slider } from "carbon-components-svelte";
   import { HighlightVirtual } from "svelte-highlight";
   import typescript from "svelte-highlight/languages/typescript";
   import { generateTypeScript } from "./generate-large-code.js";
 
   const LINE_COUNT = 20_000;
-  const code = generateTypeScript(LINE_COUNT);
+  // Built in the browser: prerendered, the full text would ship as HTML.
+  let code = "";
+  onMount(() => {
+    code = generateTypeScript(LINE_COUNT);
+  });
 
   let overscan = 12;
   let checkpointInterval = 100;

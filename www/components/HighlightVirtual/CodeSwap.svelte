@@ -1,14 +1,22 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
+  import { onMount } from "svelte";
   import { Button } from "carbon-components-svelte";
   import { HighlightVirtual } from "svelte-highlight";
   import json from "svelte-highlight/languages/json";
   import { generateJsonLog } from "./generate-large-code.js";
 
-  const documents = [
-    { label: "30,000 lines", code: generateJsonLog(30_000) },
-    { label: "3,000 lines", code: generateJsonLog(3_000) },
+  // Built in the browser: prerendered, the full text would ship as HTML.
+  let documents = [
+    { label: "30,000 lines", code: "" },
+    { label: "3,000 lines", code: "" },
   ];
+  onMount(() => {
+    documents = [
+      { label: "30,000 lines", code: generateJsonLog(30_000) },
+      { label: "3,000 lines", code: generateJsonLog(3_000) },
+    ];
+  });
 
   let active = 0;
   $: code = documents[active].code;
