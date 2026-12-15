@@ -10,7 +10,7 @@ const NUMSTAT_LINE = /^(\d+|-)\t/;
 // the build's time and output size.
 const RECENT_COMMITS = 6;
 
-function git(args: string[]) {
+export function git(args: string[]) {
   return execFileSync("git", args, {
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,

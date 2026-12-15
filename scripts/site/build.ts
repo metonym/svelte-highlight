@@ -114,11 +114,11 @@ const diffData = step(
       ["bun", path.join(import.meta.dirname, "diff-data.ts"), OUTDIR],
       { stdout: "pipe", stderr: "inherit" },
     );
-    const files = await new Response(child.stdout).text();
+    const detail = await new Response(child.stdout).text();
     if ((await child.exited) !== 0) throw new Error("diff-data.ts failed");
-    return Number(files);
+    return detail.trim();
   },
-  (files) => `${files} files`,
+  (detail) => detail,
 );
 
 const [, built] = await Promise.all([client, server]);
