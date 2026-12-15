@@ -2,6 +2,7 @@
   import CodeSnippet from "@components/CodeSnippet.svelte";
   import ListSearch from "@components/ListSearch.svelte";
   import ScopedStyle from "@components/ScopedStyle.svelte";
+  import scopedStylesUrl from "@www/data/scoped-styles.css" with { type: "file" };
   import styles from "@www/data/styles.json";
   import {
     Column,
@@ -14,9 +15,18 @@
     Toggle,
   } from "carbon-components-svelte";
 
+  // The server build has no publicPath (its chunks would break), so its
+  // file URLs start with "./". The page lives at /styles/, so make it root.
+  const scopedStylesHref = scopedStylesUrl.replace(/^\.\//, "/");
+
   let useCdnImport = false;
   let customOnly = false;
 </script>
+
+<!-- All 356 themes, 680 kB: only this page needs more than the preview set. -->
+<svelte:head>
+  <link rel="stylesheet" href={scopedStylesHref} />
+</svelte:head>
 
 <ListSearch
   items={styles}

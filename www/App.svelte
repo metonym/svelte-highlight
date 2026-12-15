@@ -1,7 +1,7 @@
 <script>
   import Footer from "@components/Footer.svelte";
   import Header from "@components/globals/Header.svelte";
-  import "@www/data/scoped-styles.css";
+  import "@www/data/preview-scoped-styles.css";
   // Bun links only the entry's CSS, not a lazy page's.
   import "svelte-highlight/search.css";
   import { findRoute } from "@www/routes";

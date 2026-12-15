@@ -27,6 +27,8 @@ const SERVER_OUTDIR = path.join(
 );
 const APP_TARGET = '<div id="app"></div>';
 
+const FILE_CSS = "www/data/scoped-styles.css";
+
 /**
  * The server build renders markup only. CSS loads as text: a side-effect
  * import is a dead string, and a `with { type: "text" }` import still works.
@@ -34,10 +36,13 @@ const APP_TARGET = '<div id="app"></div>';
 const cssAsText: BunPlugin = {
   name: "css-as-text",
   setup(build) {
-    build.onLoad({ filter: /\.css$/ }, async ({ path }) => ({
-      contents: await Bun.file(path).text(),
-      loader: "text",
-    }));
+    build.onLoad({ filter: /\.css$/ }, async ({ path }) =>
+      // Imported `with { type: "file" }` for its URL. onLoad can't see the
+      // import attribute, so this file falls through to Bun's own loader.
+      path.endsWith(FILE_CSS)
+        ? undefined
+        : { contents: await Bun.file(path).text(), loader: "text" },
+    );
   },
 };
 
@@ -91,6 +96,8 @@ const server = step(
       outdir: SERVER_OUTDIR,
       target: "bun",
       splitting: true,
+      // Matches the client's, so a file import's URL is the same in both.
+      naming: { asset: "_assets/[name]-[hash].[ext]" },
       plugins: [
         cssAsText,
         svelte({ ...options, production: true, side: "server" }),
