@@ -62,5 +62,8 @@
     "svelte components",
     "highlight.js",
     "syntax highlight"
+  ],
+  "sideEffects": [
+    "*.css"
   ]
 }
