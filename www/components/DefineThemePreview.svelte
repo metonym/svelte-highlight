@@ -3,7 +3,9 @@
   import Highlight, { HighlightStyle, HighlightSvelte } from "svelte-highlight";
   import typescript from "svelte-highlight/languages/typescript";
   import atomOneDark from "svelte-highlight/themes/atom-one-dark";
-  import "svelte-highlight/themes/base.css";
+  // Inline: Bun doesn't link a lazy page's CSS, and site-wide this resets
+  // the other pages' theme colors.
+  import baseCss from "svelte-highlight/themes/base.css" with { type: "text" };
   import {
     defineTheme,
     extendTheme,
@@ -85,6 +87,8 @@ const greet = (user: User): string => {
   <Highlight language={typescript} {code} />
 </HighlightStyle>`;
 </script>
+
+<svelte:head>{@html `<style>${baseCss}</style>`}</svelte:head>
 
 <div class="mb-5">
   <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
