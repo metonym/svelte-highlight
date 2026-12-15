@@ -6,6 +6,9 @@ import { execFileSync } from "node:child_process";
 const MAX_FILE_BYTES = 400 * 1024;
 const MAX_COMMIT_BYTES = 8 * 1024 * 1024;
 const NUMSTAT_LINE = /^(\d+|-)\t/;
+// Each commit ships its full before and after files, so every one adds to
+// the build's time and output size.
+const RECENT_COMMITS = 6;
 
 function git(args: string[]) {
   return execFileSync("git", args, {
@@ -127,10 +130,6 @@ export function listCommits(): CommitSummary[] {
 }
 
 function readCommits(): CommitSummary[] {
-  const recent = git(["log", "-n60", "--no-merges", "--format=%H"])
-    .trim()
-    .split("\n");
-  if (recent.length < 2) return [];
   const picks: Array<[string, string[]]> = [
     [
       "Lockfile change",
@@ -145,6 +144,16 @@ function readCommits(): CommitSummary[] {
       ["log", "-n1", "--format=%H", "--grep=shrink generated grammars"],
     ],
   ];
+  // Enough to fill RECENT_COMMITS when the featured commits are recent too.
+  const recent = git([
+    "log",
+    `-n${RECENT_COMMITS + picks.length}`,
+    "--no-merges",
+    "--format=%H",
+  ])
+    .trim()
+    .split("\n");
+  if (recent.length < 2) return [];
   const featured = picks.flatMap(([label, args]) => {
     const sha = git(args).trim();
     // A shallow clone may have the commit but not its parent.
@@ -154,7 +163,7 @@ function readCommits(): CommitSummary[] {
   const seen = new Set(featured.map((c) => c.sha));
   const shas = [
     ...featured.map((c) => c.sha),
-    ...recent.filter((sha) => sha && !seen.has(sha)),
+    ...recent.filter((sha) => sha && !seen.has(sha)).slice(0, RECENT_COMMITS),
   ];
   const labels = new Map(featured.map((c) => [c.sha, c.label]));
   return readLog(shas).map(({ summary }) => {
