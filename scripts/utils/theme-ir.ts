@@ -67,8 +67,20 @@ export function subjectScope(shape: {
 
 const SIMPLE_COLOR_VALUE =
   /^(#[0-9a-fA-F]{3,8}|rgba?\([^()]*\)|hsla?\([^()]*\)|[a-zA-Z]+)$/;
+const LIGHT_DARK_VALUE = /^light-dark\(\s*([^,]+?)\s*,\s*([^,]+?)\s*\)$/i;
 
-/** Gradients, images and multi-token shorthands go to extras instead. */
+/**
+ * Gradients, images and multi-token shorthands go to extras instead.
+ * `light-dark()` of two simple colors counts (github-adaptive).
+ */
 export function isSimpleColorValue(value: string): boolean {
-  return SIMPLE_COLOR_VALUE.test(value.trim());
+  const trimmed = value.trim();
+  const pair = trimmed.match(LIGHT_DARK_VALUE);
+  if (pair) {
+    return (
+      SIMPLE_COLOR_VALUE.test(pair[1] as string) &&
+      SIMPLE_COLOR_VALUE.test(pair[2] as string)
+    );
+  }
+  return SIMPLE_COLOR_VALUE.test(trimmed);
 }

@@ -2,8 +2,9 @@
 export interface ThemePalette {
   /** Theme name, matching `svelte-highlight/styles/<name>`. */
   name: string;
-  /** Inferred from the theme's background luminance. */
-  colorScheme: "light" | "dark";
+  /** Inferred from the theme's background luminance. `"light dark"` when
+   * the background is a `light-dark()` pair that follows the page. */
+  colorScheme: "light" | "dark" | "light dark";
   /** `--shl-*` custom property values. */
   vars: Record<`--shl-${string}`, string>;
   /** Raw CSS that doesn't fit `--shl-*` vars (e.g. gradients). Only applied
