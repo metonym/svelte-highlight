@@ -11,6 +11,7 @@ import {
   NON_MINIFIED_CSS,
   STARTS_WITH_DIGIT,
 } from "./utils/regexes.ts";
+import { previewThemes } from "../www/preview/preview-themes.ts";
 import { scopeStylesheet } from "./utils/scope-stylesheet.ts";
 import { buildGapFillProposals } from "./utils/similarity-map.ts";
 import { colorSchemeFor } from "./utils/theme-ir.ts";
@@ -51,6 +52,9 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
   await $`rm -rf src/styles; mkdir src/styles`;
 
   let scopedStyles = "";
+  // Every docs page but /styles uses only these, so the site loads them alone.
+  let previewScopedStyles = "";
+  const previewModuleNames = new Set(previewThemes.map((t) => t.moduleName));
   const seenNames = new Set<string>();
 
   const glob = new Glob("**/*");
@@ -204,6 +208,9 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
   } of fileWrites) {
     allWrites.push(...writes);
     scopedStyles += scopedStyle;
+    if (previewModuleNames.has(styleEntry.moduleName)) {
+      previewScopedStyles += scopedStyle;
+    }
     if (augmentation) augmentations.push(augmentation);
     themeInputs.push(themeInput);
     styles.push(styleEntry);
@@ -265,6 +272,11 @@ ${customNote}
   );
   allWrites.push(
     Bun.write("www/data/scoped-styles.css", scopedStyles).then(() => {}),
+  );
+  allWrites.push(
+    Bun.write("www/data/preview-scoped-styles.css", previewScopedStyles).then(
+      () => {},
+    ),
   );
   allWrites.push(
     Bun.write(
