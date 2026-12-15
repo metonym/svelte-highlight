@@ -1,60 +1,13 @@
 <script>
-  import AnsiOutputExamples from "@components/AnsiOutput/Examples.svelte";
   import CodeSnippet from "@components/CodeSnippet.svelte";
-  import CodeToolbarBasic from "@components/CodeToolbar/Basic.svelte";
-  import CodeToolbarCustomActions from "@components/CodeToolbar/CustomActions.svelte";
-  import CodeToolbarInCodeWindow from "@components/CodeToolbar/InCodeWindow.svelte";
-  import CodeWindowPreview from "@components/CodeWindowPreview.svelte";
-  import CopyButtonBasic from "@components/CopyButton/Basic.svelte";
-  import CopyButtonCustomFunction from "@components/CopyButton/CustomFunction.svelte";
-  import CopyButtonLangtag from "@components/CopyButton/Langtag.svelte";
-  import CopyButtonLineNumbers from "@components/CopyButton/LineNumbers.svelte";
-  import CopyButtonSlot from "@components/CopyButton/Slot.svelte";
-  import CopyButtonStyleProps from "@components/CopyButton/StyleProps.svelte";
-  import CustomLanguage from "@components/CustomLanguage.svelte";
-  import FileTabs from "@components/FileTabs.svelte";
   import HighlightWrap from "@components/Highlight/Wrap.svelte";
   import HighlightAction from "@components/HighlightAction.svelte";
-  import HighlightDiffIntro from "@components/HighlightDiff/Intro.svelte";
-  import EditableBasic from "@components/HighlightEditable/Basic.svelte";
-  import EditableCommands from "@components/HighlightEditable/Commands.svelte";
-  import EditableComposition from "@components/HighlightEditable/Composition.svelte";
-  import EditableCssHighlights from "@components/HighlightEditable/CssHighlights.svelte";
-  import EditableReadOnly from "@components/HighlightEditable/ReadOnly.svelte";
-  import HighlightStreamBasic from "@components/HighlightStream/Basic.svelte";
-  import HighlightStreamControls from "@components/HighlightStream/Controls.svelte";
-  import HighlightStreamMarkdownFences from "@components/HighlightStream/MarkdownFences.svelte";
-  import HighlightStreamVirtualize from "@components/HighlightStream/Virtualize.svelte";
-  import HighlightVirtualBasic from "@components/HighlightVirtual/Basic.svelte";
-  import HighlightVirtualControls from "@components/HighlightVirtual/Controls.svelte";
-  import HighlightVirtualHeadless from "@components/HighlightVirtual/Headless.svelte";
-  import HighlightVirtualSearch from "@components/HighlightVirtual/Search.svelte";
-  import Basic from "@components/LineNumbers/Basic.svelte";
-  import ContainerStyle from "@components/LineNumbers/ContainerStyle.svelte";
-  import FocusLines from "@components/LineNumbers/FocusLines.svelte";
-  import HideBorder from "@components/LineNumbers/HideBorder.svelte";
-  import HighlightedLines from "@components/LineNumbers/HighlightedLines.svelte";
-  import HighlightedLinesCustomColor from "@components/LineNumbers/HighlightedLinesCustomColor.svelte";
-  import Langtag from "@components/LineNumbers/Langtag.svelte";
-  import LineStates from "@components/LineNumbers/LineStates.svelte";
-  import Rtl from "@components/LineNumbers/Rtl.svelte";
-  import StartingLineNumber from "@components/LineNumbers/StartingLineNumber.svelte";
-  import Streaming from "@components/LineNumbers/Streaming.svelte";
-  import StyleProps from "@components/LineNumbers/StyleProps.svelte";
-  import WrapLines from "@components/LineNumbers/WrapLines.svelte";
-  import MarkdownStreamBasic from "@components/MarkdownStream/Basic.svelte";
-  import MarkdownStreamRegenerate from "@components/MarkdownStream/Regenerate.svelte";
   import ScopedStyle from "@components/ScopedStyle.svelte";
   import ScopedStyleAuto from "@components/ScopedStyleAuto.svelte";
   import ScopedStyleSvelte from "@components/ScopedStyleSvelte.svelte";
   import ScopedThemes from "@components/ScopedThemes.svelte";
   import ScopedThemesDark from "@components/ScopedThemesDark.svelte";
-  import TypewriterBasic from "@components/Typewriter/Basic.svelte";
-  import CustomRenderer from "@components/WithoutSvelte/CustomRenderer.svelte";
-  import PlainPage from "@components/WithoutSvelte/PlainPage.svelte";
-  import Terminal from "@components/WithoutSvelte/Terminal.svelte";
-  import WebComponent from "@components/WithoutSvelte/WebComponent.svelte";
-  import TypewriterControls from "@components/Typewriter/Controls.svelte";
+  import Lazy from "@components/globals/Lazy.svelte";
   import { PKG_NAME, THEME_MODULE_NAME, THEME_NAME } from "@www/constants";
   import {
     Column,
@@ -442,14 +395,22 @@ export { add, mul };\`,
       code with line numbers.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><Basic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/Basic.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Set <code class="code">hideBorder</code> to <code class="code">true</code>
       to hide the border of the line numbers column.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HideBorder /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/HideBorder.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       By default, overflowing horizontal content is contained by a scrollbar.
@@ -461,13 +422,21 @@ export { add, mul };\`,
       element.
     </p>
   </Column>
-  <Column xlg={8} lg={8} md={12}><WrapLines /></Column>
+  <Column xlg={8} lg={8} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/WrapLines.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">--style-props</code> to customize visual properties.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><StyleProps /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/StyleProps.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use container-level variables like
@@ -479,7 +448,11 @@ export { add, mul };\`,
       overrides.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><ContainerStyle /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/ContainerStyle.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">startingLineNumber</code> to customize the starting
@@ -487,7 +460,11 @@ export { add, mul };\`,
       <code class="code">1</code>.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><StartingLineNumber /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/StartingLineNumber.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Pass a pre-split <code class="code">lines</code> array to render a window
@@ -498,14 +475,22 @@ export { add, mul };\`,
       so the gutter is sized for the whole document, not just the window.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><Streaming /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/Streaming.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">highlightedLines</code> to highlight specific lines.
       Indices start at zero.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightedLines /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/HighlightedLines.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">--unhighlighted-opacity</code> or
@@ -513,14 +498,23 @@ export { add, mul };\`,
       to de-emphasize the remaining lines and focus attention on the highlighted ones.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><FocusLines /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/FocusLines.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">--highlighted-background</code> to customize the background
       color of highlighted lines.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightedLinesCustomColor /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() =>
+        import("@components/LineNumbers/HighlightedLinesCustomColor.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">lineStates</code> for a per-line state map --
@@ -530,7 +524,11 @@ export { add, mul };\`,
       <code class="code">highlightedLines</code>.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><LineStates /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/LineStates.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       When using a custom slot, forward <code class="code">langtag</code> and
@@ -541,13 +539,19 @@ export { add, mul };\`,
       <code class="code">LineNumbers</code>.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><Langtag /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/LineNumbers/Langtag.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       The gutter follows <code class="code">dir="rtl"</code> via logical CSS properties.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><Rtl /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy load={() => import("@components/LineNumbers/Rtl.svelte")} /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -564,14 +568,20 @@ export { add, mul };\`,
       API and shows a transient "copied" state.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CopyButtonBasic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy load={() => import("@components/CopyButton/Basic.svelte")} /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Pass a <code class="code">copy</code> function to override the default copy
       behavior—for example, to add logging or a custom toast.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CopyButtonCustomFunction /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CopyButton/CustomFunction.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Provide custom button content using the default slot. The slot exposes a
@@ -579,14 +589,20 @@ export { add, mul };\`,
       boolean.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CopyButtonSlot /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy load={() => import("@components/CopyButton/Slot.svelte")} /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">--copy-*</code> style props to customize the offset,
       size, and colors of the button.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CopyButtonStyleProps /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CopyButton/StyleProps.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Compose <code class="code">CopyButton</code> with
@@ -594,7 +610,11 @@ export { add, mul };\`,
       by wrapping both in a relatively-positioned container.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CopyButtonLineNumbers /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CopyButton/LineNumbers.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       When using a language tag alongside
@@ -605,7 +625,11 @@ export { add, mul };\`,
       so the tag sits to the left of the button.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CopyButtonLangtag /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CopyButton/Langtag.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -632,7 +656,11 @@ export { add, mul };\`,
       style props.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CodeWindowPreview /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CodeWindowPreview.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -652,7 +680,11 @@ export { add, mul };\`,
       Set <code class="code">label</code> to name the toolbar for screen readers.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CodeToolbarBasic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CodeToolbar/Basic.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <h3 class="mb-5">Custom actions</h3>
     <p class="mb-5">
@@ -669,7 +701,11 @@ export { add, mul };\`,
       slot holds content after the badge.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CodeToolbarCustomActions /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CodeToolbar/CustomActions.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <h3 class="mb-5">Inside CodeWindow</h3>
     <p class="mb-5">
@@ -678,7 +714,11 @@ export { add, mul };\`,
       name doesn't show twice.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CodeToolbarInCodeWindow /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/CodeToolbar/InCodeWindow.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -692,7 +732,9 @@ export { add, mul };\`,
       A blinking caret marks the end of the typed text and hides when typing stops.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><TypewriterBasic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy load={() => import("@components/Typewriter/Basic.svelte")} /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Set <code class="code">speed</code> (milliseconds per character) and pause
@@ -733,7 +775,11 @@ export { add, mul };\`,
       subtitle="Typewriter doesn't gate itself on prefers-reduced-motion; check it yourself and skip rendering Typewriter if you want to honor it."
     />
   </Column>
-  <Column xlg={10} lg={10} md={12}><TypewriterControls /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/Typewriter/Controls.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -759,7 +805,11 @@ export { add, mul };\`,
       would render for the same code.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightStreamBasic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightStream/Basic.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Already-rendered lines are diffed and left untouched in the DOM—only lines
@@ -783,7 +833,11 @@ export { add, mul };\`,
       subtitle="Per-chunk work is O(tail), not O(stream length so far): finished output is sealed into immutable chunks the DOM never re-diffs. Fine for very long responses, but not a substitute for HighlightVirtual below if you also need to scroll through a huge, already-complete document."
     />
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightStreamControls /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightStream/Controls.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Set <code class="code">virtualize</code> to render only the lines within
@@ -801,7 +855,11 @@ export { add, mul };\`,
       subtitle="Backed by the same TokenizedDocument used below, so output stays the streaming (non-canonicalized) parse even once done. on:highlight isn't dispatched in this mode; on:done, the caret, and autoScroll all keep working."
     />
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightStreamVirtualize /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightStream/Virtualize.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       LLM chat output is Markdown, not a single code buffer -- prose interleaved
@@ -821,7 +879,11 @@ export { add, mul };\`,
       subtitle="Headless: createFenceSplitter has no Svelte dependency. MarkdownStream, below, wraps this exact pattern into a component."
     />
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightStreamMarkdownFences /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightStream/MarkdownFences.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       <code class="code">MarkdownStream</code>
@@ -838,7 +900,11 @@ export { add, mul };\`,
       subtitle="done is forwarded to every fence as done || !segment.open, the caret only ever renders on the last open fence, and doneText's completion announcement fires once, from the last fence."
     />
   </Column>
-  <Column xlg={10} lg={10} md={12}><MarkdownStreamBasic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/MarkdownStream/Basic.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       A non-append change to <code class="code">text</code>—an LLM regenerating
@@ -850,7 +916,11 @@ export { add, mul };\`,
       instance.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><MarkdownStreamRegenerate /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/MarkdownStream/Regenerate.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -877,7 +947,11 @@ export { add, mul };\`,
       windowed, highlighted view takes over after hydration.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightVirtualBasic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightVirtual/Basic.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       <code class="code">overscan</code>
@@ -889,7 +963,11 @@ export { add, mul };\`,
       access. Try jumping to a distant line below.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightVirtualControls /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightVirtual/Controls.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       For custom virtualization, servers, or tests,
@@ -907,7 +985,11 @@ export { add, mul };\`,
       subtitle="Output matches HighlightStream's live (non-canonicalized) parse: constructs needing multi-line lookahead across a window's edge can render slightly differently than Highlight's canonical output. No mid-document edits—append and full setCode resets only."
     />
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightVirtualHeadless /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightVirtual/Headless.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       <code class="code">svelte-highlight/search</code>
@@ -921,7 +1003,11 @@ export { add, mul };\`,
       brings them into view.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightVirtualSearch /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightVirtual/Search.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -941,7 +1027,11 @@ export { add, mul };\`,
       shows hundreds of files on one page.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><HighlightDiffIntro /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightDiff/Intro.svelte")}
+    /></Column
+  >
   <Column xlg={10} lg={10} md={12}>
     <Link size="lg" href="/preview-diff">See every diff feature</Link>
   </Column>
@@ -967,7 +1057,11 @@ export { add, mul };\`,
       or white when it wouldn't read on its background.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><AnsiOutputExamples /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/AnsiOutput/Examples.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -985,7 +1079,11 @@ export { add, mul };\`,
       keeps your state in sync. Try typing in the block below.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><EditableBasic /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightEditable/Basic.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       <code class="code">Enter</code>
@@ -1010,7 +1108,11 @@ export { add, mul };\`,
       and <code class="code">canRedo</code>.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><EditableCommands /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightEditable/Commands.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Customize the focus outline with
@@ -1047,7 +1149,11 @@ export { add, mul };\`,
       convert; bold and italic scopes render plain in this mode.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><EditableCssHighlights /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightEditable/CssHighlights.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Set <code class="code">readonly</code> to keep highlighting, caret placement,
@@ -1055,7 +1161,11 @@ export { add, mul };\`,
       a consumer can toggle a document read-only without swapping components.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><EditableReadOnly /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightEditable/ReadOnly.svelte")}
+    /></Column
+  >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       There's no slot for
@@ -1067,7 +1177,11 @@ export { add, mul };\`,
       editor.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><EditableComposition /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/HighlightEditable/Composition.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -1093,7 +1207,9 @@ export { add, mul };\`,
       fires when the user picks a different one.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><FileTabs /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy load={() => import("@components/FileTabs.svelte")} /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -1208,7 +1324,9 @@ export { add, mul };\`,
       of the README for conversion fidelity details and third-party plugin support.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><CustomLanguage /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy load={() => import("@components/CustomLanguage.svelte")} /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -1484,7 +1602,11 @@ export { add, mul };\`,
       >See the no-build example</Link
     >
   </Column>
-  <Column xlg={10} lg={10} md={12}><PlainPage /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/WithoutSvelte/PlainPage.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -1498,7 +1620,11 @@ export { add, mul };\`,
       <code class="code">code</code> property highlights again.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><WebComponent /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/WithoutSvelte/WebComponent.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -1512,7 +1638,11 @@ export { add, mul };\`,
       <code class="code">AnsiOutput</code>.
     </p>
   </Column>
-  <Column xlg={10} lg={10} md={12}><Terminal /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/WithoutSvelte/Terminal.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row class="mb-9">
@@ -1531,7 +1661,11 @@ export { add, mul };\`,
       >See the terminal example</Link
     >
   </Column>
-  <Column xlg={10} lg={10} md={12}><CustomRenderer /></Column>
+  <Column xlg={10} lg={10} md={12}
+    ><Lazy
+      load={() => import("@components/WithoutSvelte/CustomRenderer.svelte")}
+    /></Column
+  >
 </Row>
 
 <Row>
