@@ -72,6 +72,8 @@
   let docCheckpointInterval;
 
   let lineCount = 0;
+  // Line count at the last sync, to tell a shrink from growth.
+  let syncedLineCount = 0;
   let start = 0;
   let end = 0;
   /** @type {string[]} */
@@ -160,8 +162,18 @@
     }
   }
 
+  function readContainer() {
+    if (!container) return;
+    scrollTop = container.scrollTop;
+    clientHeight = container.clientHeight;
+  }
+
   // Clamps scrollTop if the document shrank past the current position.
+  // Growth can't, so it skips the layout read a stream would force per chunk.
   async function syncFromContainer() {
+    const shrank = lineCount < syncedLineCount;
+    syncedLineCount = lineCount;
+    if (!shrank) return;
     await tick();
     if (!container) return;
     const maxScrollTop = Math.max(
@@ -169,8 +181,7 @@
       container.scrollHeight - container.clientHeight,
     );
     if (container.scrollTop > maxScrollTop) container.scrollTop = maxScrollTop;
-    scrollTop = container.scrollTop;
-    clientHeight = container.clientHeight;
+    readContainer();
   }
 
   function cancelFrame() {
@@ -303,7 +314,7 @@
   onMount(() => {
     measureLineHeight();
     hydrated = true;
-    syncFromContainer();
+    tick().then(readContainer);
 
     if (typeof ResizeObserver !== "undefined" && container) {
       resizeObserver = new ResizeObserver(() => {
