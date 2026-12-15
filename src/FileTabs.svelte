@@ -26,7 +26,7 @@
   let lastValidIndex = -1;
 
   $: {
-    const index = files.indexOf(active);
+    const index = files.indexOf(/** @type {string} */ (active));
 
     if (index === -1) {
       if (files.length === 0) {
@@ -51,7 +51,7 @@
     }
   }
 
-  $: activeIndex = files.indexOf(active);
+  $: activeIndex = files.indexOf(/** @type {string} */ (active));
 
   // Seeded to `active` so mount doesn't scroll the page to the active tab.
   let previousActive = active;
@@ -102,7 +102,7 @@
     }
 
     event.preventDefault();
-    selectTab(files[nextIndex]);
+    selectTab(/** @type {string} */ (files[nextIndex]));
     tabs[nextIndex]?.focus();
   }
 

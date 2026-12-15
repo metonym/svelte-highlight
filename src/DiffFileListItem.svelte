@@ -7,10 +7,10 @@
   /** @type {(path: string) => import("./languages").LanguageType<string> | Promise<import("./languages").LanguageType<string> | undefined> | undefined} */
   export let languageFor;
 
-  /** @type {Partial<import("./diff-controller.js").DiffOptions>} */
+  /** @type {Partial<import("./diff-controller.js").DiffControllerOptions>} */
   export let options = {};
 
-  /** @type {import("./DiffView.svelte").DiffViewProps} */
+  /** @type {Omit<import("./DiffView.svelte").DiffViewProps, "diff">} */
   export let viewProps = {};
 
   /** @type {(stats: { additions: number, deletions: number, changes: number }) => void} */

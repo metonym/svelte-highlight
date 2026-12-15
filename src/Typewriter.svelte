@@ -72,6 +72,7 @@
   /** @type {HTMLElement[]} */
   let unitEls = [];
 
+  /** @type {ReturnType<typeof tokenize> | undefined} */
   let paintedUnits;
 
   let revealedInDom = 0;
@@ -85,7 +86,9 @@
 
     if (paintedUnits !== units) {
       contentEl.innerHTML = buildUnitMarkup(units);
-      unitEls = Array.from(contentEl.getElementsByClassName("typewriter-unit"));
+      unitEls = /** @type {HTMLElement[]} */ (
+        Array.from(contentEl.getElementsByClassName("typewriter-unit"))
+      );
       paintedUnits = units;
       revealedInDom = 0;
       caretMark = undefined;

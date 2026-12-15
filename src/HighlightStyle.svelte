@@ -16,10 +16,12 @@
     paletteStyle,
   } from "./theme-style.js";
 
+  /** @typedef {import("./theme.d.ts").ThemePalette} Palette */
+
   /**
    * Theme CSS (`svelte-highlight/styles/<theme>`) or a `ThemePalette`
    * (`svelte-highlight/themes/<theme>`, applied as inline vars).
-   * @type {string | import("./theme.d.ts").ThemePalette}
+   * @type {string | Palette | undefined}
    */
   export let theme = undefined;
 
@@ -41,7 +43,10 @@
    */
   export let mode = "auto";
 
-  /** Wrapper class the scoped selectors target. */
+  /**
+   * Wrapper class the scoped selectors target.
+   * @type {string | undefined}
+   */
   export let scopeClass = undefined;
 
   /**
@@ -61,40 +66,66 @@
 
   $: hasTheme = theme !== undefined || usingPair;
 
+  // TypeScript can't narrow `light`, `dark` and `theme` through the `$:`
+  // flags above, so each branch casts to what its flag guarantees.
   $: if (!hasOwnScopeClass) {
     scopeClass = usingObjectPair
-      ? scopeClassFor(`${light.name}::${dark.name}`)
+      ? scopeClassFor(
+          `${/** @type {Palette} */ (light).name}::${/** @type {Palette} */ (dark).name}`,
+        )
       : usingObjectTheme
-        ? scopeClassFor(theme.name)
-        : scopeClassFor(theme ?? `${light}${dark}`);
+        ? scopeClassFor(/** @type {Palette} */ (theme).name)
+        : scopeClassFor(/** @type {string} */ (theme ?? `${light}${dark}`));
   }
 
   // <svelte:head> content; empty for a single ThemePalette (inline vars only).
   $: style = hasTheme
     ? usingObjectPair
-      ? dualPaletteSupportsStyle(scopeClass, light, dark, mode, nonce)
+      ? dualPaletteSupportsStyle(
+          /** @type {string} */ (scopeClass),
+          /** @type {Palette} */ (light),
+          /** @type {Palette} */ (dark),
+          mode,
+          nonce,
+        )
       : usingObjectTheme
         ? ""
         : usingPair
-          ? dualStyle(light, dark, scopeClass, mode, nonce)
-          : scopeStyle(theme, scopeClass, nonce)
+          ? dualStyle(
+              /** @type {string} */ (light),
+              /** @type {string} */ (dark),
+              /** @type {string} */ (scopeClass),
+              mode,
+              nonce,
+            )
+          : scopeStyle(
+              /** @type {string} */ (theme),
+              /** @type {string} */ (scopeClass),
+              nonce,
+            )
     : "";
 
   // For an object pair: light-only baseline, upgraded by `style` where
   // light-dark() is supported.
   $: inlineStyle = usingObjectPair
-    ? lightFallbackStyle(light, dark)
+    ? lightFallbackStyle(
+        /** @type {Palette} */ (light),
+        /** @type {Palette} */ (dark),
+      )
     : usingObjectTheme
-      ? paletteStyle(theme)
+      ? paletteStyle(/** @type {Palette} */ (theme))
       : undefined;
 
   const token = Symbol();
+  /** @type {string | undefined} */
   let registeredKey;
-  /** @type {import("svelte/store").Writable<symbol[]> | undefined} */
+  /** @type {ReturnType<typeof styleRegistry.register> | undefined} */
   let registry;
 
   function unregister() {
-    if (registry) styleRegistry.unregister(registeredKey, registry, token);
+    if (registry && registeredKey !== undefined) {
+      styleRegistry.unregister(registeredKey, registry, token);
+    }
   }
 
   $: {
