@@ -6,9 +6,9 @@
     "check": "bun src/check.js"
   },
   "dependencies": {
-    "@opentui/core": "^0.9.7",
-    "svelte": "^5.59.1",
-    "svelte-highlight": "^7.27.0"
+    "@opentui/core": "^0.9.18",
+    "svelte": "^5.61.1",
+    "svelte-highlight": "^7.28.0"
   },
   "devDependencies": {
     "svelte-bun": "^0.11.2"

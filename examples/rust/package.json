@@ -5,6 +5,6 @@
     "bundle": "bun build engine.entry.js --outfile dist/engine.js --format iife --minify"
   },
   "dependencies": {
-    "svelte-highlight": "^7.26.0"
+    "svelte-highlight": "^7.28.0"
   }
 }
