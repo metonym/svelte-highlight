@@ -375,7 +375,12 @@ function textOverflow(els: Element[]) {
     range.selectNodeContents(el);
     const text = range.getBoundingClientRect();
     const box = el.getBoundingClientRect();
-    return Math.max(box.top - text.top, text.bottom - box.bottom);
+    // To a tenth of a pixel: WebKit's layout can leave the text 0.01px
+    // past its box, while a clipped descender is whole pixels.
+    return (
+      Math.round(Math.max(box.top - text.top, text.bottom - box.bottom) * 10) /
+      10
+    );
   });
 }
 
