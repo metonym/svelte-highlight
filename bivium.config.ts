@@ -24,10 +24,10 @@ export default {
     },
     e2e: {
       tests: "tests/e2e/*.test.ts",
-      run: "bunx playwright test {files}",
+      run: "bun test:e2e {files}",
       root: "tests/e2e",
-      // The component-test page Playwright mounts every component into.
-      wiring: [...BUILD, "playwright.config.ts", "tests/e2e/playwright/**"],
+      // The host page every fixture mounts into, and the statius harness.
+      wiring: [...BUILD, "tests/e2e/host/**"],
       // A standalone app with its own install, run by `test:static-app`,
       // which CI doesn't run.
       nonInputs: ["tests/e2e/static-app/**"],
@@ -104,9 +104,8 @@ export default {
     "tests/*.test.ts": "tests/__snapshots__/$1.test.ts.snap",
     "src/languages/*.js": "scripts/convert-grammars.ts",
   },
-  // `estree` is a types-only import from `@types/estree`; `playwright-core`
-  // comes with `@playwright/test`.
-  external: ["estree", "playwright-core"],
+  // `estree` is a types-only import from `@types/estree`.
+  external: ["estree"],
   self: ["bivium.config.ts"],
   // These tests read gitignored build output, which no diff can change.
   // Their `@depends-on` names the build's inputs.

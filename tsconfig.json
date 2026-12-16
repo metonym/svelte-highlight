@@ -40,5 +40,9 @@
     "scripts/**/*",
     "bench/**/*"
   ],
-  "exclude": ["tests/e2e/static-app/dist/**"]
+  "exclude": [
+    "tests/e2e/static-app/dist/**",
+    "tests/e2e/static-app/vite.config.ts",
+    "tests/e2e/host/dist/**"
+  ]
 }

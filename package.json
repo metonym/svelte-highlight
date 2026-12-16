@@ -1,6 +1,6 @@
 {
   "name": "svelte-highlight",
-  "version": "7.28.1",
+  "version": "7.28.0",
   "license": "MIT",
   "description": "Svelte component library for highlighting code using highlight.js",
   "author": "Eric Liu (https://github.com/metonym)",
@@ -12,7 +12,7 @@
     "build:lib": "bun scripts/index.ts && bun fmt",
     "package": "bun scripts/npm-package.ts",
     "test:unit": "bun test --parallel tests/*.ts",
-    "test:e2e": "bunx playwright test",
+    "test:e2e": "bun tests/e2e/host/run.ts",
     "test:static-app": "bun run build:lib && bun run package && cd tests/e2e/static-app && bun install && bun run test",
     "test:types": "bun check && bun check -p tsconfig.core.json",
     "test:svelte-types": "svelte-typecheck --tsconfig tsconfig.svelte.json --checker bun --fail-on-warnings",
@@ -22,18 +22,14 @@
     "lint:svelte": "svelte-lint",
     "fix": "bun fmt && bun lint --fix && svelte-lint --fix",
     "fix:changed": "bun fmt --changed=master && bun lint --changed=master --fix && svelte-lint --changed=master --fix",
-    "upgrade-examples": "bun scripts/upgrade-examples.ts",
-    "playwright": "playwright"
+    "upgrade-examples": "bun scripts/upgrade-examples.ts"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
     "@jridgewell/trace-mapping": "^0.3.31",
-    "@playwright/experimental-ct-svelte": "1.58.2",
-    "@playwright/test": "1.64.1",
-    "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@types/bun": "^1.4.5",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
     "bivium": "0.4.0",
     "carbon-components-svelte": "^0.114.12",
     "carbon-preprocess-svelte": "^0.15.1",
@@ -45,11 +41,11 @@
     "postcss-discard-duplicates": "^9.0.7",
     "postcss-inline-css-vars": "^0.1.0",
     "postcss-merge-rules": "^9.1.5",
+    "statius": "0.11.1",
     "svelte": "^5.61.0",
     "svelte-bun": "^0.13.0",
     "svelte-lint": "^0.5.1",
-    "svelte-typecheck": "^0.9.1",
-    "vite": "^7.3.8"
+    "svelte-typecheck": "^0.9.1"
   },
   "repository": {
     "type": "git",
