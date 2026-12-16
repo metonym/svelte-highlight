@@ -1,9 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/experimental-ct-svelte";
-// The component-test runner and `@axe-core/playwright` resolve different
-// `playwright-core` versions, so their `Page` types differ even though
-// both wrap the same runtime object.
-import type { Page } from "playwright-core";
+import type { Page } from "statius";
+import AxeBuilder from "statius/axe";
+import { expect, test } from "./host/ct.ts";
 import A11y from "./A11y.test.svelte";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -12,8 +9,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 // picks, which this library doesn't ship as part of the components.
 const DISABLED_RULES = ["color-contrast"];
 
-async function violations(page: unknown) {
-  const results = await new AxeBuilder({ page: page as Page })
+async function violations(page: Page) {
+  const results = await new AxeBuilder({ page })
     .withTags(WCAG_TAGS)
     .disableRules(DISABLED_RULES)
     .analyze();

@@ -145,7 +145,7 @@ bun run test:types
 bun fix:changed
 ```
 
-For a full run, use `bun run test:unit`. A bare `bun test` also picks up the Playwright files under `tests/e2e/`, which fail outside `bun run test:e2e`.
+For a full run, use `bun run test:unit`. A bare `bun test` also picks up the statius files under `tests/e2e/`, which fail outside `bun run test:e2e`.
 
 ## Component styles
 

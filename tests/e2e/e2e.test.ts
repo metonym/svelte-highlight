@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/experimental-ct-svelte";
+import { expect, test } from "./host/ct.ts";
 import * as styles from "../../src/styles/index.js";
 import * as palettes from "../../src/themes/index.js";
 import AnsiOutputContrast from "./AnsiOutput.contrast.test.svelte";

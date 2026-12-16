@@ -8,7 +8,5 @@ package
 /src/styles
 /src/languages
 /src/themes
-/playwright-report
-/tests/e2e/playwright/.cache
-/test-results/
 /www/data/
+/tests/e2e/host/dist/
