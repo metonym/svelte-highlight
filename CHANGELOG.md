@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.28.1](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.1) - 2026-12-15
+
+**Fixes**
+
+- register the grammars a highlight.js language requires, so `shell`, `dockerfile`, `erb`, `markdown` and 18 others highlight their embedded languages when imported alone; markdown now colors inline HTML, as highlight.js does ([#689](https://github.com/metonym/svelte-highlight/issues/689))
+- `HighlightStream` with `virtualize` and `HighlightVirtual` no longer force a layout on every streamed chunk and scroll event (forced layouts on the docs home page went from about 908 to 419) ([#685](https://github.com/metonym/svelte-highlight/issues/685))
+
 ## [7.28.0](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.0) - 2026-12-15
 
 **Features**
