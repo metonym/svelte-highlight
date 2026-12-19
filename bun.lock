@@ -21,7 +21,7 @@
         "postcss-discard-duplicates": "^9.0.7",
         "postcss-inline-css-vars": "^0.1.0",
         "postcss-merge-rules": "^9.1.5",
-        "statius": "0.11.1",
+        "statius": "0.12.0",
         "svelte": "^5.61.0",
         "svelte-bun": "^0.13.0",
         "svelte-lint": "^0.9.0",
@@ -208,7 +208,7 @@
 
     "stack-utils": ["stack-utils@2.0.6", "", { "dependencies": { "escape-string-regexp": "^2.0.0" } }, "sha512-XlkWvfIm6RmsWtNJx+uqtKLS8eqFbxUg0ZzLXqY0caEy9l7hruX8IpiDnjsLavoBgqCCR71TqWO8MaXYheJ3RQ=="],
 
-    "statius": ["statius@0.11.1", "", { "peerDependencies": { "axe-core": "^4.0.0" }, "optionalPeers": ["axe-core"], "bin": { "statius": "src/cli.ts" } }, "sha512-di5t+NOlIAObtrOP+mJYL/8xbacJUKcBpl0+VuMb08ECk4LEBzONzeHc9pbUaltdGcyaJn3GTzi0iGAsO/InuQ=="],
+    "statius": ["statius@0.12.0", "", { "peerDependencies": { "axe-core": "^4.0.0" }, "optionalPeers": ["axe-core"], "bin": { "statius": "src/cli.ts" } }, "sha512-0DrqUR132HdY9VPz7sZMC69XAovR74Sbu+cuirw9stY24AjuBgTGqhmC8hHLWJUeRB4q//Bx4Nwu5ZOWEC59Wg=="],
 
     "supports-color": ["supports-color@7.2.0", "", { "dependencies": { "has-flag": "^4.0.0" } }, "sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw=="],
 
