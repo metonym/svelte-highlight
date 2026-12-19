@@ -27,7 +27,6 @@
   onMount(() => diff.on("viewport", (v) => (viewport = v)));
 </script>
 
-<!-- svelte-ignore a11y-click-events-have-key-events -->
 <div
   {...rest}
   class="shl-diff-minimap shl-diff-theme {$$restProps.class ?? ''}"
