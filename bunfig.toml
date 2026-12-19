@@ -126,7 +126,7 @@ rules = { "no-await-in-loop" = "off" }
 # `bun lint` skips `.svelte` files. svelte-lint (`bun run lint:svelte`)
 # lints their scripts with the rules above, and their markup with these.
 [svelte-lint]
-rules = { "svelte/require-each-key" = "off" }
+rules = { "svelte/require-each-key" = "off", "svelte/no-at-html-tags" = "off" }
 
 [fmt]
 # Markdown and YAML stay hand-formatted.
