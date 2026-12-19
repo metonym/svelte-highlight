@@ -18,8 +18,10 @@
 
   onMount(() => {
     if (withComments) {
+      // eslint-disable svelte/no-dom-manipulating -- seeds the hydration comments the prerender test needs
       element.prepend(document.createComment("hash"));
       element.append(document.createComment(""));
+      // eslint-enable svelte/no-dom-manipulating
     }
     const before = Array.from(element.children);
     const editor = createEditor(element, {

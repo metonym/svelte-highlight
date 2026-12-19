@@ -85,6 +85,7 @@
     if (!contentEl) return;
 
     if (paintedUnits !== units) {
+      // eslint-disable-next-line svelte/no-dom-manipulating -- full repaint paints the built markup
       contentEl.innerHTML = buildUnitMarkup(units);
       unitEls = /** @type {HTMLElement[]} */ (
         Array.from(contentEl.getElementsByClassName("typewriter-unit"))
