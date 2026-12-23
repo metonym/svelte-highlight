@@ -41,7 +41,7 @@
     "postcss-discard-duplicates": "^9.0.7",
     "postcss-inline-css-vars": "^0.1.0",
     "postcss-merge-rules": "^9.1.5",
-    "statius": "0.14.0",
+    "statius": "0.14.1",
     "svelte": "^5.61.0",
     "svelte-bun": "^0.13.0",
     "svelte-lint": "^0.9.0",
