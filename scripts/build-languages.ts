@@ -8,7 +8,6 @@ import { writeTo } from "./utils/write-to.ts";
 
 type CustomLanguage = {
   name: string;
-  moduleName: string;
   path: string;
 };
 
@@ -207,7 +206,6 @@ const CUSTOM_LANGUAGE_NAMES = [
 export const CUSTOM_LANGUAGES: readonly CustomLanguage[] =
   CUSTOM_LANGUAGE_NAMES.map((name) => ({
     name,
-    moduleName: name,
     path: `${import.meta.dir}/custom-languages/${name}.js`,
   }));
 
@@ -297,9 +295,9 @@ export function buildLanguageEntries(): LanguageEntry[] {
           ...(patch ? { patchPath: patch.path } : {}),
         };
       }),
-    ...CUSTOM_LANGUAGES.map(({ name, moduleName, path }) => ({
+    ...CUSTOM_LANGUAGES.map(({ name, path }) => ({
       name,
-      moduleName,
+      moduleName: getModuleName(name),
       kind: "custom" as const,
       customPath: path,
     })),
@@ -309,22 +307,6 @@ export function buildLanguageEntries(): LanguageEntry[] {
 export async function buildLanguages() {
   console.time("build languages");
   await $`rm -rf src/languages; mkdir src/languages`;
-
-  const customLanguageContents = new Map<CustomLanguage["name"], string>(
-    await Promise.all(
-      CUSTOM_LANGUAGES.map(
-        async ({ name, path }) => [name, await Bun.file(path).text()] as const,
-      ),
-    ),
-  );
-
-  const patchContents = new Map<HljsPatch["name"], string>(
-    await Promise.all(
-      HLJS_PATCHES.map(
-        async ({ name, path }) => [name, await Bun.file(path).text()] as const,
-      ),
-    ),
-  );
 
   const entries = buildLanguageEntries();
 
@@ -347,7 +329,7 @@ export async function buildLanguages() {
 
   let languageNamesUnion = "";
   const lang: ModuleNames = [];
-  const files: Array<{ path: string; content: string }> = [];
+  const files: Array<{ path: string; content: string | Promise<string> }> = [];
 
   for (const entry of entries) {
     const { name, moduleName, kind } = entry;
@@ -375,21 +357,15 @@ ${note}\`\`\`html
 </script>
 \`\`\`\n\n`;
 
-    if (kind === "custom") {
-      files.push({
-        path: `src/languages/${name}.js`,
-        content: customLanguageContents.get(name) ?? "",
-      });
-    } else {
-      files.push({
-        path: `src/languages/${name}.js`,
-        content:
-          patchContents.get(name) ??
-          `import register from "highlight.js/lib/languages/${name}";\n
+    const sourcePath = entry.customPath ?? entry.patchPath;
+    files.push({
+      path: `src/languages/${name}.js`,
+      content: sourcePath
+        ? Bun.file(sourcePath).text()
+        : `import register from "highlight.js/lib/languages/${name}";\n
 export const ${moduleName} = { name: "${name}", register };
 export default ${moduleName};\n`,
-      });
-    }
+    });
 
     files.push({
       path: `src/languages/${name}.d.ts`,
@@ -419,7 +395,7 @@ export { ${moduleName} as default } from "./";\n`,
   });
 
   await Promise.all([
-    ...files.map(({ path, content }) => writeTo(path, content)),
+    ...files.map(async ({ path, content }) => writeTo(path, await content)),
     Bun.write("www/data/languages.json", JSON.stringify(lang)),
   ]);
   console.timeEnd("build languages");
