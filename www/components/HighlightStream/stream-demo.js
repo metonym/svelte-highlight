@@ -1,10 +1,6 @@
 /**
- * Feed `text` into `onChunk` in randomly-sized pieces on an interval, so demos
- * can show `HighlightStream` without a real streaming backend (fetch,
- * WebSocket, SSE, ...). Returns a stop function (call it on replay/unmount to
- * clear the interval for good); the same function also carries `.pause()`
- * and `.resume()` for demos that want to freeze mid-stream without losing
- * position, then continue from where they left off.
+ * Feeds `text` to `onChunk` in random pieces on an interval, in place of a
+ * real backend. Returns stop(), with pause() and resume().
  * @param {string} text
  * @param {{
  *   onChunk: (chunk: string) => void;
@@ -46,23 +42,14 @@ export function simulateStream(
   return stop;
 }
 
-// A line that could still grow into a fence delimiter (` ``` `/`~~~`,
-// optionally followed by a language word) or inline code -- anything
-// starting with a backtick or tilde.
+// A line that may still become a fence.
 const FENCE_CANDIDATE_LINE_RE = /^ {0,3}[`~]/;
-// Bails out of holding a line back if it never gets a newline (so a
-// legitimately long line starting with a backtick/tilde still streams).
+// A longer line streams even without its newline.
 const MAX_HELD_LINE_LENGTH = 80;
 
 /**
- * Wraps a `simulateStream` `onChunk` callback so a line that could still be
- * a Markdown fence opener isn't flushed mid-marker before it's complete,
- * which would flash the raw syntax as plain text for a few frames before
- * `createFenceSplitter` recognizes the completed line as a fence. Complete
- * lines pass through immediately; a trailing, not-yet-terminated line is
- * held back only while it still looks like a fence/inline-code candidate,
- * and released whole once its newline arrives. Call `.flush()` once the
- * source stream ends, in case its very last line was held back.
+ * Holds back a last line that may still become a fence opener, so its
+ * backticks never flash as text. Call flush() when the stream ends.
  * @param {(chunk: string) => void} onFlush
  * @returns {((chunk: string) => void) & { flush(): void }}
  */

@@ -9,7 +9,7 @@
 </script>
 
 <Row class="mb-9">
-  <Column xlg={12}><h3>Basic: a 50,000-line JSON log</h3></Column>
+  <Column xlg={12}><h3>Basic: a huge JSON log</h3></Column>
   <Column xlg={12} lg={12} md={12}><Basic /></Column>
 </Row>
 
