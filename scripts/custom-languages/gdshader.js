@@ -2,13 +2,7 @@ import glslRegister from "highlight.js/lib/languages/glsl";
 
 // `struct` is not in hljs's GLSL keyword table, so it is added here.
 const GDSHADER_QUALIFIERS =
-  "uniform varying in out inout flat smooth instance global group_uniforms stencil_mode struct";
-
-const GDSHADER_TYPES =
-  "float int uint bool vec2 vec3 vec4 ivec2 ivec3 ivec4 uvec2 uvec3 uvec4 bvec2 bvec3 bvec4 mat2 mat3 mat4 sampler2D isampler2D usampler2D sampler2DArray sampler3D samplerCube samplerCubeArray samplerExternalOES void";
-
-const GDSHADER_FUNCTIONS =
-  "texture textureLod mix clamp smoothstep normalize dot cross length distance reflect refract sin cos pow abs floor fract step min max sqrt inversesqrt fma round sign dFdx dFdy fwidth";
+  "instance global group_uniforms stencil_mode struct";
 
 const GDSHADER_HINTS =
   "hint_range hint_color source_color hint_normal hint_default_white hint_default_black hint_default_transparent hint_screen_texture hint_depth_texture hint_normal_roughness_texture hint_anisotropy hint_roughness_r hint_roughness_g hint_roughness_b hint_roughness_a hint_roughness_normal hint_roughness_gray hint_enum " +
@@ -226,8 +220,7 @@ function register(hljs) {
     keywords: {
       ...base.keywords,
       keyword: `${base.keywords.keyword} ${GDSHADER_QUALIFIERS}`,
-      type: `${base.keywords.type} ${GDSHADER_TYPES}`,
-      built_in: `${base.keywords.built_in} ${GDSHADER_FUNCTIONS}`,
+      type: `${base.keywords.type} samplerExternalOES`,
     },
     contains: [
       SHADER_META,
