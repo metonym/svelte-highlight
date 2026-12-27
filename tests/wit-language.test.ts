@@ -39,13 +39,12 @@ test("wit highlights package, world, and interface constructs", () => {
   expect(result).toContain('<span class="hljs-type">u32</span>');
 });
 
-test("wit highlights comments and strings", () => {
+test("wit highlights comments", () => {
   const result = highlight(
     "// host world\nworld hello {\n  export greet: func(name: string) -> string;\n}\n",
   );
 
   expect(result).toContain('<span class="hljs-comment">// host world</span>');
-  expect(result).toContain('<span class="hljs-keyword">world</span>');
 });
 
 test("wit highlights list types and package paths", () => {

@@ -1,33 +1,8 @@
 /**
- * Regression test for a state leak that used to exist in
- * `Tokenizer.subContinuations` (`src/engine.js`): it's keyed by
- * sub-language *name* and scoped to the outer tokenizer's whole lifetime,
- * so a single embedded region can resume across separate `flush()` calls
- * (e.g. streaming edits via `HighlightStream`/`HighlightEditable`,
- * restored via `snapshot()`/`restore()`). Without a per-occurrence guard,
- * nothing distinguished "resuming this exact region" from "a brand-new,
- * unrelated region that happens to embed the same sub-language" within
- * one static, single-shot `tokenize()` call.
- *
- * Symptom (fixed): in markdown, raw inline HTML (`<tag ...>`) is embedded
- * as "xml" (see `src/languages/markdown.js`'s `begin: "<\\/?[A-Za-z_]",
- * end: ">"` rule). An *earlier* such tag whose content confuses the xml
- * sub-tokenizer into ending mid-state (e.g. a `>` appearing inside what
- * xml still considers an open attribute value) used to leak that leftover
- * frame stack into a *later*, textually unrelated tag elsewhere in the
- * document — the later tag would incorrectly resume from the earlier
- * one's leftover state instead of parsing fresh, diverging from hljs
- * (which has no such statefulness for a one-shot parse). Fixed by tagging
- * each embedding occurrence with the code position (`beginPos`) its frame
- * began at, and only reusing a carried continuation when that position
- * matches — preserved across `snapshot()`/`restore()` so real streaming
- * continuation still works.
- *
- * (Separately, an *unrelated* pre-existing divergence exists for inline
- * HTML nested inside a markdown heading whose emphasis never closes -
- * hljs suppresses the xml embedding there and this engine doesn't. That's
- * a markdown grammar-conversion fidelity gap, not a `subContinuations`
- * leak, and is out of scope here.)
+ * `Tokenizer.subContinuations` (src/engine.js) keeps a sub-language's state
+ * so a streamed region can resume. It must resume only the region that began
+ * at the same position. Without that check, an inline HTML tag that leaves
+ * xml mid-attribute leaks its state into the next, unrelated tag, unlike hljs.
  */
 import { createRegistry, registerAll, renderHtml } from "../src/engine.js";
 import * as languages from "../src/languages/index.js";

@@ -1,20 +1,9 @@
 /**
- * The load-bearing invariant for windowed rendering: `TokenizedDocument`'s
- * checkpoint/resume machinery must never change output relative to a plain,
- * uncheckpointed parse of the *same truncated prefix* - i.e. checkpointing
- * itself introduces zero divergence, at any checkpointInterval, for any
- * window.
- *
- * Note this reference is intentionally *not* a full-document canonical
- * parse: a window's `end` truncates the input, and constructs needing
- * multi-line lookahead beyond that cut (documented in
- * tokenized-document.js's "Fidelity caveat") can legitimately render
- * differently near the boundary than they would with the rest of the
- * document visible. That gap exists for *any* truncated-prefix parse,
- * checkpointed or not (verified below), so it isn't something checkpointing
- * could introduce or fix. Full-document equivalence is still asserted
- * wherever a window's `end` reaches the true end of the document, where no
- * truncation is in play.
+ * A window must equal an uncheckpointed parse of the same prefix, at any
+ * checkpoint interval. The reference is that prefix and not the full
+ * document, because a construct that looks ahead past the window's end can
+ * differ near the cut, with or without checkpoints. A window that reaches the
+ * document's end must also match the full parse.
  */
 import { createRegistry, extendLines, registerAll } from "../src/engine.js";
 import type { LanguageType } from "../src/languages";
@@ -109,10 +98,8 @@ describe("TokenizedDocument: checkpoint/resume equivalence (corpus, exhaustive s
  * A multi-thousand-line synthetic document with periodic multi-line
  * constructs (block comments, multi-line template literals) so checkpoint
  * batches sometimes land mid-construct - the case where the tokenizer's
- * committed position lags the fed line boundary. Unlike the mdx corpus
- * case above, these constructs are simple scope continuations (no
- * begin-match lookahead), so windows cut mid-construct still match the
- * full-document reference - asserted directly below.
+ * committed position lags the fed line boundary. These constructs need no
+ * lookahead, so a window cut inside one still matches the full document.
  */
 function generateLargeJsDocument(lineCount: number): string {
   const parts: string[] = [];

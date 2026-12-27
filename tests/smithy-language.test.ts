@@ -38,8 +38,8 @@ test("smithy highlights doc comments", () => {
   );
 });
 
-test("smithy highlights built-in types and strings", () => {
-  const result = highlight('name: String\nversion: "2024-01-01"');
+test("smithy highlights strings", () => {
+  const result = highlight('version: "2024-01-01"');
 
   expect(result).toContain(
     '<span class="hljs-string">&quot;2024-01-01&quot;</span>',

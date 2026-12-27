@@ -9,7 +9,7 @@ registry.register(yang.register);
 const highlight = (code: string) =>
   registry.highlight(code, { language: "yang" }).value;
 
-test("yang highlights leaf-list and augment as relevance carriers", () => {
+test("yang highlights leaf-list", () => {
   const result = highlight("leaf-list address {\n  type string;\n}");
 
   expect(result).toContain('<span class="hljs-keyword">leaf-list</span>');

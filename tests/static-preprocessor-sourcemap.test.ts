@@ -117,10 +117,7 @@ const c = 3;" />
     expect(position(7)).toMatchObject({ line: 7, column: 0 });
     expect(position(10)).toMatchObject({ line: 10, column: 0 });
 
-    // The line immediately after each replacement resumes at the correct
-    // original line - the two source-vs-generated line counts here differ
-    // (2 vs 2, then 3 vs 3) only by coincidence of the fixture; this is what
-    // actually catches a line-count drift bug across a multi-line edit.
+    // The line after each replacement maps to its own original line.
     expect(position(9)).toMatchObject({ line: 9, column: 0 });
     expect(position(13)).toMatchObject({ line: 13, column: 0 });
   });

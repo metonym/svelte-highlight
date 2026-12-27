@@ -75,11 +75,7 @@ test("solidity highlights the mulmod builtin", () => {
   expect(result).toContain('<span class="hljs-built_in">mulmod</span>');
 });
 
-test("solidity scopes constructor/fallback/receive with the same declaration construct as function", () => {
-  // constructor/fallback/receive now join the "function modifier event error"
-  // beginKeywords list, so they're parsed by the same title-highlighting construct
-  // as regular function/modifier/event declarations rather than falling through to
-  // plain keyword matching.
+test("solidity highlights constructor, fallback, and receive as keywords", () => {
   const result = highlight(
     "constructor(address owner) {}\nfallback() external payable {}\nreceive() external payable {}",
   );
