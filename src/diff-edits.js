@@ -246,14 +246,20 @@ function parseUnifiedEdits(text) {
     search = null;
     replace = [];
   };
-  for (const line of text.split("\n")) {
+  const lines = text.split("\n");
+  for (const [i, line] of lines.entries()) {
     if (FENCE_RE.test(line)) continue;
-    if (line.startsWith("+++ ")) {
+    // In a hunk, `--- x` can be a removed `-- x` line. Line counts can't tell,
+    // since models get them wrong, but a new file's header has all three lines.
+    const canBeHeader =
+      search === null ||
+      (lines[i + 1]?.startsWith("+++ ") && lines[i + 2]?.startsWith("@@"));
+    if (canBeHeader && line.startsWith("+++ ")) {
       path = line.slice(4).replace(B_PREFIX_RE, "").trim();
       continue;
     }
     if (
-      line.startsWith("--- ") ||
+      (canBeHeader && line.startsWith("--- ")) ||
       line.startsWith("diff ") ||
       line.startsWith("index ")
     ) {
@@ -653,6 +659,10 @@ export function parsePatch(text) {
   let file = null;
   /** @type {FilePatch["hunks"][number] | null} */
   let hunk = null;
+  // Lines the open hunk's header still promises. Until both are used up, a
+  // `--- x` line is a removed `-- x`, not a file header.
+  let oldLeft = 0;
+  let newLeft = 0;
   const start = (
     /** @type {string} */ oldPath,
     /** @type {string} */ newPath,
@@ -677,7 +687,8 @@ export function parsePatch(text) {
       start(/** @type {string} */ (git[1]), /** @type {string} */ (git[2]));
       continue;
     }
-    if (line.startsWith("--- ") && (!file || hunk)) {
+    const inHunk = hunk !== null && (oldLeft > 0 || newLeft > 0);
+    if (!inHunk && line.startsWith("--- ") && (!file || hunk)) {
       const p = strip(line.slice(4));
       start(p, p);
       continue;
@@ -685,13 +696,13 @@ export function parsePatch(text) {
     if (!file) continue;
     /** @type {FilePatch} */
     const f = file;
-    if (line.startsWith("--- ")) {
+    if (!inHunk && line.startsWith("--- ")) {
       const p = line.slice(4).trim();
       if (p === "/dev/null") f.status = "added";
       else f.oldPath = strip(p);
       continue;
     }
-    if (line.startsWith("+++ ")) {
+    if (!inHunk && line.startsWith("+++ ")) {
       const p = line.slice(4).trim();
       if (p === "/dev/null") f.status = "deleted";
       else f.newPath = strip(p);
@@ -712,19 +723,20 @@ export function parsePatch(text) {
         lines: [],
       };
       f.hunks.push(hunk);
+      oldLeft = hunk.oldLines;
+      newLeft = hunk.newLines;
       continue;
     }
     if (!hunk || line.startsWith("\\")) continue;
     /** @type {FilePatch["hunks"][number]} */
     const hk = hunk;
-    const type = line[0];
-    if (type === "+" || type === "-" || type === " ") {
-      hk.lines.push({ type, text: line.slice(1) });
-      if (type === "+") f.additions++;
-      if (type === "-") f.deletions++;
-    } else if (line === "") {
-      hk.lines.push({ type: " ", text: "" });
-    }
+    const type = line === "" ? " " : line[0];
+    if (type !== "+" && type !== "-" && type !== " ") continue;
+    hk.lines.push({ type, text: line.slice(1) });
+    if (type === "+") f.additions++;
+    else oldLeft--;
+    if (type === "-") f.deletions++;
+    else newLeft--;
   }
   // Drop blank context lines past a hunk's declared length (the empty
   // lines between files, or after the patch's final newline).

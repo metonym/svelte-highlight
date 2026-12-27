@@ -118,6 +118,28 @@ describe("parseEdits", () => {
     ]);
   });
 
+  it("keeps removed `-- ` and added `++ ` lines in a unified diff", () => {
+    const { edits } = parseEdits(
+      `--- a/a.sql
++++ b/a.sql
+@@ -1,3 +1,3 @@
+ a
+--- old
++++ new
+ b
+--- a/b.sql
++++ b/b.sql
+@@ -1 +1 @@
+-c
++d
+`,
+    );
+    expect(edits).toMatchObject([
+      { path: "a.sql", search: "a\n-- old\nb\n", replace: "a\n++ new\nb\n" },
+      { path: "b.sql", search: "c\n", replace: "d\n" },
+    ]);
+  });
+
   it("reads apply_patch envelopes", () => {
     const { edits } = parseEdits(
       "*** Begin Patch\n*** Update File: app.py\n@@ def main():\n     config = load(\"config.json\")\n-    run(config)\n+    run(config)\n+    print('done')\n*** End Patch",
@@ -323,6 +345,42 @@ deleted file mode 100644
     });
     // The blank line between files isn't hunk content.
     expect(files[0]?.hunks[1]?.lines).toHaveLength(3);
+  });
+
+  it("keeps removed `-- ` and added `++ ` lines, and still splits files", () => {
+    const [first, second, ...rest] = parsePatch(`--- a/a.sql
++++ b/a.sql
+@@ -1,3 +1,2 @@
+ a
+--- old
+-b
++++ new
+--- a/b.sql
++++ b/b.sql
+@@ -1 +0,0 @@
+--- gone
+`);
+    expect(rest).toEqual([]);
+    expect(first).toMatchObject({
+      newPath: "a.sql",
+      additions: 1,
+      deletions: 2,
+      hunks: [
+        {
+          lines: [
+            { type: " ", text: "a" },
+            { type: "-", text: "-- old" },
+            { type: "-", text: "b" },
+            { type: "+", text: "++ new" },
+          ],
+        },
+      ],
+    });
+    expect(second).toMatchObject({
+      newPath: "b.sql",
+      deletions: 1,
+      hunks: [{ lines: [{ type: "-", text: "-- gone" }] }],
+    });
   });
 
   it("builds a state with unknown gaps that keep real line numbers", () => {
