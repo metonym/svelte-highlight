@@ -1,4 +1,4 @@
-// CSS string/comment/block scanning shared by scoped.js and highlight-theme.js.
+// CSS scanning, var() substitution and the background shorthand.
 
 export const STYLE_TAG = /^(\s*<style>)([\s\S]*?)(<\/style>\s*)$/;
 
@@ -140,7 +140,7 @@ export function forEachRule(css, visit) {
 const SPACE = /\s/;
 
 /**
- * Index of the `)` matching the `(` just before `start`, skipping strings.
+ * Index of the `)` matching the `(` just before `start`.
  * @param {string} value
  * @param {number} start
  */

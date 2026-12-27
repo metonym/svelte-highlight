@@ -100,7 +100,7 @@ export type CodeToolbarProps = HTMLAttributes<HTMLDivElement> & {
 
   /**
    * Language badge padding.
-   * @default "0.125em 0.625em"
+   * @default "0.375em 0.625em"
    */
   "--langtag-padding"?: string;
 
