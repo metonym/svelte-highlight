@@ -128,7 +128,10 @@ export default class HighlightEditable extends SvelteComponentTyped<
   /** Empty the document. */
   clear(): void;
 
-  /** Read the current code. */
+  /**
+   * Read the current code.
+   * @deprecated Removed in v8. Use `bind:code`.
+   */
   getCode(): string;
 
   /** Whether an undo step is available. */

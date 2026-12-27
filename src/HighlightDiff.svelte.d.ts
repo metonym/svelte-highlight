@@ -91,12 +91,21 @@ export default class HighlightDiff extends SvelteComponentTyped<
 > {
   /** The controller, for composing with `DiffView`, `DiffMinimap`, `DiffStats`. */
   diff: DiffController;
+  /** @deprecated Removed in v8. Use `diff.nextChange()`. */
   nextChange(): DiffEvents["navigate"] | undefined;
+  /** @deprecated Removed in v8. Use `diff.prevChange()`. */
   prevChange(): DiffEvents["navigate"] | undefined;
+  /** @deprecated Removed in v8. Use `diff.expandAll()`. */
   expandAll(): void;
+  /** @deprecated Removed in v8. Use `diff.collapseAll()`. */
   collapseAll(): void;
+  /** @deprecated Removed in v8. Use `diff.decideAll()`. */
   decideAll(decision: "accepted" | "rejected"): void;
-  /** The text with rejected changes reverted. */
+  /**
+   * The text with rejected changes reverted.
+   * @deprecated Removed in v8. Use `diff.result()`.
+   */
   getResult(): string;
+  /** @deprecated Removed in v8. Use `diff.patch()`. */
   getPatch(paths?: { oldPath?: string; newPath?: string }): string;
 }

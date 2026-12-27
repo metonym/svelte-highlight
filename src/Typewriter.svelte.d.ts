@@ -21,10 +21,18 @@ export type TypewriterProps = HTMLAttributes<HTMLPreElement> & {
   /** Reveal one character or one word per step. @default "char" */
   granularity?: "char" | "word";
 
-  /** Revealed character count; read-only, for `bind:revealed`. @default 0 */
+  /**
+   * Revealed character count; read-only, for `bind:revealed`.
+   * @default 0
+   * @deprecated Removed in v8. Read `e.detail.revealed` in `on:progress`.
+   */
   revealed?: number;
 
-  /** Total visible characters; read-only, for `bind:total`. @default 0 */
+  /**
+   * Total visible characters; read-only, for `bind:total`.
+   * @default 0
+   * @deprecated Removed in v8. Read `e.detail.total` in `on:progress`.
+   */
   total?: number;
 
   /**

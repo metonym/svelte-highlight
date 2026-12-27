@@ -31,6 +31,10 @@ export type HighlightSvelteSlots = {
   };
 };
 
+/**
+ * @deprecated Removed in v8. Use `Highlight` with the language from
+ * `svelte-highlight/languages/svelte`.
+ */
 export default class HighlightSvelte extends SvelteComponentTyped<
   HighlightSvelteProps,
   HighlightSvelteEvents,

@@ -31,7 +31,11 @@ export type LineNumbersProps = HTMLAttributes<HTMLDivElement> &
     /** Language name. @default "plaintext" */
     languageName?: LanguageName | (string & {});
 
-    /** Hide the line numbers column border. @default false */
+    /**
+     * Hide the line numbers column border.
+     * @default false
+     * @deprecated Removed in v8. Set `--border-color="transparent"`.
+     */
     hideBorder?: boolean;
 
     /** Starting line number. @default 1 */
@@ -44,6 +48,7 @@ export type LineNumbersProps = HTMLAttributes<HTMLDivElement> &
      * Line indices to highlight.
      * @default []
      * @example [0, 1, 9]
+     * @deprecated Removed in v8. Use `lineStates={{ 0: "highlighted" }}`.
      */
     highlightedLines?: number[];
 
