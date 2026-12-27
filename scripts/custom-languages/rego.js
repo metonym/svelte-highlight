@@ -60,10 +60,7 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // Restricted to actual REGO_BUILTINS names (escaping the literal `.` in
-  // dotted names like `object.get`) -- otherwise this matched *any*
-  // call-like identifier, including user-defined rules, misleadingly
-  // implying they're language builtins.
+  // Only real builtins, so a call to a user-defined rule isn't styled as one.
   const BUILT_IN_CALL = {
     className: "built_in",
     begin: new RegExp(

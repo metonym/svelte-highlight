@@ -70,18 +70,9 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // A map literal's `{key: value}` syntax collides with LABEL's bare
-  // `:identifier` pattern whenever a value is itself an identifier
-  // expression, e.g. `{name: n.name}` -- `:n` would otherwise be
-  // misdetected as a node label. Give map-literal content its own scope
-  // (keyed by MAP_KEY, not LABEL) so `(n:Person:Employee)`-style label
-  // chains elsewhere are unaffected.
-  //
-  // The lookahead requires a map's real shape: `{}` or a (possibly
-  // backtick-quoted) key followed by `:`. Without it the mode also opened on
-  // the `{` of `CALL { ... }` / `CALL (x) { ... }` / `EXISTS { ... }`
-  // subqueries and quantifiers like `{1,3}`, so an entire subquery body was
-  // scanned as map content and lost its keywords, labels, and functions.
+  // Its own scope, so `:n` in `{name:n.name}` isn't read as a label. The
+  // lookahead requires a map's shape, `{}` or a `key:`, which leaves out
+  // subqueries (`CALL { ... }`) and quantifiers (`{1,3}`).
   const MAP_LITERAL = {
     begin: /\{(?=\s*(?:\}|(?:[A-Za-z_]\w*|`[^`]*`)\s*:))/,
     end: /\}/,

@@ -12,12 +12,9 @@ function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
-      // Duration, optionally followed by a subquery `:resolution` (which
-      // may itself be a bare `:` with the resolution omitted, e.g.
-      // `metric[5m:]`). Consuming it here keeps METRIC below from matching
-      // the leading `:` as if it were a (colon-prefixed) metric name.
-      // The unit segment repeats so compound durations like `1h30m` are one
-      // token instead of `1h` followed by an unstyled `30m`.
+      // Duration (`1h30m` is one token), optionally followed by a subquery
+      // `:resolution`, which may be a bare `:` (`metric[5m:]`). Left out, the
+      // `:` would start a METRIC name.
       {
         begin:
           /\b(?:\d+(?:\.\d+)?(?:ms|[smhdwy]))+(?::(?:\d+(?:\.\d+)?(?:ms|[smhdwy]))*)?/,
@@ -44,20 +41,16 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // A bare identifier that isn't a recognized keyword/aggregator/function is
-  // a metric name. The negative lookahead defers those words to the
-  // top-level `keywords` scan so `offset`, `by`, `sum`, etc. keep their own
-  // classification instead of always being tagged as a metric.
+  // METRIC leaves these to the keyword table; any other bare identifier is a
+  // metric name.
   const RESERVED_WORDS =
     `${PROMQL_KEYWORDS} ${PROMQL_AGGREGATORS} ${PROMQL_FUNCTIONS}`
       .trim()
       .split(/\s+/)
       .join("|");
 
-  // Grouping-clause labels, e.g. `sum by (job, instance) (up)`. Without
-  // this, `job`/`instance` fall through to METRIC below and get tagged as
-  // metric names, since they're bare identifiers with no `=`/`=~` operator
-  // to mark them as labels.
+  // `job` in `sum by (job) (up)` has no operator to mark it as a label, so
+  // METRIC would take it.
   const GROUPING_LABELS = {
     begin: /\b(?:by|without|on|ignoring|group_left|group_right)\s*\(/,
     end: /\)/,

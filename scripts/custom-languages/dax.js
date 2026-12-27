@@ -51,9 +51,7 @@ function register(hljs) {
   };
 
   // A quoted table name is a symbol whether or not a column follows:
-  // `ALL ( 'Product' )`. With the old `(?=\[)` lookahead the bare form fell
-  // through to the keyword table, which styled `Product` and `Date` as the
-  // functions of the same name.
+  // `ALL ( 'Product' )`.
   const QUOTED_TABLE = {
     className: "symbol",
     begin: /'[^'\n]+'/,

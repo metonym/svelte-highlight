@@ -71,14 +71,10 @@ function register(hljs) {
     ],
   };
 
-  // A bare `: identifier` scan can't structurally tell a semantic apart
-  // from a ternary (`cond ? a : b`) or switch/case colon without deeper
-  // parsing, so it leans on a real HLSL convention instead: semantics are
-  // ALL_CAPS (POSITION, TEXCOORD0, SV_TARGET, ...) or system values in
-  // their documented casing (SV_VertexID, SV_DispatchThreadID), while
-  // ternary/case values are ordinary (usually camelCase) identifiers. The
-  // trailing `\b` keeps a base class (`class Lambert : IShade`) from being
-  // half-matched as `IS`.
+  // Semantics are ALL_CAPS (`TEXCOORD0`) or `SV_` names by convention, which is
+  // what sets them apart from a ternary or `case` colon (`cond ? a : b`). The
+  // trailing `\b` keeps a base class (`class Lambert : IShade`) from matching
+  // as `IS`.
   const SEMANTIC = {
     begin: [
       /:/,
