@@ -2751,14 +2751,8 @@ test("HighlightStream - streaming chunks (split mid-keyword and mid-template-lit
   const highlightCount = page.getByTestId("highlight-count");
   const stream = page.getByTestId("stream").locator("code");
 
-  // Each chunk must trigger at least one `onhighlight`, even though bursts
-  // within a single frame coalesce into fewer highlight passes. The chunks
-  // (see HighlightStream.test.svelte) never contain a newline until the
-  // stream finishes, so the visible text growing after every chunk -  not
-  // just once at the end - also guards against a provisional render that
-  // only shows *complete lines*: an in-progress line would otherwise stay
-  // invisible until its "\n" arrives instead of updating as chunks stream
-  // in (see CHANGELOG for the regression this caught).
+  // The stream has no newline until it ends, so this also catches a view that
+  // renders only complete lines.
   let previousCount = (await highlightCount.textContent()) ?? "0";
   let previousLength = 0;
   for (let sent = 1; sent <= 5; sent++) {
@@ -3066,12 +3060,8 @@ test("HighlightStream sealing - the `onhighlight` payload matches Highlight's ou
     .getByTestId("reference-highlighted-snapshot")
     .textContent();
 
-  // Pre-`done`, `highlighted` is the streaming (non-canonicalized) parse -
-  // for this snippet (no multi-line lookahead constructs) it already
-  // matches Highlight's canonical output byte-for-byte. Comparing the raw
-  // dispatched strings (rather than rendered innerHTML) sidesteps Svelte's
-  // own internal block-boundary comment markers, which differ between the
-  // two components' unrelated template structures.
+  // Equal before `done` too, as nothing here looks ahead across lines. Raw
+  // strings, since innerHTML also has Svelte's differing block markers.
   expect(streamedHighlighted).toBe(referenceHighlighted);
 });
 
@@ -3359,12 +3349,7 @@ test("HighlightVirtual - a consumer-provided `class` merges with (not replaces) 
   mount,
   page,
 }) => {
-  // Regression test: a static `class="shl-virtual"` attribute combined with
-  // both a `class:hljs` directive and `{...$$restProps}` was silently
-  // dropped by Svelte's class-merging, which meant *any* consumer passing
-  // `class` (the normal way to theme/size the component) lost the
-  // component's own layout CSS entirely (overflow, white-space, sizer/
-  // window positioning) despite `hljs` itself surviving.
+  // Svelte dropped the static class when `class:hljs` and `$$restProps` met.
   await mount(HighlightVirtual, { props: { class: "consumer-class" } });
 
   const virtual = page.getByTestId("virtual");
@@ -3425,15 +3410,8 @@ test("HighlightVirtual - the sizer's huge intrinsic height never inflates the su
   mount,
   page,
 }) => {
-  // Regression test: the hidden line-height probe is `position: absolute`
-  // with no `top`/`left` set, so it falls back to a "static position" -
-  // computed from unclipped document flow. Without `position: relative` on
-  // the component's own `<pre>`, the probe's containing block escaped past
-  // it (which correctly clips *visually* via `overflow: auto`) all the way
-  // up to the initial containing block, landing the probe near the sizer's
-  // full, un-clipped-for-this-purpose height and inflating
-  // `document.documentElement.scrollHeight` by the same amount - even
-  // though `document.body.scrollHeight` stayed small and correct.
+  // Without `position: relative` on the `<pre>`, the line-height probe adds
+  // the sizer's height to the page.
   await mount(HighlightVirtual);
 
   const virtual = page.getByTestId("virtual");
@@ -3443,13 +3421,8 @@ test("HighlightVirtual - the sizer's huge intrinsic height never inflates the su
     () => document.documentElement.scrollHeight,
   );
 
-  // `documentElement.scrollHeight` is legitimately >= the viewport height
-  // even when actual content is shorter (nothing to do with this bug), so
-  // this isn't compared for exact equality against body.scrollHeight - the
-  // meaningful assertion is the bound: the leak this test guards against
-  // inflates it to roughly the sizer's full height (5,000 lines * a
-  // per-line height that would need to be in the thousands of pixels to
-  // reach this bound), many orders of magnitude past any real viewport.
+  // A bound, since scrollHeight is at least the viewport height. The leak made
+  // the page as tall as the sizer: 5,000 lines, about 75,000px.
   expect(documentElementScrollHeight).toBeLessThan(20_000);
 });
 
@@ -3619,9 +3592,9 @@ test("Typewriter - pausing then resuming continues without restarting", async ({
   mount,
   page,
 }) => {
-  // Under CI parallel load Firefox's setInterval can run well slower than
-  // `speed`, so a fixed 5s post-resume wait is enough to flake. Give the
-  // remaining ticks room, and poll for progress instead of sleeping.
+  // On a loaded CI runner the ticks can run well slower than `speed`, so a
+  // fixed 5s post-resume wait is enough to flake. Give the remaining ticks
+  // room, and poll for progress instead of sleeping.
   test.setTimeout(20_000);
 
   await mount(Typewriter, { props: { speed: 15 } });
@@ -4455,7 +4428,7 @@ test("DiffFileList - keeps content still while scrolling up from a far jump", as
   page,
 }) => {
   // Twelve scroll steps, each waiting for the list to settle: about 4s in
-  // Firefox and WebKit locally, more on a loaded CI runner.
+  // WebKit locally, more on a loaded CI runner.
   test.slow();
   await mount(DiffFileList);
 
