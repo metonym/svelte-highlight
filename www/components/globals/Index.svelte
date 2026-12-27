@@ -1,4 +1,5 @@
 <script>
+  import CopyableCode from "@components/CopyableCode.svelte";
   import HighlightWrap from "@components/Highlight/Wrap.svelte";
   import HighlightAction from "@components/HighlightAction.svelte";
   import ScopedStyle from "@components/ScopedStyle.svelte";
@@ -17,7 +18,6 @@
     Row,
     UnorderedList,
   } from "carbon-components-svelte";
-  import Highlight, { CopyButton } from "svelte-highlight";
   import svelte from "svelte-highlight/languages/svelte";
   import css from "svelte-highlight/languages/css";
   import javascript from "svelte-highlight/languages/javascript";
@@ -218,14 +218,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={svelteHeadCdn}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={svelteHeadCdn} />
-    </div>
+    <CopyableCode language={svelte} code={svelteHeadCdn} />
     <InlineNotification
       lowContrast
       hideCloseButton
@@ -352,14 +345,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={languageNamesSnippet}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={languageNamesSnippet} />
-    </div>
+    <CopyableCode language={svelte} code={languageNamesSnippet} />
   </Column>
 </Row>
 
@@ -386,14 +372,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={actionSnippet}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={actionSnippet} />
-    </div>
+    <CopyableCode language={svelte} code={actionSnippet} />
     <HighlightAction />
   </Column>
 </Row>
@@ -1243,16 +1222,10 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        code={'[data-language="css"] {\n  /* custom style rules */\n}'}
-        language={css}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton
-        code={'[data-language="css"] {\n  /* custom style rules */\n}'}
-      />
-    </div>
+    <CopyableCode
+      code={'[data-language="css"] {\n  /* custom style rules */\n}'}
+      language={css}
+    />
   </Column>
 </Row>
 
@@ -1287,32 +1260,20 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={langtagBasicSnippet}
-        class={THEME_MODULE_NAME}
-        langtag
-      />
-      <CopyButton code={langtagBasicSnippet} />
-    </div>
+    <CopyableCode language={svelte} code={langtagBasicSnippet} langtag />
     <br />
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={langtagStylePropsSnippet}
-        class={THEME_MODULE_NAME}
-        langtag
-        --langtag-top="0.5rem"
-        --langtag-right="0.5rem"
-        --langtag-background="linear-gradient(135deg, #2996cf, 80%, white)"
-        --langtag-color="#fff"
-        --langtag-border-radius="6px"
-        --langtag-padding="0.5rem"
-        --langtag-font-size="0.75em"
-      />
-      <CopyButton code={langtagStylePropsSnippet} />
-    </div>
+    <CopyableCode
+      language={svelte}
+      code={langtagStylePropsSnippet}
+      langtag
+      --langtag-top="0.5rem"
+      --langtag-right="0.5rem"
+      --langtag-background="linear-gradient(135deg, #2996cf, 80%, white)"
+      --langtag-color="#fff"
+      --langtag-border-radius="6px"
+      --langtag-padding="0.5rem"
+      --langtag-font-size="0.75em"
+    />
   </Column>
 </Row>
 
@@ -1370,14 +1331,7 @@ export { add, mul };\`,
     />
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={loadLanguageSnippet}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={loadLanguageSnippet} />
-    </div>
+    <CopyableCode language={svelte} code={loadLanguageSnippet} />
   </Column>
 </Row>
 
@@ -1399,14 +1353,7 @@ export { add, mul };\`,
     <p class="mb-5">Wire it into your Vite/Svelte preprocess config:</p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        code={viteConfigSnippet}
-        language={javascript}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={viteConfigSnippet} />
-    </div>
+    <CopyableCode code={viteConfigSnippet} language={javascript} />
   </Column>
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
@@ -1416,14 +1363,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={staticModeHtmlSourceSnippet}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={staticModeHtmlSourceSnippet} />
-    </div>
+    <CopyableCode language={svelte} code={staticModeHtmlSourceSnippet} />
   </Column>
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
@@ -1432,14 +1372,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={staticModeHtmlOutputSnippet}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={staticModeHtmlOutputSnippet} />
-    </div>
+    <CopyableCode language={svelte} code={staticModeHtmlOutputSnippet} />
   </Column>
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
@@ -1477,22 +1410,8 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        code={langtagDemoSourceSnippet}
-        language={javascript}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={langtagDemoSourceSnippet} />
-    </div>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={langtagDemoOutputSnippet}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={langtagDemoOutputSnippet} />
-    </div>
+    <CopyableCode code={langtagDemoSourceSnippet} language={javascript} />
+    <CopyableCode language={svelte} code={langtagDemoOutputSnippet} />
   </Column>
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
@@ -1509,14 +1428,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        code={highlightStaticOnWarnSnippet}
-        language={javascript}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={highlightStaticOnWarnSnippet} />
-    </div>
+    <CopyableCode code={highlightStaticOnWarnSnippet} language={javascript} />
     <InlineNotification
       lowContrast
       hideCloseButton
@@ -1543,14 +1455,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        code={highlightFenceCallSnippet}
-        language={javascript}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={highlightFenceCallSnippet} />
-    </div>
+    <CopyableCode code={highlightFenceCallSnippet} language={javascript} />
   </Column>
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
@@ -1563,14 +1468,7 @@ export { add, mul };\`,
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
-    <div style="position: relative">
-      <Highlight
-        language={svelte}
-        code={highlightFenceOutputSnippet}
-        class={THEME_MODULE_NAME}
-      />
-      <CopyButton code={highlightFenceOutputSnippet} />
-    </div>
+    <CopyableCode language={svelte} code={highlightFenceOutputSnippet} />
   </Column>
 </Row>
 
