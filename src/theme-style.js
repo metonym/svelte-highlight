@@ -122,18 +122,6 @@ export function paletteStyle(palette) {
 }
 
 /**
- * @param {import("./theme.d.ts").ThemePalette} light
- * @param {import("./theme.d.ts").ThemePalette} dark
- * @param {string} mode
- */
-export function dualPaletteStyle(light, dark, mode) {
-  const merged = mergeLightDarkVars(light.vars, dark.vars, SHL_FALLBACKS);
-  const varsStyle = varsToStyle(merged);
-  const colorScheme = COLOR_SCHEME_BY_MODE[mode];
-  return colorScheme ? `${varsStyle};color-scheme:${colorScheme}` : varsStyle;
-}
-
-/**
  * Light-side values only, for browsers without `light-dark()`.
  * @param {import("./theme.d.ts").ThemePalette} light
  * @param {import("./theme.d.ts").ThemePalette} dark

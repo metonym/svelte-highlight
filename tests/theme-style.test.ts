@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { BASE_CSS } from "../src/themes/_base-css.js";
 import {
   darkFontVars,
-  dualPaletteStyle,
   dualPaletteSupportsStyle,
   lightFallbackStyle,
   mergeLightDarkVars,
@@ -135,43 +134,6 @@ describe("paletteStyle", () => {
     expect(paletteStyle(palette)).toBe(
       "--shl-fg:#fff;--shl-bg:#000;color-scheme:dark",
     );
-  });
-});
-
-describe("dualPaletteStyle", () => {
-  const light = {
-    name: "light",
-    colorScheme: "light" as const,
-    vars: { "--shl-fg": "#000", "--shl-bg": "#fff" },
-  };
-  const dark = {
-    name: "dark",
-    colorScheme: "dark" as const,
-    vars: { "--shl-fg": "#fff", "--shl-bg": "#000" },
-  };
-
-  it("emits light-dark() vars plus color-scheme: light dark for auto", () => {
-    const style = dualPaletteStyle(light, dark, "auto");
-    expect(style).toContain("--shl-fg:light-dark(#000, #fff)");
-    expect(style).toContain("--shl-bg:light-dark(#fff, #000)");
-    expect(style).toContain("color-scheme:light dark");
-  });
-
-  it("forces color-scheme: light for mode=light", () => {
-    expect(dualPaletteStyle(light, dark, "light")).toContain(
-      "color-scheme:light",
-    );
-  });
-
-  it("forces color-scheme: dark for mode=dark", () => {
-    expect(dualPaletteStyle(light, dark, "dark")).toContain(
-      "color-scheme:dark",
-    );
-  });
-
-  it("omits color-scheme for an app-controlled selector mode", () => {
-    const style = dualPaletteStyle(light, dark, '[data-theme="dark"]');
-    expect(style).not.toContain("color-scheme");
   });
 });
 
@@ -320,6 +282,8 @@ describe("palette pairs and font keys", () => {
       `[data-theme="dark"] .s{${decls}}`,
     );
     expect(rule("light")).not.toContain("font");
+    expect(rule("light")).toContain("color-scheme:light !important");
+    expect(rule("dark")).toContain("color-scheme:dark !important");
   });
 });
 
