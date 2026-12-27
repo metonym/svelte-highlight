@@ -5,8 +5,8 @@
  * ranges, relevance) is compared byte-exact against real, pinned
  * highlight.js on a corpus of snippets (custom grammars use their original
  * hljs-mode `register(hljs)` source, not the converted IR, as the baseline)
- * plus a couple of real files. Divergences are failures unless explicitly
- * allowlisted with a reviewed reason (tests/differential-allowlist.ts).
+ * plus a couple of real files. A divergence is a failure; run a reviewed
+ * exception through `it.failing`, with the reason in a comment.
  *
  * This promotes prototypes/engine/report.ts (a manual drift report) into a
  * hard assertion wired into `bun run test:unit`.
@@ -39,10 +39,6 @@ import {
   toRanges,
 } from "../src/engine.js";
 import * as languages from "../src/languages/index.js";
-import {
-  DIFFERENTIAL_ALLOWLIST,
-  REAL_FILE_ALLOWLIST,
-} from "./differential-allowlist.ts";
 import { CUSTOM_SNIPPETS } from "./differential-corpus.ts";
 
 // --- snippets (feature-dense: strings, comments, numbers, nesting,
@@ -505,19 +501,10 @@ for (const language of Object.values(languages)) {
   registerAll(registry, language);
 }
 
-// --- allowlist lookup ---
-
-function allowedDimensions(language: string): Set<string> {
-  const entry = DIFFERENTIAL_ALLOWLIST.find((e) => e.language === language);
-  return new Set(entry?.dimensions ?? []);
-}
-
 // --- the gate ---
 
 describe("differential: engine vs hljs", () => {
   for (const [language, code] of Object.entries(ALL_SNIPPETS)) {
-    const skip = allowedDimensions(language);
-
     const expectedHtml = hljs.highlight(code, {
       language,
       ignoreIllegals: true,
@@ -528,18 +515,15 @@ describe("differential: engine vs hljs", () => {
     const actualHtml = renderHtml(actual.events);
     const actualRanges = toRanges(actual.events);
 
-    const itHtml = skip.has("html") ? it.failing : it;
-    itHtml(`${language}: HTML matches hljs`, () => {
+    it(`${language}: HTML matches hljs`, () => {
       expect(actualHtml).toBe(expectedHtml.value);
     });
 
-    const itRanges = skip.has("ranges") ? it.failing : it;
-    itRanges(`${language}: ranges match hljs`, () => {
+    it(`${language}: ranges match hljs`, () => {
       expect(actualRanges).toEqual(expectedRanges);
     });
 
-    const itRelevance = skip.has("relevance") ? it.failing : it;
-    itRelevance(`${language}: relevance matches hljs`, () => {
+    it(`${language}: relevance matches hljs`, () => {
       expect(actual.relevance).toBe(expectedHtml.relevance);
     });
   }
@@ -547,38 +531,17 @@ describe("differential: engine vs hljs", () => {
 
 describe("differential: engine vs hljs on real files", () => {
   for (const { language, path } of REAL_FILES) {
-    const isAllowlisted = REAL_FILE_ALLOWLIST.some((e) => e.path === path);
-    const itRealFile = isAllowlisted ? it.failing : it;
-    itRealFile(
-      `${path} (${language}): HTML and ranges match hljs`,
-      async () => {
-        const code = await Bun.file(path).text();
-        const expectedHtml = hljs.highlight(code, {
-          language,
-          ignoreIllegals: true,
-        });
-        const expectedRanges = hljsRanges(code, language);
+    it(`${path} (${language}): HTML and ranges match hljs`, async () => {
+      const code = await Bun.file(path).text();
+      const expectedHtml = hljs.highlight(code, {
+        language,
+        ignoreIllegals: true,
+      });
+      const expectedRanges = hljsRanges(code, language);
 
-        const actual = registry.tokenize(code, language);
-        expect(renderHtml(actual.events)).toBe(expectedHtml.value);
-        expect(toRanges(actual.events)).toEqual(expectedRanges);
-      },
-    );
+      const actual = registry.tokenize(code, language);
+      expect(renderHtml(actual.events)).toBe(expectedHtml.value);
+      expect(toRanges(actual.events)).toEqual(expectedRanges);
+    });
   }
-});
-
-describe("differential: allowlist hygiene", () => {
-  it("only lists languages actually in the corpus or documented as not-yet-covered", () => {
-    for (const entry of DIFFERENTIAL_ALLOWLIST) {
-      expect(entry.reason.length).toBeGreaterThan(20);
-      expect(entry.dimensions.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("only lists real files with a reviewed reason", () => {
-    for (const entry of REAL_FILE_ALLOWLIST) {
-      expect(entry.reason.length).toBeGreaterThan(20);
-      expect(REAL_FILES.some((f) => f.path === entry.path)).toBe(true);
-    }
-  });
 });
