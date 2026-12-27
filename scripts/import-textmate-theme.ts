@@ -1,5 +1,5 @@
 import { fromTextMate } from "../src/textmate-theme.js";
-import { stripJsonComments } from "./strip-jsonc.ts";
+import type { TextMateTheme } from "../src/textmate-theme.d.ts";
 
 const inputPath = process.argv[2];
 const outputPath = process.argv[3];
@@ -11,8 +11,9 @@ if (!inputPath) {
   process.exit(1);
 }
 
-const raw = await Bun.file(inputPath).text();
-const parsed = JSON.parse(stripJsonComments(raw));
+const parsed = Bun.JSONC.parse(
+  await Bun.file(inputPath).text(),
+) as TextMateTheme;
 const palette = fromTextMate(parsed, { onWarn: console.warn });
 const output = JSON.stringify(palette, null, 2);
 
