@@ -122,7 +122,6 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
 
       const deadDeclarationStats = { removedCount: 0 };
       const cssMinified = preprocessStyles(content, {
-        discardComments: "preserve-license",
         plugins,
         deadDeclarationStats,
       });

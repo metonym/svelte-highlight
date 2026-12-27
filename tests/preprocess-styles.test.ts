@@ -1,4 +1,7 @@
-import { preprocessStyles } from "../scripts/utils/preprocess-styles";
+import {
+  preprocessStyles,
+  stripComments,
+} from "../scripts/utils/preprocess-styles";
 
 describe("preprocessStyles", () => {
   it("should minify basic CSS", () => {
@@ -56,19 +59,15 @@ describe("preprocessStyles", () => {
       }
     `;
 
-    it("should preserve license comments when option is set", () => {
-      const output = preprocessStyles(cssWithComments, {
-        discardComments: "preserve-license",
-      });
+    it("should preserve only license comments", () => {
+      const output = preprocessStyles(cssWithComments);
       expect(output).toContain("@license");
       expect(output).toContain("@Author");
       expect(output).not.toContain("Regular comment");
     });
 
-    it("should remove all comments when remove-all option is set", () => {
-      const output = preprocessStyles(cssWithComments, {
-        discardComments: "remove-all",
-      });
+    it("should remove all comments with stripComments", () => {
+      const output = stripComments(cssWithComments);
       expect(output).not.toContain("@license");
       expect(output).not.toContain("@Author");
       expect(output).not.toContain("Regular comment");
