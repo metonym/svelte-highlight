@@ -20,6 +20,21 @@ const STYLE_LESS_BEGIN = /<style(?=[^>]*\slang=["']less["'])[^>]*>/gm;
 const STYLE_STYLUS_BEGIN = /<style(?=[^>]*\slang=["']stylus["'])[^>]*>/gm;
 const STYLE_CSS_BEGIN =
   /<style(?![^>]*\slang=["'](?:scss|sass|less|stylus)["'])[^>]*>/gm;
+const SCRIPT_END = /<\/script>/gm;
+const STYLE_END = /^(\s*)(<\/style>)/gm;
+
+/**
+ * @param {RegExp} begin
+ * @param {RegExp} end
+ * @param {string} subLanguage
+ */
+const embed = (begin, end, subLanguage) => ({
+  begin,
+  end,
+  subLanguage,
+  excludeBegin: true,
+  excludeEnd: true,
+});
 
 /** @type {import("highlight.js").LanguageFn} */
 function register(hljs) {
@@ -77,48 +92,12 @@ function register(hljs) {
       vueEventAttribute,
       vueBindShorthand,
       vueSlotShorthand,
-      {
-        begin: SCRIPT_TS_BEGIN,
-        end: /<\/script>/gm,
-        subLanguage: "typescript",
-        excludeBegin: true,
-        excludeEnd: true,
-      },
-      {
-        begin: SCRIPT_JS_BEGIN,
-        end: /<\/script>/gm,
-        subLanguage: "javascript",
-        excludeBegin: true,
-        excludeEnd: true,
-      },
-      {
-        begin: STYLE_SCSS_BEGIN,
-        end: /^(\s*)(<\/style>)/gm,
-        subLanguage: "scss",
-        excludeBegin: true,
-        excludeEnd: true,
-      },
-      {
-        begin: STYLE_LESS_BEGIN,
-        end: /^(\s*)(<\/style>)/gm,
-        subLanguage: "less",
-        excludeBegin: true,
-        excludeEnd: true,
-      },
-      {
-        begin: STYLE_STYLUS_BEGIN,
-        end: /^(\s*)(<\/style>)/gm,
-        subLanguage: "stylus",
-        excludeBegin: true,
-        excludeEnd: true,
-      },
-      {
-        begin: STYLE_CSS_BEGIN,
-        end: /^(\s*)(<\/style>)/gm,
-        subLanguage: "css",
-        excludeBegin: true,
-        excludeEnd: true,
-      },
+      embed(SCRIPT_TS_BEGIN, SCRIPT_END, "typescript"),
+      embed(SCRIPT_JS_BEGIN, SCRIPT_END, "javascript"),
+      embed(STYLE_SCSS_BEGIN, STYLE_END, "scss"),
+      embed(STYLE_LESS_BEGIN, STYLE_END, "less"),
+      embed(STYLE_STYLUS_BEGIN, STYLE_END, "stylus"),
+      embed(STYLE_CSS_BEGIN, STYLE_END, "css"),
       {
         begin: /\{\{/,
         end: /\}\}/,

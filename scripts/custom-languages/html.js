@@ -53,6 +53,23 @@ function register(hljs) {
     ],
   };
 
+  /**
+   * @param {string} name
+   * @param {string[]} [subLanguage]
+   */
+  const rawTextTag = (name, subLanguage) => ({
+    className: "tag",
+    begin: new RegExp(`<${name}(?=\\s|>)`),
+    end: />/,
+    keywords: { name },
+    contains: [TagInternals],
+    starts: {
+      end: new RegExp(`</${name}>`),
+      returnEnd: true,
+      ...(subLanguage && { subLanguage }),
+    },
+  });
+
   return {
     name: "HTML",
     aliases: ["htm"],
@@ -71,54 +88,12 @@ function register(hljs) {
       hljs.COMMENT(/<!\[CDATA\[/, /\]\]>/, { relevance: 10 }),
       hljs.COMMENT(/<!--/, /-->/, { relevance: 10 }),
       HtmlEntities,
-      {
-        className: "tag",
-        begin: /<style(?=\s|>)/,
-        end: />/,
-        keywords: { name: "style" },
-        contains: [TagInternals],
-        starts: {
-          end: /<\/style>/,
-          returnEnd: true,
-          subLanguage: ["css"],
-        },
-      },
-      {
-        className: "tag",
-        begin: /<script(?=\s|>)/,
-        end: />/,
-        keywords: { name: "script" },
-        contains: [TagInternals],
-        starts: {
-          end: /<\/script>/,
-          returnEnd: true,
-          subLanguage: ["javascript"],
-        },
-      },
+      rawTextTag("style", ["css"]),
+      rawTextTag("script", ["javascript"]),
       // `<textarea>`/`<title>` are raw-text elements: their content is not
       // markup, so a literal `<` inside must not be parsed as a tag start.
-      {
-        className: "tag",
-        begin: /<textarea(?=\s|>)/,
-        end: />/,
-        keywords: { name: "textarea" },
-        contains: [TagInternals],
-        starts: {
-          end: /<\/textarea>/,
-          returnEnd: true,
-        },
-      },
-      {
-        className: "tag",
-        begin: /<title(?=\s|>)/,
-        end: />/,
-        keywords: { name: "title" },
-        contains: [TagInternals],
-        starts: {
-          end: /<\/title>/,
-          returnEnd: true,
-        },
-      },
+      rawTextTag("textarea"),
+      rawTextTag("title"),
       {
         className: "tag",
         begin: regex.concat(
