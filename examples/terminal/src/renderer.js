@@ -69,7 +69,7 @@ function linesOf(n) {
  * Prints the tree under `root`: one row per `<line>`, and each `<text>`
  * styled by its `fg`, `bg`, `bold`, `italic` and `underline` attributes.
  */
-export function draw(root, { background } = {}) {
+export function draw(root) {
   const lines = linesOf(root).map((line) =>
     line.children
       .filter((child) => child.type === "element" && child.name === "text")
@@ -83,5 +83,5 @@ export function draw(root, { background } = {}) {
         underline: text.attributes.underline || undefined,
       })),
   );
-  return toAnsi({ lines, background }, { background: background !== undefined });
+  return toAnsi({ lines });
 }
