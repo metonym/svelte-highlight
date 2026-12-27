@@ -10,6 +10,8 @@ line3 */`;
 
 <svelte:head>{@html horizonDark}</svelte:head>
 
-<Highlight language={javascript} {code} let:highlighted>
-  <LineNumbers {highlighted} />
+<Highlight language={javascript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers {highlighted} />
+  {/snippet}
 </Highlight>

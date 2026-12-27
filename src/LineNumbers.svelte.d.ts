@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { LangtagProps } from "./Highlight.svelte";
 import type { LanguageName } from "./languages";
@@ -8,8 +8,10 @@ export type LineNumbersProps = HTMLAttributes<HTMLDivElement> &
     /**
      * Highlighted HTML. Required unless `lines` is passed.
      * @example
-     * <Highlight language={typescript} {code} langtag let:highlighted let:langtag let:languageName>
-     *  <LineNumbers {highlighted} {langtag} {languageName} />
+     * <Highlight language={typescript} {code} langtag>
+     *   {#snippet children({ highlighted, langtag, languageName })}
+     *     <LineNumbers {highlighted} {langtag} {languageName} />
+     *   {/snippet}
      * </Highlight>
      */
     highlighted?: string;
@@ -31,26 +33,12 @@ export type LineNumbersProps = HTMLAttributes<HTMLDivElement> &
     /** Language name. @default "plaintext" */
     languageName?: LanguageName | (string & {});
 
-    /** Hide the line numbers column border. @default false */
-    hideBorder?: boolean;
-
     /** Starting line number. @default 1 */
     startingLineNumber?: number;
 
-    /** Wrap long lines. @default false */
-    wrapLines?: boolean;
-
     /**
-     * Line indices to highlight.
-     * @default []
-     * @example [0, 1, 9]
-     */
-    highlightedLines?: number[];
-
-    /**
-     * Per-line state, indexed relative to `lines`/`highlighted`. Merged with
-     * `highlightedLines`. `"focus"` is exempt from dimming but has no
-     * background.
+     * Per-line state, indexed relative to `lines`/`highlighted`. `"focus"`
+     * is exempt from dimming but has no background.
      * @default {}
      * @example { 1: "added", 2: "removed", 4: "focus" }
      */
@@ -112,12 +100,6 @@ export type LineNumbersProps = HTMLAttributes<HTMLDivElement> &
     "--unhighlighted-filter"?: string;
   };
 
-export type LineNumbersEvents = {};
-
-export type LineNumbersSlots = {};
-
-export default class LineNumbers extends SvelteComponentTyped<
-  LineNumbersProps,
-  LineNumbersEvents,
-  LineNumbersSlots
-> {}
+declare const LineNumbers: Component<LineNumbersProps>;
+type LineNumbers = ReturnType<typeof LineNumbers>;
+export default LineNumbers;

@@ -73,7 +73,7 @@
   language={javascript}
   {code}
   data-testid="reference"
-  on:highlight={(e) => {
-    referenceHighlighted = e.detail.highlighted;
+  onhighlight={(e) => {
+    referenceHighlighted = e.highlighted;
   }}
 />

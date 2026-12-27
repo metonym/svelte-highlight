@@ -59,7 +59,7 @@ function getFingerprints() {
   return fingerprints;
 }
 
-/** Position in all.js order, so ties break the way HighlightAuto's do. */
+/** Position in all.js order, so ties break the way HighlightAutoSync's do. */
 function orderOf(/** @type {string} */ name) {
   indexOrder ??= new Map(DETECT_INDEX.map(([entry], i) => [entry, i]));
   return indexOrder.get(name) ?? Number.POSITIVE_INFINITY;

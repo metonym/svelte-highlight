@@ -1,7 +1,8 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
   import { Button } from "carbon-components-svelte";
-  import Highlight, { FileTabs, HighlightSvelte } from "svelte-highlight";
+  import Highlight, { FileTabs } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import css from "svelte-highlight/languages/css";
   import javascript from "svelte-highlight/languages/javascript";
   import typescript from "svelte-highlight/languages/typescript";
@@ -49,7 +50,7 @@
 </script>
 
 <div class="mb-5">
-  <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 </div>
 
 <p class="mb-5">Pick a tab, or use the arrow keys:</p>

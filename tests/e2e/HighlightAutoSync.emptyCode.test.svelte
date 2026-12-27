@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { HighlightSvelte } from "svelte-highlight";
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
 
   let dispatchCount = 0;
   let highlightedJson = "";
   let eventsJson = "";
 </script>
 
-<HighlightSvelte
+<HighlightAutoSync
   code=""
-  on:highlight={(e) => {
+  onhighlight={(e) => {
     dispatchCount++;
-    highlightedJson = JSON.stringify(e.detail.highlighted);
-    eventsJson = JSON.stringify(e.detail.events);
+    highlightedJson = JSON.stringify(e.highlighted);
+    eventsJson = JSON.stringify(e.events);
   }}
 />
 

@@ -75,7 +75,9 @@
 <span data-testid="long-line-highlighted-snapshot">{longLineHighlighted}</span>
 
 {#if longLineDone}
-  <Highlight language={json} code={longLineCode} let:highlighted>
-    <span data-testid="long-line-reference">{highlighted}</span>
+  <Highlight language={json} code={longLineCode}>
+    {#snippet children({ highlighted })}
+      <span data-testid="long-line-reference">{highlighted}</span>
+    {/snippet}
   </Highlight>
 {/if}

@@ -32,7 +32,7 @@
   {code}
   {engine}
   {theme}
-  on:highlight={(e) => (events = e.detail.events)}
+  onhighlight={(e) => (events = e.events)}
 />
 
 <div data-testid="resolved-engine" data-value={resolvedEngine}></div>

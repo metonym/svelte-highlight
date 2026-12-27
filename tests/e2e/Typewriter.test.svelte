@@ -26,16 +26,18 @@
   Swap
 </button>
 
-<Highlight language={typescript} {code} let:highlighted>
-  <Typewriter
-    {highlighted}
-    {speed}
-    {play}
-    {granularity}
-    data-testid="tw"
-    on:done={() => (done += 1)}
-    on:progress={(e) => (progress = e.detail)}
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <Typewriter
+      {highlighted}
+      {speed}
+      {play}
+      {granularity}
+      data-testid="tw"
+      on:done={() => (done += 1)}
+      on:progress={(e) => (progress = e.detail)}
+    />
+  {/snippet}
 </Highlight>
 
 <span data-testid="done">{done}</span>

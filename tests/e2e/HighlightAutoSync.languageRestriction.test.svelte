@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HighlightAuto } from "svelte-highlight";
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
   const code = "const x = 42;";
@@ -7,4 +7,8 @@
 
 <svelte:head>{@html atomOneDark}</svelte:head>
 
-<HighlightAuto {code} languageNames={["javascript", "typescript"]} langtag />
+<HighlightAutoSync
+  {code}
+  languageNames={["javascript", "typescript"]}
+  langtag
+/>

@@ -1,24 +1,14 @@
-// @depends-on src/Highlight.svelte src/HighlightAuto.svelte src/HighlightSvelte.svelte
+// @depends-on src/Highlight.svelte src/HighlightAutoSync.svelte
 /**
- * `Highlight`, `HighlightAuto`, and `HighlightSvelte` all expose the
- * scope-event stream as a default-slot prop (`events`) alongside the
- * existing `highlighted`/`langtag`/`languageName`. Slot content renders
- * synchronously during SSR, so this asserts the slot prop's contents match
- * the registry's own `events` for the same input - independent of the
- * `on:highlight` event detail, which is dispatched from `afterUpdate` and so
- * only fires client-side (covered instead by tests/e2e/*.events.test.svelte).
- *
- * Follows the `tests/highlight-non-string-code.test.ts` compile pattern: a
- * Bun plugin server-compiles every `.svelte` file on load (not just the
- * entrypoint), because Highlight/HighlightAuto/HighlightSvelte all
- * transitively import LangTag.svelte.
+ * `Highlight` and `HighlightAutoSync` pass the scope-event stream (`events`)
+ * to their `children` snippet, which renders on the server. `onhighlight`
+ * runs in an effect, so only the e2e tests cover it.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { render } from "svelte/server";
 import { createRegistry, registerAll } from "../src/engine.js";
 import allLanguages from "../src/languages/all.js";
-import svelteLanguage from "../src/languages/svelte.js";
 import typescript from "../src/languages/typescript.js";
 import "./svelte-server.ts";
 
@@ -27,7 +17,6 @@ const srcDir = path.join(import.meta.dir, "../src");
 /** Independent registry mirroring what the shared components register onto. */
 const registry = createRegistry();
 registerAll(registry, typescript);
-registerAll(registry, svelteLanguage);
 for (const language of allLanguages) registerAll(registry, language);
 
 /**
@@ -44,16 +33,15 @@ async function importWrapper(name: string, source: string) {
   }
 }
 
-describe("slot `events` matches the registry's events", () => {
+describe("`children` gets events that match the registry's events", () => {
   it("Highlight", async () => {
     const { default: Wrapper } = await importWrapper(
       "highlight-events",
       `<script>
   import Highlight from "./Highlight.svelte";
-  export let language;
-  export let code;
+  const { language, code } = $props();
 </script>
-<Highlight {language} {code} let:events>{@html JSON.stringify(events)}</Highlight>
+<Highlight {language} {code}>{#snippet children({ events })}{@html JSON.stringify(events)}{/snippet}</Highlight>
 `,
     );
 
@@ -66,14 +54,14 @@ describe("slot `events` matches the registry's events", () => {
     expect(body).toContain(JSON.stringify(expected));
   });
 
-  it("HighlightAuto", async () => {
+  it("HighlightAutoSync", async () => {
     const { default: Wrapper } = await importWrapper(
       "highlight-auto-events",
       `<script>
-  import HighlightAuto from "./HighlightAuto.svelte";
-  export let code;
+  import HighlightAutoSync from "./HighlightAutoSync.svelte";
+  const { code } = $props();
 </script>
-<HighlightAuto {code} let:events>{@html JSON.stringify(events)}</HighlightAuto>
+<HighlightAutoSync {code}>{#snippet children({ events })}{@html JSON.stringify(events)}{/snippet}</HighlightAutoSync>
 `,
     );
 
@@ -83,25 +71,6 @@ describe("slot `events` matches the registry's events", () => {
     const expected = registry.highlight(code, {
       language: detected.language as string,
     }).events;
-
-    expect(body).toContain(JSON.stringify(expected));
-  });
-
-  it("HighlightSvelte", async () => {
-    const { default: Wrapper } = await importWrapper(
-      "highlight-svelte-events",
-      `<script>
-  import HighlightSvelte from "./HighlightSvelte.svelte";
-  export let code;
-</script>
-<HighlightSvelte {code} let:events>{@html JSON.stringify(events)}</HighlightSvelte>
-`,
-    );
-
-    const code =
-      "<script>\n  let count = 0;\n<\\/script>\n<button>{count}</button>\n";
-    const { body } = render(Wrapper, { props: { code } });
-    const expected = registry.highlight(code, { language: "svelte" }).events;
 
     expect(body).toContain(JSON.stringify(expected));
   });

@@ -22,7 +22,7 @@ async function violations(page: Page) {
 }
 
 const CASES = [
-  ["highlight", "Highlight, HighlightAuto, HighlightSvelte"],
+  ["highlight", "Highlight, HighlightAutoSync"],
   ["line-numbers", "LineNumbers"],
   ["virtual", "HighlightVirtual"],
   ["ansi", "AnsiOutput in CodeWindow"],
@@ -41,7 +41,7 @@ const CASES = [
   ["diff-file-list", "DiffFileList"],
   ["file-tabs", "FileTabs"],
   ["code-toolbar", "CodeToolbar, ToolbarButton, WrapToggle"],
-  ["auto-lazy", "HighlightAutoLazy"],
+  ["auto", "HighlightAuto"],
 ] as const;
 
 for (const [component, name] of CASES) {
@@ -76,11 +76,11 @@ test("A11y - code regions take keyboard focus and have names", async ({
   await expect(regions.first()).toBeFocused();
 });
 
-test("A11y - HighlightAutoLazy takes a label like HighlightAuto", async ({
+test("A11y - HighlightAuto takes a label like Highlight", async ({
   mount,
   page,
 }) => {
-  await mount(A11y, { props: { component: "auto-lazy" } });
+  await mount(A11y, { props: { component: "auto" } });
   await page.locator("main").waitFor();
 
   await expect(page.getByRole("region", { name: "Code" })).toHaveCount(1);

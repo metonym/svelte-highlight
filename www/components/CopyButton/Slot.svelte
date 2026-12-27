@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME, THEME_NAME } from "@www/constants";
-  import { CopyButton, HighlightSvelte } from "svelte-highlight";
+  import { Highlight, CopyButton } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   const code = `<script>
   import Highlight, { CopyButton } from "svelte-highlight";
@@ -27,7 +28,7 @@
 </script>
 
 <div style="position: relative">
-  <HighlightSvelte {code} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} {code} class={THEME_MODULE_NAME} />
   <CopyButton {code} let:copied --copy-right="2em">
     {#if copied}
       Copied!

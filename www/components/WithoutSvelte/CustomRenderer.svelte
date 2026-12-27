@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
-  import { HighlightSvelte } from "svelte-highlight";
+  import { Highlight } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   const snippet = `<svelte:options customRenderer="terminal-renderer" />
 
@@ -23,4 +24,4 @@
 </HighlightTokens>`;
 </script>
 
-<HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+<Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />

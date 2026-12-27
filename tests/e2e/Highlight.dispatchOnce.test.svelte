@@ -16,7 +16,7 @@
   {langtag}
   language={typescript}
   {code}
-  on:highlight={() => dispatchCount++}
+  onhighlight={() => dispatchCount++}
 />
 
 <p data-testid="dispatch-count">{dispatchCount}</p>

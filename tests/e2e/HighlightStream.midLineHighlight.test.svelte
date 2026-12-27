@@ -47,7 +47,9 @@
 <span data-testid="highlighted-snapshot">{lastHighlighted}</span>
 
 {#if done}
-  <Highlight language={json} {code} let:highlighted>
-    <span data-testid="reference-highlighted-snapshot">{highlighted}</span>
+  <Highlight language={json} {code}>
+    {#snippet children({ highlighted })}
+      <span data-testid="reference-highlighted-snapshot">{highlighted}</span>
+    {/snippet}
   </Highlight>
 {/if}

@@ -1,8 +1,11 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { ThemePalette } from "./theme.d.ts";
 
-export type HighlightStyleProps = HTMLAttributes<HTMLDivElement> & {
+export type HighlightStyleProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children"
+> & {
   /**
    * Theme CSS from `svelte-highlight/styles/<theme>`, or a `ThemePalette`
    * from `svelte-highlight/themes/<theme>` (applied as inline `--shl-*` vars).
@@ -38,17 +41,12 @@ export type HighlightStyleProps = HTMLAttributes<HTMLDivElement> & {
   scopeClass?: string;
 
   /** CSP nonce for the injected `<style>` tag (unused by a single palette). */
-  nonce?: string;
+  nonce?: string | undefined;
+
+  /** The code to style. Receives the wrapper's class. */
+  children?: Snippet<[props: { scopeClass: string }]> | undefined;
 };
 
-export type HighlightStyleSlots = {
-  default: {
-    scopeClass: string;
-  };
-};
-
-export default class HighlightStyle extends SvelteComponentTyped<
-  HighlightStyleProps,
-  Record<string, never>,
-  HighlightStyleSlots
-> {}
+declare const HighlightStyle: Component<HighlightStyleProps>;
+type HighlightStyle = ReturnType<typeof HighlightStyle>;
+export default HighlightStyle;

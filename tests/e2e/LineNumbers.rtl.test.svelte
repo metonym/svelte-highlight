@@ -11,7 +11,9 @@ const c = 3;`;
 <svelte:head>{@html horizonDark}</svelte:head>
 
 <div dir="rtl">
-  <Highlight language={typescript} {code} let:highlighted>
-    <LineNumbers {highlighted} />
+  <Highlight language={typescript} {code}>
+    {#snippet children({ highlighted })}
+      <LineNumbers {highlighted} />
+    {/snippet}
   </Highlight>
 </div>

@@ -2,10 +2,12 @@
   export let name = "";
   export let moduleName = "";
 
-  import HighlightSvelte from "svelte-highlight/HighlightSvelte.svelte";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   $: code = `<script>
-  import { HighlightSvelte } from "svelte-highlight";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import ${moduleName} from "svelte-highlight/styles/${name}";
 
   const code = \`<script>
@@ -20,7 +22,7 @@
   {@html ${moduleName}}
 </svelte:head>
 
-<HighlightSvelte {code} />`;
+<Highlight language={svelte} {code} />`;
 </script>
 
-<HighlightSvelte class={moduleName} {code} />
+<Highlight language={svelte} class={moduleName} {code} />

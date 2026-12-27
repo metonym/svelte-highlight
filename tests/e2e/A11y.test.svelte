@@ -11,11 +11,9 @@
     DiffView,
     FileTabs,
     HighlightAuto,
-    HighlightAutoLazy,
     HighlightDiff,
     HighlightEditable,
     HighlightStream,
-    HighlightSvelte,
     HighlightVirtual,
     LineNumbers,
     MarkdownStream,
@@ -23,13 +21,15 @@
     Typewriter,
     WrapToggle,
   } from "svelte-highlight";
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
+  import svelte from "svelte-highlight/languages/svelte";
   import javascript from "svelte-highlight/languages/javascript";
   import typescript from "svelte-highlight/languages/typescript";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
   /**
    * Which component to render.
-   * @type {"highlight" | "line-numbers" | "virtual" | "ansi" | "code-window" | "copy-button" | "editable" | "typewriter" | "stream" | "stream-virtual" | "markdown-stream" | "diff" | "diff-split" | "diff-review" | "diff-streaming" | "diff-parts" | "diff-file-list" | "file-tabs" | "code-toolbar" | "auto-lazy"}
+   * @type {"highlight" | "line-numbers" | "virtual" | "ansi" | "code-window" | "copy-button" | "editable" | "typewriter" | "stream" | "stream-virtual" | "markdown-stream" | "diff" | "diff-split" | "diff-review" | "diff-streaming" | "diff-parts" | "diff-file-list" | "file-tabs" | "code-toolbar" | "auto"}
    */
   export let component = "highlight";
 
@@ -73,12 +73,14 @@
 <main style="width: 360px; position: relative">
   {#if component === "highlight"}
     <Highlight language={typescript} {code} />
-    <HighlightAuto {code} />
-    <HighlightSvelte code={`<script>${long}</script>`} />
+    <HighlightAutoSync {code} />
+    <Highlight language={svelte} code={`<script>${long}</script>`} />
     <Highlight language={typescript} {code} langtag label="Add function" />
   {:else if component === "line-numbers"}
-    <Highlight language={typescript} {code} let:highlighted>
-      <LineNumbers {highlighted} />
+    <Highlight language={typescript} {code}>
+      {#snippet children({ highlighted })}
+        <LineNumbers {highlighted} />
+      {/snippet}
     </Highlight>
   {:else if component === "virtual"}
     <HighlightVirtual
@@ -118,30 +120,34 @@
       />
     </div>
   {:else if component === "code-toolbar"}
-    <Highlight language={typescript} {code} {wrap} let:highlighted>
-      <CodeToolbar languageName="TypeScript" title="app.ts">
-        <ToolbarButton label="Download" on:click={() => {}}>
-          <svg aria-hidden="true" width="16" height="16"></svg>
-        </ToolbarButton>
-        <ToolbarButton label="Open in playground" href="#playground">
-          <svg aria-hidden="true" width="16" height="16"></svg>
-        </ToolbarButton>
-        <WrapToggle bind:wrap />
-        <CopyButton {code} copy={() => {}} timeout={60_000} />
-      </CodeToolbar>
-      <LineNumbers {highlighted} wrapLines={wrap} />
-    </Highlight>
-    <CodeWindow title="config.ts">
-      <Highlight language={typescript} {code} let:highlighted>
-        <CodeToolbar languageName="TypeScript" label="config.ts actions">
+    <Highlight language={typescript} {code} {wrap}>
+      {#snippet children({ highlighted })}
+        <CodeToolbar languageName="TypeScript" title="app.ts">
+          <ToolbarButton label="Download" on:click={() => {}}>
+            <svg aria-hidden="true" width="16" height="16"></svg>
+          </ToolbarButton>
+          <ToolbarButton label="Open in playground" href="#playground">
+            <svg aria-hidden="true" width="16" height="16"></svg>
+          </ToolbarButton>
+          <WrapToggle bind:wrap />
           <CopyButton {code} copy={() => {}} timeout={60_000} />
         </CodeToolbar>
-        <LineNumbers {highlighted} />
+        <LineNumbers {highlighted} {wrap} />
+      {/snippet}
+    </Highlight>
+    <CodeWindow title="config.ts">
+      <Highlight language={typescript} {code}>
+        {#snippet children({ highlighted })}
+          <CodeToolbar languageName="TypeScript" label="config.ts actions">
+            <CopyButton {code} copy={() => {}} timeout={60_000} />
+          </CodeToolbar>
+          <LineNumbers {highlighted} />
+        {/snippet}
       </Highlight>
     </CodeWindow>
-  {:else if component === "auto-lazy"}
-    <HighlightAutoLazy {code} languageNames={["typescript"]} />
-    <HighlightAutoLazy {code} label="Detected example" />
+  {:else if component === "auto"}
+    <HighlightAuto {code} languageNames={["typescript"]} />
+    <HighlightAuto {code} label="Detected example" />
   {:else if component === "editable"}
     <HighlightEditable
       language={typescript}
@@ -150,8 +156,10 @@
     />
     <HighlightEditable language={javascript} code={long} readonly />
   {:else if component === "typewriter"}
-    <Highlight language={typescript} {code} let:highlighted>
-      <Typewriter {highlighted} speed={1} />
+    <Highlight language={typescript} {code}>
+      {#snippet children({ highlighted })}
+        <Typewriter {highlighted} speed={1} />
+      {/snippet}
     </Highlight>
   {:else if component === "stream"}
     <HighlightStream language={typescript} {code} {done} />

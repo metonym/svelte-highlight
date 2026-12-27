@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { ScopeEvent } from "./engine.d.ts";
 import type { LanguageType } from "./languages";
@@ -34,8 +34,8 @@ export type LangtagProps = {
   "--langtag-font-size"?: string;
 
   /**
-   * Wrap long lines instead of scrolling. Only affects the default slot;
-   * incompatible with `HighlightVirtual` and `HighlightStream`'s `virtualize`.
+   * Wrap long lines instead of scrolling. A `Highlight` with a `children`
+   * snippet only passes it on. Incompatible with `HighlightVirtual` and `HighlightStream`'s `virtualize`.
    * @default false
    */
   wrap?: boolean;
@@ -51,7 +51,23 @@ export type CodeRegionProps = {
   label?: string;
 };
 
-export type HighlightProps = HTMLAttributes<HTMLPreElement> &
+export interface HighlightDetail {
+  /** The highlighted HTML. */
+  highlighted: string;
+
+  /** Scope events behind `highlighted` (see `svelte-highlight/engine`). */
+  events: ScopeEvent[];
+}
+
+/** What `Highlight` and `HighlightAuto` pass to their `children` snippet. */
+export interface HighlightChildrenProps extends HighlightDetail {
+  langtag: boolean;
+  wrap: boolean;
+  /** The language's name, e.g. for `LineNumbers`. */
+  languageName: string;
+}
+
+export type HighlightProps = Omit<HTMLAttributes<HTMLPreElement>, "children"> &
   LangtagProps &
   CodeRegionProps & {
     /**
@@ -74,7 +90,7 @@ export type HighlightProps = HTMLAttributes<HTMLPreElement> &
      * is missing; check with `resolvedEngine()`.
      *
      * SSR always renders the `"dom"` markup. The swap to plain text
-     * happens after mount. Has no effect with a custom default slot.
+     * happens after mount. Has no effect with a `children` snippet.
      *
      * Colors only: `::highlight()` ignores `font-weight` and
      * `font-style`, so bold and italic are dropped. Underlines are
@@ -93,40 +109,26 @@ export type HighlightProps = HTMLAttributes<HTMLPreElement> &
      * @example
      * import github from "svelte-highlight/styles/github";
      */
-    theme?: string | ThemePalette;
+    theme?: string | ThemePalette | undefined;
+
+    /** Called when the highlighting result changes, including to empty. */
+    onhighlight?: ((detail: HighlightDetail) => void) | undefined;
+
+    /** Replaces the rendered `<pre>`, e.g. with `LineNumbers`. */
+    children?: Snippet<[props: HighlightChildrenProps]> | undefined;
   };
 
-export type HighlightEvents = {
-  /** Fires when the highlighting result changes, including to empty. */
-  highlight: CustomEvent<{
-    /** The highlighted HTML. */
-    highlighted: string;
-
-    /** Scope events behind `highlighted` (see `svelte-highlight/engine`). */
-    events: ScopeEvent[];
-  }>;
-};
-
-export type HighlightSlots = {
-  default: {
-    /** The highlighted HTML. */
-    highlighted: string;
-
-    /** Scope events behind `highlighted` (see `svelte-highlight/engine`). */
-    events: ScopeEvent[];
-  };
-};
-
-export default class Highlight extends SvelteComponentTyped<
+declare const Highlight: Component<
   HighlightProps,
-  HighlightEvents,
-  HighlightSlots
-> {
-  /**
-   * The engine on screen. `"css-highlights"` once it paints. `"dom"`
-   * before mount, where `CSS.highlights` is missing, until the color
-   * resolver loads, for good if that load fails, and with a custom
-   * default slot.
-   */
-  resolvedEngine(): "dom" | "css-highlights";
-}
+  {
+    /**
+     * The engine on screen. `"css-highlights"` once it paints. `"dom"`
+     * before mount, where `CSS.highlights` is missing, until the color
+     * resolver loads, for good if that load fails, and with a `children`
+     * snippet.
+     */
+    resolvedEngine(): "dom" | "css-highlights";
+  }
+>;
+type Highlight = ReturnType<typeof Highlight>;
+export default Highlight;

@@ -3,7 +3,8 @@
 
   export let snippet = "<CopyButton {code} />";
 
-  import { CopyButton, HighlightSvelte } from "svelte-highlight";
+  import { Highlight, CopyButton } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   const code = `<script>
   import Highlight, { CopyButton } from "svelte-highlight";
@@ -24,6 +25,6 @@
 </script>
 
 <div style="position: relative">
-  <HighlightSvelte {code} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} {code} class={THEME_MODULE_NAME} />
   <CopyButton {code} {...$$restProps} />
 </div>

@@ -1,44 +1,21 @@
 <script>
-  /** @type {string | undefined} */
-  export let highlighted = undefined;
-
-  /** @type {string[] | undefined} */
-  export let lines = undefined;
-
-  /** @type {number | undefined} */
-  export let lineCount = undefined;
-
-  /** @type {boolean} */
-  export let hideBorder = false;
-
-  /** @type {boolean} */
-  export let wrapLines = false;
-
-  /** @type {number} */
-  export let startingLineNumber = 1;
-
-  /** @type {number[]} */
-  export let highlightedLines = [];
-
-  /** @type {Record<number, "highlighted" | "focus" | "added" | "removed">} */
-  export let lineStates = {};
-
-  /** @type {import('./languages').LanguageName | (string & {})} */
-  export let languageName = "plaintext";
-
-  /** @type {boolean} */
-  export let langtag = false;
-
-  /**
-   * Accessible name of the scrollable code region. Inside a CodeWindow, the
-   * window's `title` or `label` is the default.
-   * @type {string | undefined}
-   */
-  export let label = undefined;
-
   import { getContext } from "svelte";
   import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
   import { splitLines } from "./split-lines.js";
+
+  /** @type {import("./LineNumbers.svelte.d.ts").LineNumbersProps} */
+  const {
+    highlighted,
+    lines,
+    lineCount,
+    wrap = false,
+    startingLineNumber = 1,
+    lineStates = {},
+    languageName = "plaintext",
+    langtag = false,
+    label,
+    ...rest
+  } = $props();
 
   /** @type {import("svelte/store").Readable<string | undefined>} */
   const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
@@ -47,19 +24,6 @@
   const HIGHLIGHTED_BACKGROUND = "rgba(254, 241, 96, 0.2)";
   const ADDED_BACKGROUND = "rgba(46, 204, 113, 0.15)";
   const REMOVED_BACKGROUND = "rgba(231, 76, 60, 0.15)";
-
-  /**
-   * @param {number[]} highlightedLines
-   * @param {Record<number, "highlighted" | "focus" | "added" | "removed">} lineStates
-   */
-  function buildStateByIndex(highlightedLines, lineStates) {
-    /** @type {Map<number, "highlighted" | "focus" | "added" | "removed">} */
-    const map = new Map(highlightedLines.map((i) => [i, "highlighted"]));
-    for (const [key, state] of Object.entries(lineStates)) {
-      map.set(Number(key), state);
-    }
-    return map;
-  }
 
   /** @param {"highlighted" | "focus" | "added" | "removed" | undefined} state */
   function lineBackground(state) {
@@ -75,18 +39,15 @@
     return undefined;
   }
 
-  $: renderedLines = lines ?? splitLines(highlighted ?? "");
-  $: stateByIndex = buildStateByIndex(highlightedLines, lineStates);
-  $: focusMode = stateByIndex.size > 0;
-  $: len_digits = (
-    startingLineNumber +
-    (lineCount ?? renderedLines.length) -
-    1
-  ).toString().length;
-  $: len = len_digits - MIN_DIGITS < 1 ? MIN_DIGITS : len_digits;
+  const renderedLines = $derived(lines ?? splitLines(highlighted ?? ""));
+  const focusMode = $derived(Object.keys(lineStates).length > 0);
+  const lastLineNumber = $derived(
+    startingLineNumber + (lineCount ?? renderedLines.length) - 1,
+  );
+  const len = $derived(Math.max(MIN_DIGITS, String(lastLineNumber).length));
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class:langtag
   data-language={languageName}
@@ -98,19 +59,18 @@
   tabindex="0"
   role="region"
   aria-label={label ?? $windowLabel ?? "Code with line numbers"}
-  {...$$restProps}
+  {...rest}
 >
   <table role="presentation">
     <tbody class:hljs={true}>
       {#each renderedLines as line, i}
         {@const lineNumber = i + startingLineNumber}
-        {@const lineState = stateByIndex.get(i)}
+        {@const lineState = lineStates[i]}
         {@const background = lineBackground(lineState)}
         <tr class:dimmed={focusMode && !lineState}>
           <td
             aria-hidden="true"
             class:hljs={true}
-            class:hideBorder
             style:position="sticky"
             style:inset-inline-start="0"
             style:text-align="end"
@@ -125,7 +85,7 @@
             {/if}
           </td>
           <td>
-            <pre class:wrapLines><code>{@html line || "\n"}</code></pre>
+            <pre class:wrap><code>{@html line || "\n"}</code></pre>
             {#if background}
               <div class:line-background={true} style:background></div>
             {/if}
@@ -206,7 +166,7 @@
     z-index: 2;
   }
 
-  td.hljs:not(.hideBorder):after {
+  td.hljs:after {
     content: "";
     position: absolute;
     top: 0;
@@ -216,7 +176,7 @@
     background: var(--border-color, currentColor);
   }
 
-  .wrapLines {
+  .wrap {
     white-space: pre-wrap;
   }
 

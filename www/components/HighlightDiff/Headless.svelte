@@ -1,12 +1,13 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
   import {
+    Highlight,
     buildRows,
     diffTexts,
-    HighlightSvelte,
     toUnifiedPatch,
     wordDiff,
   } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import { languageSamples } from "./samples.js";
 
   const [before, after] = languageSamples.python;
@@ -23,7 +24,7 @@
 <\/script>`;
 </script>
 
-<HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+<Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 
 <div class="cols">
   <div>

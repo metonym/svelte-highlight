@@ -4,10 +4,10 @@
     CodeToolbar,
     CodeWindow,
     CopyButton,
-    HighlightSvelte,
     LineNumbers,
     WrapToggle,
   } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import typescript from "svelte-highlight/languages/typescript";
   import { sample as code } from "./sample.js";
 
@@ -32,12 +32,14 @@
 </svelte:head>
 
 <CodeWindow variant="macos" title="config.ts">
-  <Highlight language={typescript} {code} {wrap} let:highlighted let:languageName>
-    <CodeToolbar {languageName}>
-      <WrapToggle bind:wrap />
-      <CopyButton {code} />
-    </CodeToolbar>
-    <LineNumbers {highlighted} wrapLines={wrap} />
+  <Highlight language={typescript} {code} {wrap}>
+    {#snippet children({ highlighted, languageName })}
+      <CodeToolbar {languageName}>
+        <WrapToggle bind:wrap />
+        <CopyButton {code} />
+      </CodeToolbar>
+      <LineNumbers {highlighted} {wrap} />
+    {/snippet}
   </Highlight>
 </CodeWindow>`;
 
@@ -45,23 +47,19 @@
 </script>
 
 <div class="mb-5">
-  <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 </div>
 
 <div class={THEME_MODULE_NAME}>
   <CodeWindow variant="macos" title="config.ts">
-    <Highlight
-      language={typescript}
-      {code}
-      {wrap}
-      let:highlighted
-      let:languageName
-    >
-      <CodeToolbar {languageName}>
-        <WrapToggle bind:wrap />
-        <CopyButton {code} />
-      </CodeToolbar>
-      <LineNumbers {highlighted} wrapLines={wrap} />
+    <Highlight language={typescript} {code} {wrap}>
+      {#snippet children({ highlighted, languageName })}
+        <CodeToolbar {languageName}>
+          <WrapToggle bind:wrap />
+          <CopyButton {code} />
+        </CodeToolbar>
+        <LineNumbers {highlighted} {wrap} />
+      {/snippet}
     </Highlight>
   </CodeWindow>
 </div>

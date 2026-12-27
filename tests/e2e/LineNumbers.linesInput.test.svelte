@@ -15,16 +15,18 @@
 
 <svelte:head>{@html horizonDark}</svelte:head>
 
-<Highlight language={typescript} {code} let:highlighted>
-  {@const allLines = splitLines(highlighted)}
-  <div data-testid="windowed">
-    <LineNumbers
-      lines={allLines.slice(2, 4)}
-      startingLineNumber={3}
-      lineCount={allLines.length}
-    />
-  </div>
-  <div data-testid="full">
-    <LineNumbers {highlighted} startingLineNumber={3} />
-  </div>
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    {@const allLines = splitLines(highlighted)}
+    <div data-testid="windowed">
+      <LineNumbers
+        lines={allLines.slice(2, 4)}
+        startingLineNumber={3}
+        lineCount={allLines.length}
+      />
+    </div>
+    <div data-testid="full">
+      <LineNumbers {highlighted} startingLineNumber={3} />
+    </div>
+  {/snippet}
 </Highlight>

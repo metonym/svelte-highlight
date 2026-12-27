@@ -1,4 +1,4 @@
-<script context="module">
+<script module>
   let instanceCount = 0;
   function nextInstanceId() {
     return ++instanceCount;
@@ -28,134 +28,110 @@
 </script>
 
 <script>
-  /** @type {import("./languages").LanguageType<string>} */
-  export let language;
-
-  /** @type {any} */
-  export let code;
-
-  /** @type {boolean} */
-  export let langtag = false;
-
-  /** @type {boolean} */
-  export let wrap = false;
-
-  /**
-   * Rendering engine. `"css-highlights"` paints tokens via the CSS Custom
-   * Highlight API over plain text instead of a `<span>` per token, falling
-   * back to `"dom"` where unsupported. SSR renders `"dom"` markup; the swap
-   * happens after mount. No effect with a custom default slot.
-   * @type {"dom" | "css-highlights"}
-   */
-  export let engine = "dom";
-
-  /**
-   * Theme CSS or `ThemePalette` for `::highlight()` rules (`"css-highlights"`
-   * only). Each token gets the color and background the `"dom"` engine's
-   * markup would get. Bold and italic are dropped. Without a theme, the
-   * text stays plain.
-   * @type {string | import("./theme.d.ts").ThemePalette | undefined}
-   */
-  export let theme = undefined;
-
-  import { afterUpdate, createEventDispatcher, onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { resolveEngine } from "./css-highlights.js";
   import LangTag from "./LangTag.svelte";
   import { ensureRegistered, registry } from "./registry.js";
 
-  /**
-   * @typedef {{ highlighted: string; events: import("./engine.d.ts").ScopeEvent[] }} HighlightEventDetail
-   * @type {import("svelte").EventDispatcher<{ highlight: HighlightEventDetail }>}
-   */
-  const dispatch = createEventDispatcher();
+  /** @type {import("./Highlight.svelte.d.ts").HighlightProps} */
+  const {
+    language,
+    code,
+    langtag = false,
+    wrap = false,
+    engine = "dom",
+    theme,
+    onhighlight,
+    children,
+    ...rest
+  } = $props();
 
   // Distinct from HighlightEditable's numeric ids, so names never clash.
   const highlightPrefix = `hljs-highlight-${nextInstanceId()}`;
-  /** @type {string} */
-  let highlighted = "";
 
-  /** @type {import("./engine.d.ts").ScopeEvent[]} */
-  let events = [];
+  const result = $derived.by(() => {
+    ensureRegistered(language);
+    return registry.highlight(String(code ?? ""), { language: language.name });
+  });
 
-  /** @type {import("./engine.d.ts").ScopeEvent[] | undefined} */
-  let lastDispatchedEvents;
+  $effect(() => {
+    const { value: highlighted, events } = result;
+    untrack(() => onhighlight?.({ highlighted, events }));
+  });
 
   /** @type {HTMLElement | undefined} */
-  let codeElement;
+  let codeElement = $state.raw();
 
-  let mounted = false;
+  let mounted = $state(false);
 
   /** The painter module, once loaded. */
-  let painterApi = painterModule;
+  let painterApi = $state.raw(painterModule);
 
-  /** @type {ReturnType<typeof import("./highlight-painter.js").createHighlightPainter> | undefined} */
-  let painter;
-
-  $: resolvedEngineValue = resolveEngine(engine);
   // Wait for mount, so hydration sees the same markup as SSR.
-  $: wantsPainting = mounted && resolvedEngineValue === "css-highlights";
-  $: if (wantsPainting && !painterApi) {
+  const wantsPainting = $derived(
+    mounted && resolveEngine(engine) === "css-highlights",
+  );
+
+  $effect(() => {
+    if (!wantsPainting || painterApi) return;
+    let stale = false;
     loadPainter().then(
       (module) => {
-        // Unmounted meanwhile: paint nothing. Otherwise the reactive
-        // statements below paint the latest props.
-        if (mounted) painterApi = module;
+        if (!stale) painterApi = module;
       },
       () => {
         // Keep the "dom" markup.
       },
     );
-  }
+    return () => {
+      stale = true;
+    };
+  });
+
   // When painting, LangTag gets an empty `highlighted` and renders `code` as
   // plain text. Until the painter loads, keep the "dom" markup, so the code
   // never shows as plain text without colors.
-  $: painting = wantsPainting && painterApi !== undefined;
-  $: if (painting && painterApi && !painter) {
-    painter = painterApi.createHighlightPainter(highlightPrefix, outsideColor);
-  } else if (!painting && painter) {
-    painter.clear();
-    painter = undefined;
-  }
-  $: cssHighlightStyle = painter ? painter.update(events, theme) : "";
+  const painter = $derived(
+    wantsPainting
+      ? painterApi?.createHighlightPainter(highlightPrefix, outsideColor)
+      : undefined,
+  );
+  const cssHighlightStyle = $derived(
+    painter ? painter.update(result.events, theme) : "",
+  );
 
   /** The color the `<pre>` inherits, for themes that use `currentColor`. */
   function outsideColor() {
-    const outside = codeElement?.closest("pre")?.parentElement;
+    const outside = untrack(() => codeElement)?.closest("pre")?.parentElement;
     return outside ? getComputedStyle(outside).color : null;
   }
 
-  afterUpdate(() => {
-    if (events !== lastDispatchedEvents) {
-      lastDispatchedEvents = events;
-      dispatch("highlight", { highlighted, events });
-    }
+  $effect(() => {
+    const current = painter;
+    return () => current?.clear();
+  });
+
+  $effect(() => {
+    // `paint` uses the runs that `update` computes along with the style.
+    void cssHighlightStyle;
+    void result;
     painter?.paint(codeElement);
   });
 
+  // Last, so the effects above run again once the DOM has plain text. An
+  // effect declared after this would paint the markup about to be replaced.
   onMount(() => {
     mounted = true;
-    return () => {
-      mounted = false;
-      painter?.clear();
-    };
   });
 
   /**
    * The engine on screen. `"css-highlights"` once it paints. `"dom"`
    * before mount, where `CSS.highlights` is missing, until the color
    * resolver loads, for good if that load fails, and with a custom
-   * default slot.
+   * `children` snippet.
    */
   export function resolvedEngine() {
-    return painting && codeElement ? "css-highlights" : "dom";
-  }
-
-  $: {
-    ensureRegistered(language);
-    const source = String(code ?? "");
-    const result = registry.highlight(source, { language: language.name });
-    highlighted = result.value;
-    events = result.events;
+    return painter && codeElement ? "css-highlights" : "dom";
   }
 </script>
 
@@ -165,14 +141,22 @@
   {/if}</svelte:head
 >
 
-<slot {highlighted} {langtag} {wrap} languageName={language.name} {events}>
+{#if children}
+  {@render children({
+    highlighted: result.value,
+    langtag,
+    wrap,
+    languageName: language.name,
+    events: result.events,
+  })}
+{:else}
   <LangTag
-    {...$$restProps}
+    {...rest}
     languageName={language.name}
     {langtag}
     {wrap}
-    highlighted={painting ? "" : highlighted}
+    highlighted={painter ? "" : result.value}
     {code}
     bind:codeElement
   />
-</slot>
+{/if}

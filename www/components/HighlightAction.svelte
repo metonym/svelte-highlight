@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME, THEME_NAME } from "@www/constants";
-  import { HighlightSvelte, highlight } from "svelte-highlight";
+  import { Highlight, highlight } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import typescript from "svelte-highlight/languages/typescript";
 
   const code = "const add = (a, b) => a + b;";
@@ -48,7 +49,7 @@
   let status = "";
 </script>
 
-<HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+<Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 
 <button type="button" on:click={() => (language = broken)}>
   Break the grammar
@@ -59,7 +60,11 @@
     on:error={() => (status = "error")}></code></pre>
 <p>Status: {status}</p>
 
-<HighlightSvelte code={classConventionSnippet} class={THEME_MODULE_NAME} />
+<Highlight
+  language={svelte}
+  code={classConventionSnippet}
+  class={THEME_MODULE_NAME}
+/>
 
 <pre><code class="language-typescript" use:highlight
     >const add = (a, b) => a + b;</code

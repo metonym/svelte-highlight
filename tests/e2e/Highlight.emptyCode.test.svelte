@@ -10,10 +10,10 @@
 <Highlight
   language={typescript}
   code=""
-  on:highlight={(e) => {
+  onhighlight={(e) => {
     dispatchCount++;
-    highlightedJson = JSON.stringify(e.detail.highlighted);
-    eventsJson = JSON.stringify(e.detail.events);
+    highlightedJson = JSON.stringify(e.highlighted);
+    eventsJson = JSON.stringify(e.events);
   }}
 />
 

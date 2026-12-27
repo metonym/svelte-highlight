@@ -33,16 +33,16 @@ import HighlightAction from "./HighlightAction.test.svelte";
 import HighlightAll from "./HighlightAll.test.svelte";
 import PaintHighlights from "./PaintHighlights.test.svelte";
 import HighlightElement from "./HighlightElement.test.svelte";
+import HighlightAutoSyncDispatchOnce from "./HighlightAutoSync.dispatchOnce.test.svelte";
+import HighlightAutoSyncEmptyCode from "./HighlightAutoSync.emptyCode.test.svelte";
+import HighlightAutoSyncEvents from "./HighlightAutoSync.events.test.svelte";
+import HighlightAutoSyncLanguageRestriction from "./HighlightAutoSync.languageRestriction.test.svelte";
+import HighlightAutoSyncNoCandidate from "./HighlightAutoSync.noCandidate.test.svelte";
+import HighlightAutoSyncSecondBest from "./HighlightAutoSync.secondBest.test.svelte";
+import HighlightAutoSync from "./HighlightAutoSync.test.svelte";
 import HighlightAutoDispatchOnce from "./HighlightAuto.dispatchOnce.test.svelte";
-import HighlightAutoEmptyCode from "./HighlightAuto.emptyCode.test.svelte";
-import HighlightAutoEvents from "./HighlightAuto.events.test.svelte";
-import HighlightAutoLanguageRestriction from "./HighlightAuto.languageRestriction.test.svelte";
-import HighlightAutoNoCandidate from "./HighlightAuto.noCandidate.test.svelte";
-import HighlightAutoSecondBest from "./HighlightAuto.secondBest.test.svelte";
+import HighlightAutoStaleRace from "./HighlightAuto.staleRace.test.svelte";
 import HighlightAuto from "./HighlightAuto.test.svelte";
-import HighlightAutoLazyDispatchOnce from "./HighlightAutoLazy.dispatchOnce.test.svelte";
-import HighlightAutoLazyStaleRace from "./HighlightAutoLazy.staleRace.test.svelte";
-import HighlightAutoLazy from "./HighlightAutoLazy.test.svelte";
 import HighlightDiff from "./HighlightDiff.test.svelte";
 import HighlightEditableBinding from "./HighlightEditable.binding.test.svelte";
 import HighlightEditableCssHighlightsColors from "./HighlightEditable.cssHighlights.colors.test.svelte";
@@ -64,9 +64,6 @@ import HighlightStyleEmptyScopeClass from "./HighlightStyle.emptyScopeClass.test
 import HighlightStyleNonce from "./HighlightStyle.nonce.test.svelte";
 import HighlightStyleNoTheme from "./HighlightStyle.noTheme.test.svelte";
 import HighlightStyleThemeSwitch from "./HighlightStyle.themeSwitch.test.svelte";
-import HighlightSvelteDispatchOnce from "./HighlightSvelte.dispatchOnce.test.svelte";
-import HighlightSvelteEmptyCode from "./HighlightSvelte.emptyCode.test.svelte";
-import HighlightSvelteEvents from "./HighlightSvelte.events.test.svelte";
 import HighlightVirtualLarge from "./HighlightVirtual.large.test.svelte";
 import HighlightVirtual from "./HighlightVirtual.test.svelte";
 import LangTagCopyButton from "./LangTag.copyButton.test.svelte";
@@ -75,14 +72,13 @@ import LineNumbersCssVariables from "./LineNumbers.cssVariables.test.svelte";
 import LineNumbersCustomStartingLine from "./LineNumbers.customStartingLine.test.svelte";
 import LineNumbersFocusLines from "./LineNumbers.focusLines.test.svelte";
 import LineNumbersGutterOverflow from "./LineNumbers.gutterOverflow.test.svelte";
-import LineNumbersHideBorder from "./LineNumbers.hideBorder.test.svelte";
 import LineNumbersLangtag from "./LineNumbers.langtag.test.svelte";
 import LineNumbersLineStates from "./LineNumbers.lineStates.test.svelte";
 import LineNumbersLinesInput from "./LineNumbers.linesInput.test.svelte";
 import LineNumbersMultilineSpan from "./LineNumbers.multilineSpan.test.svelte";
 import LineNumbersRtl from "./LineNumbers.rtl.test.svelte";
 import LineNumbers from "./LineNumbers.test.svelte";
-import LineNumbersWrapLines from "./LineNumbers.wrapLines.test.svelte";
+import LineNumbersWrap from "./LineNumbers.wrap.test.svelte";
 import MarkdownStream from "./MarkdownStream.test.svelte";
 import ScopedStyle from "./ScopedStyle.test.svelte";
 import SvelteHighlight from "./SvelteHighlight.test.svelte";
@@ -816,8 +812,8 @@ test("<shl-code> - highlights its text, and follows language and code changes", 
   await expect(dynamic.locator("span")).toHaveCount(0);
 });
 
-test("HighlightAuto", async ({ mount, page }) => {
-  await mount(HighlightAuto);
+test("HighlightAutoSync", async ({ mount, page }) => {
+  await mount(HighlightAutoSync);
 
   await expect(page.locator(".hljs-selector-tag")).toHaveText("body");
   await expect(page.locator(".hljs-attribute")).toHaveText("background");
@@ -827,7 +823,7 @@ test("HighlightAuto", async ({ mount, page }) => {
   await expect(page.locator("pre")).toHaveAttribute("data-language", "css");
 });
 
-test("Highlight - exposes the scope-event stream via slot prop and on:highlight detail", async ({
+test("Highlight - exposes the scope-event stream to children and onhighlight", async ({
   mount,
   page,
 }) => {
@@ -1689,7 +1685,7 @@ test("Highlight css-highlights engine - falls back to the DOM engine without CSS
   expect(await readResolvedEngine(page)).toBe("dom");
 });
 
-test("Highlight - dispatches on:highlight for empty code", async ({
+test("Highlight - calls onhighlight for empty code", async ({
   mount,
   page,
 }) => {
@@ -1700,7 +1696,7 @@ test("Highlight - dispatches on:highlight for empty code", async ({
   await expect(page.getByTestId("events")).toHaveText("[]");
 });
 
-test("Highlight - dispatches on:highlight once per change, not per re-render", async ({
+test("Highlight - calls onhighlight once per change, not per re-render", async ({
   mount,
   page,
 }) => {
@@ -1717,11 +1713,11 @@ test("Highlight - wrap sets white-space: pre-wrap", async ({ mount, page }) => {
   await expect(page.locator("pre")).toHaveCSS("white-space", "pre-wrap");
 });
 
-test("HighlightAuto - exposes the scope-event stream via slot prop and on:highlight detail", async ({
+test("HighlightAutoSync - exposes the scope-event stream to children and onhighlight", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoEvents);
+  await mount(HighlightAutoSyncEvents);
 
   const expected = await page.getByTestId("expected-events").textContent();
   expect(expected).not.toBe("");
@@ -1729,11 +1725,11 @@ test("HighlightAuto - exposes the scope-event stream via slot prop and on:highli
   await expect(page.getByTestId("dispatch-events")).toHaveText(expected ?? "");
 });
 
-test("HighlightAuto - dispatches on:highlight for empty code", async ({
+test("HighlightAutoSync - calls onhighlight for empty code", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoEmptyCode);
+  await mount(HighlightAutoSyncEmptyCode);
 
   await expect(page.getByTestId("dispatch-count")).toHaveText("1");
   await expect(page.getByTestId("highlighted")).toHaveText('""');
@@ -1742,32 +1738,32 @@ test("HighlightAuto - dispatches on:highlight for empty code", async ({
   expect(JSON.parse(events ?? "[]")).not.toEqual([]);
 });
 
-test("HighlightAuto - dispatches on:highlight when no candidate language matches", async ({
+test("HighlightAutoSync - calls onhighlight when no candidate language matches", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoNoCandidate);
+  await mount(HighlightAutoSyncNoCandidate);
 
   await expect(page.getByTestId("dispatch-count")).toHaveText("1");
   await expect(page.getByTestId("language")).toHaveText('""');
 });
 
-test("HighlightAuto - dispatches on:highlight once per change, not per re-render", async ({
+test("HighlightAutoSync - calls onhighlight once per change, not per re-render", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoDispatchOnce);
+  await mount(HighlightAutoSyncDispatchOnce);
 
   await expect(page.getByTestId("dispatch-count")).toHaveText("1");
   await page.getByRole("button", { name: "Toggle langtag" }).click();
   await expect(page.getByTestId("dispatch-count")).toHaveText("1");
 });
 
-test("HighlightAuto - exposes secondBest in the event detail", async ({
+test("HighlightAutoSync - exposes secondBest in the event detail", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoSecondBest);
+  await mount(HighlightAutoSyncSecondBest);
 
   const expected = await page.getByTestId("expected-second-best").textContent();
   expect(expected).not.toBe("");
@@ -1776,11 +1772,11 @@ test("HighlightAuto - exposes secondBest in the event detail", async ({
   );
 });
 
-test("HighlightAutoLazy - loads candidate grammars and highlights", async ({
+test("HighlightAuto - loads candidate grammars and highlights", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoLazy);
+  await mount(HighlightAuto);
 
   await expect(page.locator("pre")).toHaveAttribute("data-language", "css");
   await expect(page.locator(".hljs-selector-tag")).toHaveText("body");
@@ -1789,11 +1785,11 @@ test("HighlightAutoLazy - loads candidate grammars and highlights", async ({
   await expect(page.getByTestId("language")).toHaveText("css");
 });
 
-test("HighlightAutoLazy - drops a result for stale code", async ({
+test("HighlightAuto - drops a result for stale code", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoLazyStaleRace);
+  await mount(HighlightAutoStaleRace);
 
   await expect(page.locator("pre")).toHaveAttribute("data-language", "css");
   await page.getByRole("button", { name: "Race" }).click();
@@ -1803,11 +1799,11 @@ test("HighlightAutoLazy - drops a result for stale code", async ({
   await expect(page.getByTestId("dispatch-count")).toHaveText("1");
 });
 
-test("HighlightAutoLazy - dispatches on:highlight once per change", async ({
+test("HighlightAuto - calls onhighlight once per change", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightAutoLazyDispatchOnce);
+  await mount(HighlightAutoDispatchOnce);
 
   await expect(page.getByTestId("dispatch-count")).toHaveText("1");
   await expect(page.getByTestId("language")).toHaveText(
@@ -1815,40 +1811,6 @@ test("HighlightAutoLazy - dispatches on:highlight once per change", async ({
   );
   await page.getByRole("button", { name: "Toggle langtag" }).click();
   await expect(page.locator("pre")).toHaveAttribute("data-language", /script/);
-  await expect(page.getByTestId("dispatch-count")).toHaveText("1");
-});
-
-test("HighlightSvelte - exposes the scope-event stream via slot prop and on:highlight detail", async ({
-  mount,
-  page,
-}) => {
-  await mount(HighlightSvelteEvents);
-
-  const expected = await page.getByTestId("expected-events").textContent();
-  expect(expected).not.toBe("");
-  await expect(page.getByTestId("slot-events")).toHaveText(expected ?? "");
-  await expect(page.getByTestId("dispatch-events")).toHaveText(expected ?? "");
-});
-
-test("HighlightSvelte - dispatches on:highlight for empty code", async ({
-  mount,
-  page,
-}) => {
-  await mount(HighlightSvelteEmptyCode);
-
-  await expect(page.getByTestId("dispatch-count")).toHaveText("1");
-  await expect(page.getByTestId("highlighted")).toHaveText('""');
-  await expect(page.getByTestId("events")).toHaveText("[]");
-});
-
-test("HighlightSvelte - dispatches on:highlight once per change, not per re-render", async ({
-  mount,
-  page,
-}) => {
-  await mount(HighlightSvelteDispatchOnce);
-
-  await expect(page.getByTestId("dispatch-count")).toHaveText("1");
-  await page.getByRole("button", { name: "Toggle langtag" }).click();
   await expect(page.getByTestId("dispatch-count")).toHaveText("1");
 });
 
@@ -1869,21 +1831,13 @@ test("LineNumbers - basic functionality", async ({ mount, page }) => {
 
   const lineNumbersColumn = page.locator("td.hljs").first();
   await expect(lineNumbersColumn).toHaveCSS("position", "sticky");
-  await expect(lineNumbersColumn).not.toHaveClass(/hideBorder/);
   await expect(lineNumbersColumn).toHaveAttribute("aria-hidden", "true");
 });
 
-test("LineNumbers - hide border", async ({ mount, page }) => {
-  await mount(LineNumbersHideBorder);
-
-  const lineNumbersColumn = page.locator("td.hljs").first();
-  await expect(lineNumbersColumn).toHaveClass(/hideBorder/);
-});
-
 test("LineNumbers - wrap lines", async ({ mount, page }) => {
-  await mount(LineNumbersWrapLines);
+  await mount(LineNumbersWrap);
 
-  const preElement = page.locator("pre.wrapLines");
+  const preElement = page.locator("pre.wrap");
   await expect(preElement).toBeVisible();
 });
 
@@ -2063,7 +2017,7 @@ test("LineNumbers - lineStates colors added/removed lines and exempts focus line
   await expect(rows.nth(4)).not.toHaveClass(/dimmed/);
   await expect(rows.nth(4).locator(".line-background")).toHaveCount(0);
 
-  // Index 0 and 3: untouched -- dimmed like plain highlightedLines behavior.
+  // Index 0 and 3: untouched -- dimmed.
   await expect(rows.nth(0)).toHaveClass(/dimmed/);
   await expect(rows.nth(3)).toHaveClass(/dimmed/);
   await expect(rows.nth(0).locator("pre")).toHaveCSS("opacity", "0.4");
@@ -2085,7 +2039,7 @@ test("Language tag styling", async ({ mount, page }) => {
 });
 
 test("Auto-highlighting detects language", async ({ mount, page }) => {
-  await mount(HighlightAuto, {
+  await mount(HighlightAutoSync, {
     props: {
       code: "body { color: red; }",
     },
@@ -2097,7 +2051,7 @@ test("Auto-highlighting detects language", async ({ mount, page }) => {
 });
 
 test("Auto-highlighting with language restriction", async ({ mount, page }) => {
-  await mount(HighlightAutoLanguageRestriction);
+  await mount(HighlightAutoSyncLanguageRestriction);
 
   // Should detect as javascript since we restricted to ["javascript", "typescript"]
   await expect(page.locator("pre")).toHaveAttribute(

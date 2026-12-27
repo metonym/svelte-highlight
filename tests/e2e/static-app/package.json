@@ -24,12 +24,12 @@
     "dev:scoped-styles-multiple-themes": "ENTRY=scoped-styles-multiple-themes vite",
     "build:scoped-styles-multiple-themes": "ENTRY=scoped-styles-multiple-themes vite build",
     "preview:scoped-styles-multiple-themes": "ENTRY=scoped-styles-multiple-themes vite preview",
+    "dev:highlight-auto-sync": "ENTRY=highlight-auto-sync vite",
+    "build:highlight-auto-sync": "ENTRY=highlight-auto-sync vite build",
+    "preview:highlight-auto-sync": "ENTRY=highlight-auto-sync vite preview",
     "dev:highlight-auto": "ENTRY=highlight-auto vite",
     "build:highlight-auto": "ENTRY=highlight-auto vite build",
-    "preview:highlight-auto": "ENTRY=highlight-auto vite preview",
-    "dev:highlight-auto-lazy": "ENTRY=highlight-auto-lazy vite",
-    "build:highlight-auto-lazy": "ENTRY=highlight-auto-lazy vite build",
-    "preview:highlight-auto-lazy": "ENTRY=highlight-auto-lazy vite preview"
+    "preview:highlight-auto": "ENTRY=highlight-auto vite preview"
   },
   "dependencies": {
     "svelte-highlight": "file:../../../package"

@@ -1,79 +1,67 @@
 <script>
+  import { onMount, untrack } from "svelte";
+  import { highlightAutoIfLoaded, highlightAutoLazy } from "./auto-detect.js";
+  import { escapeHtml, TEXT } from "./engine.js";
   import LangTag from "./LangTag.svelte";
 
-  /** @type {any} */
-  export let code;
+  /** @type {import("./HighlightAuto.svelte.d.ts").HighlightAutoProps} */
+  const {
+    code,
+    languageNames,
+    langtag = false,
+    wrap = false,
+    onhighlight,
+    children,
+    ...rest
+  } = $props();
 
-  /** @type {(import("./languages").LanguageName | (string & {}))[] | undefined} */
-  export let languageNames = undefined;
-
-  /** @type {boolean} */
-  export let langtag = false;
-
-  /** @type {boolean} */
-  export let wrap = false;
-
-  import { afterUpdate, createEventDispatcher } from "svelte";
-  import { registerAll } from "./engine.js";
-  // Static import keeps detection synchronous (SSR-safe).
-  import allLanguages from "./languages/all.js";
-  import { registry } from "./registry.js";
+  const source = $derived(String(code ?? ""));
 
   /**
-   * @typedef {{ highlighted: string; language: string; events: import("./engine.d.ts").ScopeEvent[]; secondBest?: { language: string | undefined; relevance: number } | undefined }} HighlightEventDetail
-   * @type {import("svelte").EventDispatcher<{ highlight: HighlightEventDetail}>}
+   * The detection result, or `undefined` while plain text shows.
+   * @type {import("./engine.d.ts").HighlightResult | undefined}
    */
-  const dispatch = createEventDispatcher();
+  let result = $state.raw();
 
-  let allRegistered = false;
-  function ensureAllRegistered() {
-    if (allRegistered) return;
-    // Not registry.get(name): alias collisions (ini aliasing toml) would skip the real grammar.
-    for (const language of allLanguages) registerAll(registry, language);
-    allRegistered = true;
-  }
-
-  /** @type {string} */
-  let highlighted = "";
-
-  /** @type {string} */
-  let language = "";
-
-  /** @type {import("./engine.d.ts").ScopeEvent[]} */
-  let events = [];
-
-  /** @type {{ language: string | undefined; relevance: number } | undefined} */
-  let secondBest;
-
-  /** @type {import("./engine.d.ts").ScopeEvent[] | undefined} */
-  let lastDispatchedEvents;
-
-  afterUpdate(() => {
-    if (events !== lastDispatchedEvents) {
-      lastDispatchedEvents = events;
-      dispatch("highlight", { highlighted, language, events, secondBest });
-    }
+  // Server and first client render both show plain text, so hydration
+  // matches. Detection starts after mount.
+  let mounted = $state(false);
+  onMount(() => {
+    mounted = true;
   });
 
-  $: {
-    ensureAllRegistered();
-    const source = String(code ?? "");
-    ({
-      value: highlighted,
-      language = "",
-      events,
-      secondBest,
-    } = registry.highlightAuto(source, languageNames));
-  }
+  // Before the DOM updates, so new `code` never shows an old result.
+  $effect.pre(() => {
+    if (!mounted) return;
+    const options = { languageNames };
+    const ready = highlightAutoIfLoaded(source, options);
+    result = ready;
+    if (ready) return;
+    // A slow load for older `code` can't overwrite the result for newer.
+    let stale = false;
+    highlightAutoLazy(source, options).then((detected) => {
+      if (!stale) result = detected;
+    });
+    return () => {
+      stale = true;
+    };
+  });
+
+  const highlighted = $derived(result ? result.value : escapeHtml(source));
+  const languageName = $derived(result?.language ?? "");
+  /** @type {import("./engine.d.ts").ScopeEvent[]} */
+  const events = $derived(result ? result.events : [{ t: TEXT, v: source }]);
+
+  $effect(() => {
+    if (!result) return;
+    const { secondBest } = result;
+    const detail = { highlighted, language: languageName, events, secondBest };
+    untrack(() => onhighlight?.(detail));
+  });
 </script>
 
-<slot {highlighted} {langtag} {wrap} languageName={language} {events}>
-  <LangTag
-    {...$$restProps}
-    languageName={language}
-    {langtag}
-    {wrap}
-    {highlighted}
-    {code}
-  />
-</slot>
+{#if children}
+  {@render children({ highlighted, langtag, wrap, languageName, events })}
+{:else}
+  <LangTag {...rest} {languageName} {langtag} {wrap} {highlighted} {code} />
+{/if}

@@ -20,14 +20,18 @@
   Switch
 </button>
 
-<HighlightStyle theme={a11yDark} data-testid="a" let:scopeClass>
-  <span data-testid="a-scope">{scopeClass}</span>
-  <Highlight language={typescript} {code} />
+<HighlightStyle theme={a11yDark} data-testid="a">
+  {#snippet children({ scopeClass })}
+    <span data-testid="a-scope">{scopeClass}</span>
+    <Highlight language={typescript} {code} />
+  {/snippet}
 </HighlightStyle>
 
-<HighlightStyle theme={themeB} data-testid="b" let:scopeClass>
-  <span data-testid="b-scope">{scopeClass}</span>
-  <Highlight language={typescript} {code} />
+<HighlightStyle theme={themeB} data-testid="b">
+  {#snippet children({ scopeClass })}
+    <span data-testid="b-scope">{scopeClass}</span>
+    <Highlight language={typescript} {code} />
+  {/snippet}
 </HighlightStyle>
 
 <HighlightStyle

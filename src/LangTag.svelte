@@ -1,41 +1,24 @@
 <script>
-  /** @type {any} */
-  export let code;
-
-  /** @type {string} */
-  export let highlighted;
-
-  /** @type {import('./languages').LanguageName | (string & {})} */
-  export let languageName = "plaintext";
-
-  /** @type {boolean} */
-  export let langtag = false;
-
-  /** @type {boolean} */
-  export let wrap = false;
-
-  /**
-   * Accessible name of the scrollable code region. Inside a CodeWindow, the
-   * window's `title` or `label` is the default.
-   * @type {string | undefined}
-   */
-  export let label = undefined;
-
-  /**
-   * Bindable `<code>` element, for callers that paint it after mount
-   * (e.g. `Highlight`'s "css-highlights" engine).
-   * @type {HTMLElement | undefined}
-   */
-  export let codeElement = undefined;
-
   import { getContext } from "svelte";
   import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+
+  /** @type {import("./LangTag.svelte.d.ts").LangTagProps} */
+  let {
+    code,
+    highlighted,
+    languageName = "plaintext",
+    langtag = false,
+    wrap = false,
+    label,
+    codeElement = $bindable(),
+    ...rest
+  } = $props();
 
   /** @type {import("svelte/store").Readable<string | undefined>} */
   const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <pre
   class:langtag
   class:wrap
@@ -45,7 +28,7 @@
   style:border-radius="var(--border-radius, 0)"
   style:width="var(--width, auto)"
   style:max-width="var(--max-width, none)"
-  {...$$restProps}><code
+  {...rest}><code
     bind:this={codeElement}
     class:hljs={true}
     tabindex="0"

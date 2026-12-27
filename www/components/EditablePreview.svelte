@@ -242,8 +242,10 @@ const greet = (user: User): string => {
 <Row class="mb-9">
   <Column xlg={12} class="mb-5">
     <HighlightStyle theme={githubDark}>
-      <Highlight language={typescript} {code} let:highlighted let:languageName>
-        <LineNumbers {highlighted} {languageName} />
+      <Highlight language={typescript} {code}>
+        {#snippet children({ highlighted, languageName })}
+          <LineNumbers {highlighted} {languageName} />
+        {/snippet}
       </Highlight>
     </HighlightStyle>
   </Column>

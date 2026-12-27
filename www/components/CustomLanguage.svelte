@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
-  import Highlight, { HighlightSvelte } from "svelte-highlight";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import { fromHighlightJs } from "svelte-highlight/compat";
 
   const EXPORT_RE = /^[ \t]*export(?=[ \t])/;
@@ -57,7 +58,7 @@
 {/await}`;
 </script>
 
-<HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+<Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 
 {#await languagePromise then language}
   <Highlight {language} {code} class={THEME_MODULE_NAME} />

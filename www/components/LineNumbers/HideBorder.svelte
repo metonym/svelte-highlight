@@ -1,7 +1,7 @@
 <script>
   import Basic from "./Basic.svelte";
 
-  const snippet = "<LineNumbers {highlighted} hideBorder />";
+  const snippet = '<LineNumbers {highlighted} --border-color="transparent" />';
 </script>
 
-<Basic {snippet} hideBorder />
+<Basic {snippet} --border-color="transparent" />

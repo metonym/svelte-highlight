@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { HighlightAutoLazy } from "svelte-highlight";
+  import { HighlightAuto } from "svelte-highlight";
   import { highlightAutoLazy } from "svelte-highlight/auto-detect";
 
   const css = "@media (max-width: 600px) {\n  body { background: #000; }\n}";
@@ -29,12 +29,12 @@
   }
 </script>
 
-<HighlightAutoLazy
+<HighlightAuto
   {code}
   langtag
-  on:highlight={(e) => {
+  onhighlight={(e) => {
     dispatchCount++;
-    language = e.detail.language;
+    language = e.language;
   }}
 />
 
