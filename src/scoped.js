@@ -17,7 +17,7 @@ const GROUP_AT_RULES = new Set([
 ]);
 
 const AT_RULE_NAME = /^@([a-zA-Z-]+)/;
-const WHITESPACE = /\s/;
+const LEADING_TRIVIA = /^(?:\s|\/\*[\s\S]*?(?:\*\/|$))*/;
 const WHITESPACE_RUN = /\s+/g;
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 
@@ -37,35 +37,9 @@ function warnIfInvalidScope(scope) {
  * @returns {[string, string, string]} `[leading, core, trailing]`
  */
 function splitTrivia(selector) {
-  let start = 0;
-  while (start < selector.length) {
-    const ch = selector[start];
-    if (ch === undefined) break;
-    if (ch === "/" && selector[start + 1] === "*") {
-      const end = selector.indexOf("*/", start + 2);
-      start = end === -1 ? selector.length : end + 2;
-      continue;
-    }
-    if (WHITESPACE.test(ch)) {
-      start += 1;
-      continue;
-    }
-    break;
-  }
-  let end = selector.length;
-  while (end > start) {
-    const ch = selector[end - 1];
-    if (ch !== undefined && WHITESPACE.test(ch)) {
-      end -= 1;
-      continue;
-    }
-    break;
-  }
-  return [
-    selector.slice(0, start),
-    selector.slice(start, end),
-    selector.slice(end),
-  ];
+  const start = LEADING_TRIVIA.exec(selector)?.[0].length ?? 0;
+  const core = selector.slice(start).trimEnd();
+  return [selector.slice(0, start), core, selector.slice(start + core.length)];
 }
 
 /**
@@ -93,7 +67,7 @@ function rewriteBlock(prelude, body, transform) {
     const match = AT_RULE_NAME.exec(trimmed);
     const name = match?.[1]?.toLowerCase() ?? "";
     if (GROUP_AT_RULES.has(name)) {
-      return `${prelude}{${rewriteRules(body, transform)}}`;
+      return `${prelude}{${scopeSelectors(body, transform)}}`;
     }
     // @keyframes, @font-face: leave body alone.
     return `${prelude}{${body}}`;
@@ -102,10 +76,11 @@ function rewriteBlock(prelude, body, transform) {
 }
 
 /**
- * @param {string} css
+ * @param {string} css Raw CSS (not `<style>`-wrapped).
  * @param {(selector: string) => string} transform
+ * @returns {string}
  */
-function rewriteRules(css, transform) {
+export function scopeSelectors(css, transform) {
   let out = "";
   // Prelude is sliced once from `preludeStart`, not built char by char.
   let preludeStart = 0;
@@ -142,15 +117,6 @@ function rewriteRules(css, transform) {
     i += 1;
   }
   return out + css.slice(preludeStart);
-}
-
-/**
- * @param {string} css Raw CSS (not `<style>`-wrapped).
- * @param {(selector: string) => string} transform
- * @returns {string}
- */
-export function scopeSelectors(css, transform) {
-  return rewriteRules(css, transform);
 }
 
 /**
