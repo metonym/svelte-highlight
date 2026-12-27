@@ -19,8 +19,9 @@ test("blade highlights directives", () => {
 test("blade highlights echo statements", () => {
   const result = highlight("{{ $user->name }}");
 
-  expect(result).toContain("hljs-template-variable");
-  expect(result).toContain('<span class="hljs-variable">$user</span>');
+  expect(result).toBe(
+    '<span class="hljs-template-variable">{{ <span class="hljs-variable">$user</span>-&gt;name }}</span>',
+  );
 });
 
 test("blade strings don't end early on an escaped quote", () => {
@@ -34,19 +35,23 @@ test("blade strings don't end early on an escaped quote", () => {
 test("blade highlights raw echo statements", () => {
   const result = highlight("{!! $html !!}");
 
-  expect(result).toContain("hljs-template-variable");
+  expect(result).toBe(
+    '<span class="hljs-template-variable">{!! <span class="hljs-variable">$html</span> !!}</span>',
+  );
 });
 
 test("blade highlights comments", () => {
   const result = highlight("{{-- a comment --}}");
 
-  expect(result).toContain("hljs-comment");
+  expect(result).toBe('<span class="hljs-comment">{{-- a comment --}}</span>');
 });
 
 test("blade delegates surrounding markup to xml", () => {
   const result = highlight("<p>{{ $name }}</p>");
 
-  expect(result).toContain("hljs-tag");
+  expect(result).toContain(
+    '<span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>',
+  );
 });
 
 test("blade highlights variables and strings inside directive parens", () => {

@@ -1,5 +1,5 @@
 // @depends-on scripts/build-themes.ts scripts/build-styles.ts scripts/custom-styles/**
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { Glob } from "bun";
 import { NON_MINIFIED_CSS } from "../scripts/utils/regexes.ts";
@@ -10,9 +10,9 @@ const HLJS_DIR = path.join(
   "../node_modules/highlight.js/styles",
 );
 
-const customFiles = existsSync(CUSTOM_DIR)
-  ? readdirSync(CUSTOM_DIR).filter((file) => file.endsWith(".css"))
-  : [];
+const customFiles = readdirSync(CUSTOM_DIR).filter((file) =>
+  file.endsWith(".css"),
+);
 
 test("custom style names are kebab-case and do not collide with highlight.js", async () => {
   const hljsNames = new Set<string>();
@@ -35,7 +35,6 @@ test("custom styles include structural rules and a base .hljs palette", async ()
   );
   for (const css of contents) {
     expect(css).toContain("pre code.hljs");
-    expect(css).toContain("code.hljs");
     expect(css).toMatch(/\.hljs\s*\{[^}]*color:/);
     expect(css).toMatch(/\.hljs\s*\{[^}]*background:/);
   }

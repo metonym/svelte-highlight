@@ -74,7 +74,9 @@ test("cython styles struct, fused, and class declarations", () => {
 test("cython keeps the struct module name plain", () => {
   const result = highlight("import struct\nstruct.pack('<i', 1)");
 
-  expect(result).not.toContain(">struct<");
+  expect(result).toContain(
+    '</span> struct\nstruct.<span class="hljs-title function_ invoke__">pack</span>(',
+  );
 });
 
 test("cython styles casts", () => {

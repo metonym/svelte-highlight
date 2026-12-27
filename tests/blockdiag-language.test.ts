@@ -45,6 +45,5 @@ test("blockdiag highlights comments", () => {
 test("blockdiag does not style Graphviz digraph attributes", () => {
   const result = highlight("digraph {\n  rankdir=LR\n}");
 
-  expect(result).not.toContain("hljs-keyword");
-  expect(result).not.toContain("hljs-attr");
+  expect(result).toBe("digraph {\n  rankdir=LR\n}");
 });

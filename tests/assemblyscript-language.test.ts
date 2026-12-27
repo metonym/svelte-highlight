@@ -84,7 +84,7 @@ test("assemblyscript leaves ordinary TypeScript identifiers to the typescript gr
     "const size = 1;\nlet isIntegerish = true;\nconst obj = { sizeof: 2 };",
   );
 
-  expect(result).not.toContain('hljs-built_in">size');
-  expect(result).not.toContain('hljs-built_in">isIntegerish');
-  expect(result).not.toContain('hljs-built_in">sizeof');
+  expect(result).toContain("</span> size = ");
+  expect(result).toContain("</span> isIntegerish = ");
+  expect(result).toContain('<span class="hljs-attr">sizeof</span>');
 });

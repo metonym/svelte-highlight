@@ -42,7 +42,7 @@ test("cypher does not mistake a map-literal identifier value for a label", () =>
 
   expect(result).toContain('<span class="hljs-attr">name</span>');
   expect(result).toContain('<span class="hljs-attr">age</span>');
-  expect(result).not.toContain('<span class="hljs-type">:n</span>');
+  expect(result).toContain("</span>: n.name, ");
 });
 
 test("cypher highlights parameters and strings", () => {

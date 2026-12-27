@@ -47,7 +47,5 @@ test("dialog highlights line comments", () => {
 test("dialog does not highlight plain Prolog as if it were Dialog", () => {
   const result = highlight("likes(mary, X) :- likes(X, wine).");
 
-  expect(result).not.toContain('class="hljs-variable"');
-  expect(result).not.toContain('class="hljs-symbol"');
-  expect(result).not.toContain('class="hljs-keyword"');
+  expect(result).toBe("likes(mary, X) :- likes(X, wine).");
 });

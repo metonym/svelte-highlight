@@ -136,9 +136,10 @@ test("angular highlights @for and @defer clause keywords", () => {
 test("angular keeps clause words as variables in a condition", () => {
   const result = highlight("@if (on) {}\n@if (track && after) {}");
 
-  expect(result).not.toContain('<span class="hljs-keyword">on</span>');
-  expect(result).not.toContain('<span class="hljs-keyword">track</span>');
-  expect(result).not.toContain('<span class="hljs-keyword">after</span>');
+  expect(result).toContain('(<span class="language-javascript">on</span>');
+  expect(result).toContain(
+    '(<span class="language-javascript">track &amp;&amp; after</span>',
+  );
 });
 
 test("angular closes block parameters at their own paren", () => {

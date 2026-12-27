@@ -25,7 +25,7 @@ test("cairo highlights felt252 and integer types", () => {
 test("cairo highlights attributes", () => {
   const result = highlight("#[derive(Drop)]\nstruct S {}");
 
-  expect(result).toContain('<span class="hljs-meta">');
+  expect(result).toContain('<span class="hljs-meta">#[derive(Drop)]</span>');
 });
 
 test("cairo highlights hex numbers", () => {

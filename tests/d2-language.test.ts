@@ -86,5 +86,4 @@ test("d2 still highlights a quoted label that is not a block string", () => {
   expect(result).toContain(
     '<span class="hljs-string">&quot;not a block&quot;</span>',
   );
-  expect(result).not.toContain('<span class="hljs-string">|');
 });

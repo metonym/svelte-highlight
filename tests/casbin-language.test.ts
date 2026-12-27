@@ -53,8 +53,10 @@ test("casbin highlights comments and definition-line names", () => {
 test("casbin does not style a generic INI section or plain field names as built-ins", () => {
   const result = highlight("[general]\nkey = value");
 
-  expect(result).not.toContain('<span class="hljs-section">[general]</span>');
+  expect(result).toBe(
+    '[general]\n<span class="hljs-attr">key</span> <span class="hljs-operator">=</span> value',
+  );
 
   const requestLine = highlight("[request_definition]\nr = sub, obj, act");
-  expect(requestLine).not.toContain('<span class="hljs-built_in">sub</span>');
+  expect(requestLine).toContain("</span> sub, obj, act");
 });
