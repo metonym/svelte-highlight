@@ -26,9 +26,6 @@
     " ",
   );
 
-  // White-on-white background: tests auto-contrast.
-  const lowContrast = backgrounds;
-
   const attributes = [
     `${sgr(1)}bold${R}`,
     `${sgr(2)}dim${R}`,
@@ -227,11 +224,11 @@
   </Column>
   <Column xlg={8} lg={8} md={12} class="mb-3">
     <p class="label-01 mb-3">autoContrast (default)</p>
-    <AnsiOutput text={lowContrast} />
+    <AnsiOutput text={backgrounds} />
   </Column>
   <Column xlg={8} lg={8} md={12} class="mb-3">
     <p class="label-01 mb-3">autoContrast=&#123;false&#125;</p>
-    <AnsiOutput text={lowContrast} autoContrast={false} />
+    <AnsiOutput text={backgrounds} autoContrast={false} />
   </Column>
 </Row>
 

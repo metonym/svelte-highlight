@@ -30,9 +30,9 @@
 </script>
 
 <Header aria-label="Navigation" platformName="Svelte Highlight" href="/">
-  <span class="flex align-baseline" slot="platform">
+  <span slot="platform">
     Svelte Highlight
-    <span class:version={true} class="code-01" style="color: #c6c6c6">
+    <span class="version code-01" style="color: #c6c6c6">
       v{PKG_VERSION}
     </span>
   </span>
@@ -59,14 +59,6 @@
 <style>
   :global(.bx--header__nav) {
     display: block;
-  }
-
-  :global(.bx--side-nav__overlay-active) {
-    z-index: calc(10 + 1); /* above code snippet overlays */
-  }
-
-  :global(.bx--side-nav ~ .bx--content) {
-    margin-left: 0;
   }
 
   @media (max-width: 1056px) {

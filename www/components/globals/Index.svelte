@@ -1,5 +1,4 @@
 <script>
-  import CodeSnippet from "@components/CodeSnippet.svelte";
   import HighlightWrap from "@components/Highlight/Wrap.svelte";
   import HighlightAction from "@components/HighlightAction.svelte";
   import ScopedStyle from "@components/ScopedStyle.svelte";
@@ -10,6 +9,7 @@
   import Lazy from "@components/globals/Lazy.svelte";
   import { PKG_NAME, THEME_MODULE_NAME, THEME_NAME } from "@www/constants";
   import {
+    CodeSnippet,
     Column,
     InlineNotification,
     Link,

@@ -1,10 +1,10 @@
 <script>
-  import CodeSnippet from "@components/CodeSnippet.svelte";
   import ListSearch from "@components/ListSearch.svelte";
   import ScopedLanguage from "@components/ScopedLanguage.svelte";
   import { renderInBatches } from "@components/render-in-batches.js";
   import languages from "@www/data/languages.json";
   import {
+    CodeSnippet,
     Column,
     Link,
     Row,
