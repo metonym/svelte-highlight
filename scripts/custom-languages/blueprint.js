@@ -41,8 +41,8 @@ const BLUEPRINT_KEYWORDS = [
 
 const BLUEPRINT_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBlueprint(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -119,11 +119,6 @@ function defineBlueprint(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBlueprint(hljs);
 }
 
 export const blueprint = { name: "blueprint", register };

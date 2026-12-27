@@ -26,8 +26,11 @@ const SCRIPT_JS_BEGIN = new RegExp(
   "m",
 );
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSvelte(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("typescript", typescriptRegister);
+
   const runePattern = {
     begin: new RegExp(
       String.raw`\$(?:${RUNE_NAMES})(?:\.(?:${RUNE_SUFFIXES}))?(?=\s|\(|,|;|\)|\}|<|$)`,
@@ -223,13 +226,6 @@ function defineSvelte(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("typescript", typescriptRegister);
-  return defineSvelte(hljs);
 }
 
 export const svelte = { name: "svelte", register };

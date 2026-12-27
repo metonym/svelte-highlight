@@ -3,8 +3,10 @@ import javascriptRegister from "highlight.js/lib/languages/javascript";
 const PUG_KEYWORDS =
   "if else unless case when default each for in while block extends include append prepend mixin yield";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePug(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   const INTERPOLATION = {
     className: "subst",
     begin: /[#!]\{/,
@@ -71,12 +73,6 @@ function definePug(hljs) {
       INTERPOLATION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return definePug(hljs);
 }
 
 export const pug = { name: "pug", register };

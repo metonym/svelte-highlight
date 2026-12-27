@@ -3,8 +3,8 @@ const GLEAM_KEYWORDS =
 
 const GLEAM_LITERALS = "True False Nil";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineGleam(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -62,11 +62,6 @@ function defineGleam(hljs) {
       TYPE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineGleam(hljs);
 }
 
 export const gleam = { name: "gleam", register };

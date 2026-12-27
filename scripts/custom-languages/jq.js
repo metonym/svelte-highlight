@@ -22,8 +22,8 @@ const JQ_BUILT_INS =
   "exp10 fabs trunc significand todateiso8601 fromdateiso8601 dateadd datesub date " +
   "strflocaltime IN INDEX GROUP_BY UNIQUE_BY ANY ALL";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineJq(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const FORMAT = {
     // Format strings: @base64, @csv, @tsv, @json, @html, @uri, @sh, @base32, @base64d, @base32d, @text
     className: "meta",
@@ -136,11 +136,6 @@ function defineJq(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineJq(hljs);
 }
 
 export const jq = { name: "jq", register };

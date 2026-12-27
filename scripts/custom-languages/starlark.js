@@ -6,8 +6,8 @@ const STARLARK_LITERALS = "True False None";
 const STARLARK_BUILTINS =
   "glob select package licenses exports_files depset struct provider rule attr aspect fail print len range enumerate reversed sorted zip dict list tuple type hasattr getattr dir repr str int bool hash all any min max";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineStarlark(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -43,11 +43,6 @@ function defineStarlark(hljs) {
     },
     contains: [hljs.HASH_COMMENT_MODE, STRING, FUNCTION, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineStarlark(hljs);
 }
 
 export const starlark = { name: "starlark", register };

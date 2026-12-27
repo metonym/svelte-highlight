@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRon(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const ATTRIBUTE = {
     className: "meta",
     begin: /#!\[[^\]]*\]/,
@@ -81,11 +81,6 @@ function defineRon(hljs) {
       PASCAL_CASE_LITERAL,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRon(hljs);
 }
 
 export const ron = { name: "ron", register };

@@ -46,8 +46,8 @@ const MLIR_DIALECTS = [
 const BUILTIN_TYPE =
   "(?:[su]?i\\d+|bf16|tf32|f8E\\w+|f4E\\w+|f6E\\w+|f\\d+|index|none)";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMlir(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const OP_NAME = /[A-Za-z_][\w$]*(?:\.[A-Za-z_][\w$]*)+/;
   const KNOWN_OP_NAME = new RegExp(
     `(?:${MLIR_DIALECTS.join("|")})(?:\\.[A-Za-z_][\\w$]*)+`,
@@ -172,11 +172,6 @@ function defineMlir(hljs) {
       { scope: "operator", begin: /=/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineMlir(hljs);
 }
 
 export const mlir = { name: "mlir", register };

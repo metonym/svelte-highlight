@@ -63,8 +63,8 @@ const CODEQL_KEYWORDS = [
 const CODEQL_TYPES = "boolean int float string date";
 const CODEQL_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCodeql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const PLACEHOLDER = {
     className: "meta",
     begin: /\$@/,
@@ -112,11 +112,6 @@ function defineCodeql(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCodeql(hljs);
 }
 
 export const codeql = { name: "codeql", register };

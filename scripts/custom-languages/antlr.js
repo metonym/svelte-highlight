@@ -7,8 +7,8 @@ const ANTLR_RESERVED = ANTLR_KEYWORDS.split(" ").join("|");
 
 const ANTLR_LEXER_COMMANDS = "skip more popMode pushMode mode type channel";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineAntlr(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const COMMENTS = [hljs.C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE];
 
   // ANTLR 4 literals are single-quoted: `'+'`, `'\n'`, `'\t'`.
@@ -234,11 +234,6 @@ function defineAntlr(hljs) {
       PUNCTUATION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineAntlr(hljs);
 }
 
 export const antlr = { name: "antlr", register };

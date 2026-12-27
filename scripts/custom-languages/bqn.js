@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBqn(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -128,11 +128,6 @@ function defineBqn(hljs) {
       PRIMITIVE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBqn(hljs);
 }
 
 export const bqn = { name: "bqn", register };

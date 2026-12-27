@@ -95,8 +95,10 @@ const SHADERLAB_LITERALS = [
   "DecrWrap|0",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineShaderlab(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("hlsl", hlsl.register);
+
   const STRING = {
     className: "string",
     begin: /"/,
@@ -177,12 +179,6 @@ function defineShaderlab(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("hlsl", hlsl.register);
-  return defineShaderlab(hljs);
 }
 
 export const shaderlab = { name: "shaderlab", register };

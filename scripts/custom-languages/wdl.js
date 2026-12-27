@@ -5,8 +5,8 @@ const WDL_KEYWORDS =
 const WDL_TYPES =
   "String|0 Int|0 Float|0 Boolean|0 File|0 Array|0 Map|0 Pair|0 Object|0";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineWdl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /~\{|\$\{/,
@@ -98,11 +98,6 @@ function defineWdl(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineWdl(hljs);
 }
 
 export const wdl = { name: "wdl", register };

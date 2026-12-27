@@ -3,8 +3,8 @@
 const HARLOWE_MACROS =
   "link-goto|link-reveal|link-repeat|link|elseif|else|unless|if|set|put|print|display|goto|go-to|either|random|datanames|cond";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHarlowe(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const VARIABLE = {
     className: "variable",
     begin: /[$_][A-Za-z]\w*/,
@@ -47,11 +47,6 @@ function defineHarlowe(hljs) {
     name: "harlowe",
     contains: [hljs.COMMENT("<!--", "-->"), MACRO_CALL, LINK, VARIABLE],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineHarlowe(hljs);
 }
 
 export const harlowe = { name: "harlowe", register };

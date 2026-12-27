@@ -12,8 +12,8 @@ const CHOICESCRIPT_COMMANDS =
   "check_registration|purchase|restore_purchases|save_game|delete_game|" +
   "show_password|abort|constant|ifid";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineChoicescript(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "template-variable",
     begin: /\$(?:!!?)?\{[\w.]+\}/,
@@ -68,11 +68,6 @@ function defineChoicescript(hljs) {
     name: "choicescript",
     contains: [COMMENT_LINE, COMMAND_LINE, OPTION, INTERPOLATION],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineChoicescript(hljs);
 }
 
 export const choicescript = { name: "choicescript", register };

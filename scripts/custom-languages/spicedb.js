@@ -1,7 +1,7 @@
 const SPICEDB_KEYWORDS = "definition relation permission caveat use this nil";
 
-/** @param {import("highlight.js").HLJSApi} _hljs */
-function defineSpicedb(_hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   const COMMENT = {
     className: "comment",
     variants: [
@@ -62,11 +62,6 @@ function defineSpicedb(_hljs) {
       OPERATOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSpicedb(hljs);
 }
 
 export const spicedb = { name: "spicedb", register };

@@ -7,8 +7,8 @@ const FISH_BUILTINS =
   "exec status type abbr alias bind complete functions count contains " +
   "argparse cd pwd exit history jobs trap fg bg wait";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineFish(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const VARIABLE = {
     className: "variable",
     begin: /\$+[A-Za-z_][\w]*/,
@@ -67,11 +67,6 @@ function defineFish(hljs) {
       hljs.NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineFish(hljs);
 }
 
 export const fish = { name: "fish", register };

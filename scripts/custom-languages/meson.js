@@ -89,8 +89,8 @@ const BUILTIN_OBJECTS = [
   "target_machine",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMeson(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `@name@` placeholders in f-strings, `.format()` strings, and
   // `configure_file` templates.
   const PLACEHOLDER = { scope: "subst", match: /@[\w.]+@/, relevance: 0 };
@@ -194,11 +194,6 @@ function defineMeson(hljs) {
       KEYWORD_ARGUMENT,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineMeson(hljs);
 }
 
 export const meson = { name: "meson", register };

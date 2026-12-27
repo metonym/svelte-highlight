@@ -1,4 +1,5 @@
-function defineDjot() {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   const HEADING = {
     className: "section",
     begin: /^#{1,6}(?=\s)/,
@@ -245,11 +246,6 @@ function defineDjot() {
       TABLE_PIPE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(_hljs) {
-  return defineDjot();
 }
 
 export const djot = { name: "djot", register };

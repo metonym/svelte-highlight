@@ -32,8 +32,8 @@ const COBOL_LITERALS =
   "zero zeros zeroes space spaces high-value high-values low-value " +
   "low-values quote quotes null nulls true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCobol(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Fixed form: `*` or `/` in column 7 makes the whole line a comment.
   const FIXED_COMMENT = hljs.COMMENT(/^[ \d]{6}[*/]/, /$/, { relevance: 0 });
 
@@ -199,11 +199,6 @@ function defineCobol(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCobol(hljs);
 }
 
 export const cobol = { name: "cobol", register };

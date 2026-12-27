@@ -4,8 +4,14 @@ import typescriptRegister from "highlight.js/lib/languages/typescript";
 import yamlRegister from "highlight.js/lib/languages/yaml";
 import html from "./html.js";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMdx(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("javascript", javascriptRegister);
+  hljs.registerLanguage("typescript", typescriptRegister);
+  hljs.registerLanguage("css", cssRegister);
+  hljs.registerLanguage("yaml", yamlRegister);
+
   return {
     name: "MDX",
     aliases: ["mdx"],
@@ -147,16 +153,6 @@ function defineMdx(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  hljs.registerLanguage("typescript", typescriptRegister);
-  hljs.registerLanguage("css", cssRegister);
-  hljs.registerLanguage("yaml", yamlRegister);
-  return defineMdx(hljs);
 }
 
 export const mdx = { name: "mdx", register };

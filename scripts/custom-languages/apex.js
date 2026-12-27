@@ -37,8 +37,8 @@ const SOQL_FUNCTIONS =
   "count count_distinct sum avg min max calendar_year calendar_month " +
   "day_only fiscal_year tolabel format convertcurrency";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineApex(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /'/,
@@ -203,11 +203,6 @@ function defineApex(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineApex(hljs);
 }
 
 export const apex = { name: "apex", register };

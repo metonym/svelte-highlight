@@ -136,8 +136,8 @@ const OPERAND_LITERALS = words(`
   rne rtz rdn rup rmm dyn
 `);
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRiscv(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   return {
     name: "RISC-V Assembly",
     aliases: ["riscvasm", "rv"],
@@ -214,11 +214,6 @@ function defineRiscv(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRiscv(hljs);
 }
 
 export const riscv = { name: "riscv", register };

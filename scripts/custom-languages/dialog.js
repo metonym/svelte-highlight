@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDialog(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `$Var`, directional `$<Var` (input) / `$>Var` (output).
   const VARIABLE = {
     className: "variable",
@@ -63,11 +63,6 @@ function defineDialog(hljs) {
       SYMBOL,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDialog(hljs);
 }
 
 export const dialog = { name: "dialog", register };

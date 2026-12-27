@@ -54,8 +54,10 @@ const isTrulyOpeningTag = (match, response) => {
   }
 };
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCivet(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("xml", xmlRegister);
+
   const base = /** @type {any} */ (typescriptRegister(hljs));
 
   const DECLARATION_OP = {
@@ -178,12 +180,6 @@ function defineCivet(hljs) {
       ...base.contains,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("xml", xmlRegister);
-  return defineCivet(hljs);
 }
 
 export const civet = { name: "civet", register };

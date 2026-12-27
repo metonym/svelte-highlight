@@ -23,8 +23,8 @@ const SPLUNK_FUNCTIONS =
   "json_extract json_object json_array md5 sha1 sha256 sha512 typeof relative_time " +
   "urldecode ltrim rtrim ceiling floor exp ln log pow sqrt random pi printf validate";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSplunk(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -95,11 +95,6 @@ function defineSplunk(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSplunk(hljs);
 }
 
 export const splunk = { name: "splunk", register };

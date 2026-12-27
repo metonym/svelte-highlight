@@ -8,8 +8,8 @@ const WIT_TYPES =
   "string u8 u16 u32 u64 s8 s16 s32 s64 f32 f64 bool char list option " +
   "result tuple own borrow stream future";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineWit(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -93,11 +93,6 @@ function defineWit(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineWit(hljs);
 }
 
 export const wit = { name: "wit", register };

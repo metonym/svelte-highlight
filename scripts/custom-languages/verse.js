@@ -44,8 +44,8 @@ const VERSE_TYPES =
 
 const VERSE_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineVerse(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -103,11 +103,6 @@ function defineVerse(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineVerse(hljs);
 }
 
 export const verse = { name: "verse", register };

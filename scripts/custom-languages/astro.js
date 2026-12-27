@@ -3,8 +3,13 @@ import javascriptRegister from "highlight.js/lib/languages/javascript";
 import typescriptRegister from "highlight.js/lib/languages/typescript";
 import html from "./html.js";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineAstro(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("typescript", typescriptRegister);
+  hljs.registerLanguage("css", cssRegister);
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   return {
     name: "Astro",
     subLanguage: "html",
@@ -56,15 +61,6 @@ function defineAstro(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("typescript", typescriptRegister);
-  hljs.registerLanguage("css", cssRegister);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return defineAstro(hljs);
 }
 
 export const astro = { name: "astro", register };

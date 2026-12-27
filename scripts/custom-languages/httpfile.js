@@ -7,8 +7,10 @@ const HTTPFILE_METHODS =
   "GET HEAD POST PUT DELETE CONNECT OPTIONS TRACE PATCH " +
   "PROPFIND PROPPATCH MKCOL COPY MOVE LOCK UNLOCK GRAPHQL WEBSOCKET";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHttpfile(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   // `{{host}}`, `{{$guid}}`, `{{$dotenv API_KEY}}`,
   // `{{login.response.body.$.token}}`. System variables start with `$`.
   const INTERPOLATION = {
@@ -177,12 +179,6 @@ function defineHttpfile(hljs) {
       INTERPOLATION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return defineHttpfile(hljs);
 }
 
 export const httpfile = { name: "httpfile", register };

@@ -7,8 +7,8 @@ const NEXTFLOW_BUILT_INS =
   "Channel|0 channel|0 fromPath|0 fromFilePairs|0 of|0 topic|0 map|0 " +
   "filter|0 collect|0 flatten|0 set|0 view|0";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineNextflow(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /\$\{/,
@@ -147,11 +147,6 @@ function defineNextflow(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineNextflow(hljs);
 }
 
 export const nextflow = { name: "nextflow", register };

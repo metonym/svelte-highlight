@@ -143,8 +143,8 @@ const ABAP_BUILT_INS = [
   "division",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineAbap(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // ABAP names can carry a /NAMESPACE/ prefix: /ui2/cl_json.
   const NAME = /(?:\/\w+\/)?[a-z_]\w*/;
   // Interface components join with `~`: if_oo_adt_classrun~main.
@@ -419,11 +419,6 @@ function defineAbap(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineAbap(hljs);
 }
 
 export const abap = { name: "abap", register };

@@ -102,8 +102,8 @@ const PLANTUML_START_TAGS =
 const PLANTUML_PREPROCESSOR =
   "!include !define !procedure !function !endprocedure !endfunction !if !else !endif !theme !pragma";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePlantuml(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -175,11 +175,6 @@ function definePlantuml(hljs) {
       COLOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePlantuml(hljs);
 }
 
 export const plantuml = { name: "plantuml", register };

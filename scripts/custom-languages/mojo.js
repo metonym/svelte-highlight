@@ -10,8 +10,8 @@ const MOJO_TYPES =
 
 const MOJO_LITERALS = "True False None";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMojo(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -71,11 +71,6 @@ function defineMojo(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineMojo(hljs);
 }
 
 export const mojo = { name: "mojo", register };

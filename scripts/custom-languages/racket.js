@@ -7,8 +7,8 @@ const RACKET_KEYWORDS =
   "match* match-define match-let match-lambda syntax syntax-case syntax-parse quasisyntax with-syntax define-syntax-parser " +
   "module* define/public define/override define/private super-new init init-field field inherit interface this";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRacket(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const LANG_LINE = {
     className: "meta",
     begin: /^#lang\s+\S+/,
@@ -100,11 +100,6 @@ function defineRacket(hljs) {
       SYMBOL,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRacket(hljs);
 }
 
 export const racket = { name: "racket", register };

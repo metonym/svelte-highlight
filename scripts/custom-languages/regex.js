@@ -1,4 +1,5 @@
-function defineRegex() {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   const INLINE_COMMENT = {
     className: "comment",
     begin: /\(\?#/,
@@ -173,11 +174,6 @@ function defineRegex() {
       ESCAPED_LITERAL,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(_hljs) {
-  return defineRegex();
 }
 
 export const regex = { name: "regex", register };

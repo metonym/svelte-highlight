@@ -61,8 +61,10 @@ const YACC_BUILT_INS = [
   "yynerrs",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineYacc(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("c", cRegister);
+
   const COMMENTS = [hljs.C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE];
 
   // `'+'`, `'\n'`, `'\x41'`: single-character tokens.
@@ -217,12 +219,6 @@ function defineYacc(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("c", cRegister);
-  return defineYacc(hljs);
 }
 
 export const yacc = { name: "yacc", register };

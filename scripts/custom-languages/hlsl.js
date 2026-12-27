@@ -30,8 +30,8 @@ const HLSL_BUILTINS =
   // DXR and mesh shader intrinsics.
   "TraceRay TraceRayInline Proceed ReportHit IgnoreHit AcceptHitAndEndSearch CallShader DispatchRaysIndex DispatchRaysDimensions WorldRayOrigin WorldRayDirection RayTCurrent RayTMin ObjectRayOrigin ObjectRayDirection InstanceIndex InstanceID PrimitiveIndex HitKind SetMeshOutputCounts DispatchMesh";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHlsl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -121,11 +121,6 @@ function defineHlsl(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineHlsl(hljs);
 }
 
 export const hlsl = { name: "hlsl", register };

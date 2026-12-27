@@ -11,8 +11,8 @@ const CADDY_GLOBAL =
   "admin auto_https debug http_port https_port grace_period default_sni order storage acme_ca acme_dns email on_demand_tls local_certs skip_install_trust " +
   "servers trusted_proxies persist_config default_bind ocsp_stapling cert_issuer renew_interval pki events preferred_chains";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCaddy(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const PLACEHOLDER = {
     className: "variable",
     begin: /\{[a-zA-Z0-9_.$>-]+\}/,
@@ -106,11 +106,6 @@ function defineCaddy(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCaddy(hljs);
 }
 
 export const caddy = { name: "caddy", register };

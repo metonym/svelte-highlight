@@ -9,8 +9,13 @@ const TEMPL_CONTROL_FLOW_KEYWORDS =
 const TEMPL_TOP_LEVEL_KEYWORDS =
   "package import func var const type struct interface";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineTempl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("go", goRegister);
+  hljs.registerLanguage("css", cssRegister);
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   // A minimal HTML tag matcher (mirrors razor.js's TAG mode) so markup
   // nested inside a Go-flavored region (a `{ }` expression, or a
   // control-flow block body) still renders as a tag instead of escaped
@@ -254,15 +259,6 @@ function defineTempl(hljs) {
       GO_TOP_LEVEL_KEYWORDS,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("go", goRegister);
-  hljs.registerLanguage("css", cssRegister);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return defineTempl(hljs);
 }
 
 export const templ = { name: "templ", register };

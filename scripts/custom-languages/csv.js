@@ -1,4 +1,5 @@
-function defineCsv() {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   const QUOTED_FIELD = {
     className: "string",
     begin: /"/,
@@ -34,11 +35,6 @@ function defineCsv() {
     },
     contains: [QUOTED_FIELD, ISO_DATE, NUMBER, SEPARATOR],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(_hljs) {
-  return defineCsv();
 }
 
 export const csv = { name: "csv", register };

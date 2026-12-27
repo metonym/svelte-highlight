@@ -35,8 +35,8 @@ const GRAPHVIZ_ATTRS = [
   "cluster",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineGraphviz(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -104,11 +104,6 @@ function defineGraphviz(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineGraphviz(hljs);
 }
 
 export const graphviz = { name: "graphviz", register };

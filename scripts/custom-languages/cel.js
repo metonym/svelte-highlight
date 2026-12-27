@@ -7,8 +7,8 @@ const CEL_BUILT_INS =
   "string getDate getDayOfMonth getDayOfWeek getDayOfYear getFullYear getHours getMilliseconds " +
   "getMinutes getMonth getSeconds";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCel(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // The raw and bytes prefixes are case-insensitive in the spec (`R"..."`,
   // `B'...'`, and the `bR` / `Rb` combination).
   const STRING = {
@@ -62,11 +62,6 @@ function defineCel(hljs) {
     },
     contains: [hljs.C_LINE_COMMENT_MODE, STRING, MACRO, FIELD, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCel(hljs);
 }
 
 export const cel = { name: "cel", register };

@@ -76,8 +76,8 @@ const CISCO_KEYWORDS = [
 
 const CISCO_BUILT_INS = "any host eq gt lt range log";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCisco(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const COMMENT = {
     className: "comment",
     begin: /^!/,
@@ -117,11 +117,6 @@ function defineCisco(hljs) {
     },
     contains: [COMMENT, INTERFACE_NAME, IP_ADDRESS, STRING, hljs.C_NUMBER_MODE],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCisco(hljs);
 }
 
 export const cisco = { name: "cisco", register };

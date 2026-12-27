@@ -281,8 +281,8 @@ const SYSTEMD_LITERALS =
   "control-group mixed process none main all private self " +
   "invisible noaccess ptraceable normal direct continue stop kill";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSystemd(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const SECTION = {
     className: "section",
     begin: new RegExp(`^\\[(?:${SYSTEMD_SECTIONS.join("|")})\\]`),
@@ -351,11 +351,6 @@ function defineSystemd(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSystemd(hljs);
 }
 
 export const systemd = { name: "systemd", register };

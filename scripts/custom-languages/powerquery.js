@@ -11,8 +11,8 @@ const POWERQUERY_TYPES =
 const POWERQUERY_HASH_BUILTINS =
   "table date datetime datetimezone duration time binary shared sections infinity nan";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePowerQuery(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const QUOTED_IDENTIFIER = {
     className: "variable",
     begin: /#"[^"]*"/,
@@ -77,11 +77,6 @@ function definePowerQuery(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePowerQuery(hljs);
 }
 
 export const powerquery = { name: "powerquery", register };

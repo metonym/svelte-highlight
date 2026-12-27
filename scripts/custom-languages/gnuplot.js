@@ -10,8 +10,8 @@ const GNUPLOT_BUILT_INS =
 const GNUPLOT_SET_OPTIONS =
   "terminal output xlabel ylabel zlabel x2label y2label cblabel title style xrange yrange zrange cbrange key grid logscale autoscale border arrow label format palette pm3d contour clip datafile encoding multiplot margin lmargin rmargin tmargin bmargin mapping polar parametric samples isosamples pointsize dgrid3d hidden3d view tics xtics ytics ztics mxtics mytics";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineGnuplot(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -79,11 +79,6 @@ function defineGnuplot(hljs) {
       OPERATOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineGnuplot(hljs);
 }
 
 export const gnuplot = { name: "gnuplot", register };

@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} _hljs */
-function defineUrl(_hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   // Scheme + separator ("https://", "mailto:", "urn:"), then the
   // userinfo/host, then an optional port, matched as one adjacent sequence
   // so this only fires once at the start of a URL -- a generic host-shaped
@@ -40,11 +40,6 @@ function defineUrl(_hljs) {
     disableAutodetect: true,
     contains: [URL_START, QUERY_PAIR, QUERY_KEY_ONLY, FRAGMENT],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineUrl(hljs);
 }
 
 export const url = { name: "url", register };

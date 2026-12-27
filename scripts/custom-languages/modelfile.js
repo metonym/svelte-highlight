@@ -6,8 +6,8 @@ const MODELFILE_PARAMS =
 
 const MODELFILE_ROLES = "system|user|assistant";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineModelfile(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const TEMPLATE_VAR = {
     className: "template-variable",
     begin: /\{\{/,
@@ -70,11 +70,6 @@ function defineModelfile(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineModelfile(hljs);
 }
 
 export const modelfile = { name: "modelfile", register };

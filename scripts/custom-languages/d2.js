@@ -4,8 +4,8 @@ const D2_KEYWORDS =
 const D2_VALUES =
   "rectangle square page parallelogram document cylinder queue package step callout stored_data person diamond oval circle hexagon cloud text code class sequence_diagram c4-person up down left right none triangle arrow diamond filled-diamond circle filled-circle box cross true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineD2(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /\$\{/,
@@ -79,11 +79,6 @@ function defineD2(hljs) {
       { className: "number", begin: /\b\d+(?:\.\d+)?\b/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineD2(hljs);
 }
 
 export const d2 = { name: "d2", register };

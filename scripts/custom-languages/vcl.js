@@ -31,8 +31,8 @@ const VCL_BUILT_IN_SUBS =
 const VCL_RETURN_ACTIONS =
   "hash pass pipe lookup synth restart retry fetch deliver abandon purge fail ok error miss vcl";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineVcl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -94,11 +94,6 @@ function defineVcl(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineVcl(hljs);
 }
 
 export const vcl = { name: "vcl", register };

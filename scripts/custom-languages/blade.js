@@ -1,8 +1,11 @@
 import phpRegister from "highlight.js/lib/languages/php";
 import xmlRegister from "highlight.js/lib/languages/xml";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBlade(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("xml", xmlRegister);
+  hljs.registerLanguage("php", phpRegister);
+
   const VARIABLE = {
     className: "variable",
     begin: /\$+[A-Za-z_]\w*/,
@@ -116,13 +119,6 @@ function defineBlade(hljs) {
       STRING,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("xml", xmlRegister);
-  hljs.registerLanguage("php", phpRegister);
-  return defineBlade(hljs);
 }
 
 export const blade = { name: "blade", register };

@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBibtex(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Only braces/quotes that follow `field =` are values; the outer entry
   // braces stay plain so the body's fields can still be highlighted.
   // Brace-delimited values can nest, so this mode references itself.
@@ -45,11 +45,6 @@ function defineBibtex(hljs) {
     case_insensitive: true,
     contains: [hljs.COMMENT(/%/, /$/), ENTRY, BARE_ENTRY, FIELD, QUOTED_VALUE],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBibtex(hljs);
 }
 
 export const bibtex = { name: "bibtex", register };

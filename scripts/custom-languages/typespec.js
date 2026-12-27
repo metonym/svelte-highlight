@@ -27,8 +27,8 @@ const TYPESPEC_LITERALS = "null true false";
 const TYPESPEC_TYPES =
   "string int8 int16 int32 int64 uint8 uint16 uint32 uint64 integer safeint float float32 float64 decimal decimal128 numeric boolean bytes plainDate plainTime utcDateTime offsetDateTime duration unixTimestamp32 url Record Array";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineTypeSpec(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /\$\{/,
@@ -96,11 +96,6 @@ function defineTypeSpec(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineTypeSpec(hljs);
 }
 
 export const typespec = { name: "typespec", register };

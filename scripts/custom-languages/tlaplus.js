@@ -7,8 +7,8 @@ const TLAPLUS_KEYWORDS =
 // the `u` flag, same as lean.js/agda.js's unicodeRegex.
 const IDENT_RE = /[A-Za-z_][A-Za-z0-9_]*/u;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineTlaplus(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // TLA+ block comments do nest, unlike Lean/Agda's `--`-only line form
   // sitting alongside them; recurse via "self".
   const NESTED_COMMENT = {
@@ -82,11 +82,6 @@ function defineTlaplus(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineTlaplus(hljs);
 }
 
 export const tlaplus = { name: "tlaplus", register };

@@ -22,8 +22,8 @@ const SURREALQL_FUNCTION_NAMESPACES =
 
 const SURREALQL_LITERALS = "true false NONE NULL";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSurrealql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // SurrealDB 2.0 prefixes typed strings: `d"..."` datetime, `r"..."`
   // record id, `u"..."` uuid, `s"..."` plain string.
   const STRING = {
@@ -100,11 +100,6 @@ function defineSurrealql(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSurrealql(hljs);
 }
 
 export const surrealql = { name: "surrealql", register };

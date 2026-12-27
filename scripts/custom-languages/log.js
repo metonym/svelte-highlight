@@ -15,7 +15,8 @@ function ciAlt(words) {
   return words.map(ci).join("|");
 }
 
-function defineLog() {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   const ISO_TIMESTAMP = {
     className: "number",
     begin: /\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[.,]\d+Z?\b/,
@@ -164,11 +165,6 @@ function defineLog() {
       KEY_VALUE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(_hljs) {
-  return defineLog();
 }
 
 export const log = { name: "log", register };

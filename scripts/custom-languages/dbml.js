@@ -4,8 +4,8 @@ const DBML_KEYWORDS =
 const DBML_TYPES =
   "integer int bigint smallint tinyint varchar char text boolean bool timestamp timestamptz datetime date time float double decimal numeric real json jsonb uuid bytea serial";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDbml(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -76,11 +76,6 @@ function defineDbml(hljs) {
       { className: "number", begin: /\b\d+(?:\.\d+)?\b/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDbml(hljs);
 }
 
 export const dbml = { name: "dbml", register };

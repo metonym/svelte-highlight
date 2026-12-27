@@ -15,8 +15,8 @@ const AGDA_BUILT_INS = "Set Prop";
 // regex use the `u` flag so that works.
 const TYPE_NAME_RE = /[\p{L}\p{N}_][\p{L}\p{N}_'?!-]*/u;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineAgda(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const PRAGMA = {
     className: "meta",
     begin: /\{-#/,
@@ -90,11 +90,6 @@ function defineAgda(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineAgda(hljs);
 }
 
 export const agda = { name: "agda", register };

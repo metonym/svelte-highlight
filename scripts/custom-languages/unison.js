@@ -21,8 +21,8 @@ const UNISON_KEYWORDS = [
   "alias",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineUnison(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -124,11 +124,6 @@ function defineUnison(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineUnison(hljs);
 }
 
 export const unison = { name: "unison", register };

@@ -81,8 +81,8 @@ const STRUCTURIZR_PREPROCESSOR = [
 
 const STRUCTURIZR_LITERALS = "this hierarchical flat tb bt lr rl landscape";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineStructurizr(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -147,11 +147,6 @@ function defineStructurizr(hljs) {
       ARROW,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineStructurizr(hljs);
 }
 
 export const structurizr = { name: "structurizr", register };

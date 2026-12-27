@@ -16,8 +16,10 @@ const FREEMARKER_KEYWORDS = {
   literal: "true false",
 };
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineFreemarker(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("xml", xmlRegister);
+
   const NAME = /[a-zA-Z_$][\w$]*/;
 
   // `"Hello ${user.name}"`: a non-raw string can interpolate. Its
@@ -220,12 +222,6 @@ function defineFreemarker(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("xml", xmlRegister);
-  return defineFreemarker(hljs);
 }
 
 export const freemarker = { name: "freemarker", register };

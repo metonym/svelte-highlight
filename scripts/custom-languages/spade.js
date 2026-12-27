@@ -1,8 +1,8 @@
 const SPADE_KEYWORDS =
   "entity fn pipeline decl inst let mut if else match mod use impl trait where struct enum pub";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSpade(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `reg(clk)` binder -- unique to Spade among its VHDL/Rust neighbors.
   const REG_BINDER = {
     className: "keyword",
@@ -52,11 +52,6 @@ function defineSpade(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSpade(hljs);
 }
 
 export const spade = { name: "spade", register };

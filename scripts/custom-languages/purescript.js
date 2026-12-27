@@ -10,8 +10,8 @@ const PURESCRIPT_LITERALS = "true false";
 const PURESCRIPT_BUILTINS =
   "map filter show print pure bind id const flip compose otherwise";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePureScript(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Nested `{- -}` comments (e.g. a doc comment wrapping an example snippet
   // that itself contains a comment) recurse via "self" - hljs.COMMENT alone
   // does not nest.
@@ -74,11 +74,6 @@ function definePureScript(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePureScript(hljs);
 }
 
 export const purescript = { name: "purescript", register };

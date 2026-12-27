@@ -65,8 +65,8 @@ const RPMSPEC_FILE_ATTRS = [
   "exclude",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRpmspec(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -131,11 +131,6 @@ function defineRpmspec(hljs) {
       STRING,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRpmspec(hljs);
 }
 
 export const rpmspec = { name: "rpmspec", register };

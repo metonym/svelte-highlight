@@ -26,8 +26,8 @@ const KCONFIG_ATTRS =
 
 const KCONFIG_LITERALS = "y n m";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineKconfig(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -72,11 +72,6 @@ function defineKconfig(hljs) {
       VARIABLE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineKconfig(hljs);
 }
 
 export const kconfig = { name: "kconfig", register };

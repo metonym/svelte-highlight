@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDatalog(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Souffle-style directives: .decl, .input, .output, .type, .functor
   const DIRECTIVE = {
     className: "meta",
@@ -96,11 +96,6 @@ function defineDatalog(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDatalog(hljs);
 }
 
 export const datalog = { name: "datalog", register };

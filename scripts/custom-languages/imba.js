@@ -9,8 +9,11 @@ const IMBA_KEYWORDS =
 
 const IMBA_LITERALS = "yes no true false null undefined";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineImba(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("css", cssRegister);
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   const INTERPOLATION = {
     className: "subst",
     begin: /\{/,
@@ -95,13 +98,6 @@ function defineImba(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("css", cssRegister);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return defineImba(hljs);
 }
 
 export const imba = { name: "imba", register };

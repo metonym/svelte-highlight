@@ -8,8 +8,11 @@ const ANGULAR_BLOCKS =
 // triggers in `@defer`, timings in `@placeholder` and `@loading`.
 const BLOCK_PARAM_KEYWORDS = "track|on|when|prefetch|hydrate|minimum|after";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineAngular(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   // `@else if` is one directive; list it before the shorter `@else`.
   const controlFlowKeyword = new RegExp(
     String.raw`@(?:else\s+if|${ANGULAR_BLOCKS})\b`,
@@ -144,13 +147,6 @@ function defineAngular(hljs) {
       interpolation,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return defineAngular(hljs);
 }
 
 export const angular = { name: "angular", register };

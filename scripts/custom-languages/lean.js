@@ -19,8 +19,8 @@ const LEAN_BUILT_INS = "Type Prop Sort";
 // A declared name may also be `«guillemet»`-quoted.
 const IDENT_RE = /«[^»\n]*»|[\p{L}_][\p{L}\p{N}_'!?]*/u;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineLean(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Nested `/- -/` comments (doc comments routinely wrap a snippet that
   // itself contains a comment) recurse via "self" - hljs.COMMENT alone does
   // not nest.
@@ -103,11 +103,6 @@ function defineLean(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineLean(hljs);
 }
 
 export const lean = { name: "lean", register };

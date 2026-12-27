@@ -18,8 +18,10 @@ const CRON_NAME_ALT = `(?:${CRON_NAMES.split(" ")
   )
   .join("|")})`;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCrontab(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("bash", bashRegister);
+
   const COMMAND = {
     begin: /\S/,
     end: /$/,
@@ -105,12 +107,6 @@ function defineCrontab(hljs) {
     aliases: ["cron"],
     contains: [hljs.HASH_COMMENT_MODE, ENV_LINE, NICKNAME, field1],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("bash", bashRegister);
-  return defineCrontab(hljs);
 }
 
 export const crontab = { name: "crontab", register };

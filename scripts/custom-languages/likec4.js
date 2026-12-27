@@ -4,8 +4,8 @@ const LIKEC4_KEYWORDS =
 const LIKEC4_ATTRS =
   "style shape color icon opacity multiple group title link of";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineLikec4(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -64,11 +64,6 @@ function defineLikec4(hljs) {
       { className: "literal", begin: /\*/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineLikec4(hljs);
 }
 
 export const likec4 = { name: "likec4", register };

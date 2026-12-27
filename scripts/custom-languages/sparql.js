@@ -6,8 +6,8 @@ const SPARQL_LITERALS = "true false";
 const SPARQL_FUNCTIONS =
   "STR LANG LANGMATCHES DATATYPE BOUND IRI URI BNODE RAND ABS CEIL FLOOR ROUND CONCAT STRLEN UCASE LCASE ENCODE_FOR_URI CONTAINS STRSTARTS STRENDS STRBEFORE STRAFTER YEAR MONTH DAY HOURS MINUTES SECONDS TIMEZONE TZ NOW UUID STRUUID MD5 SHA1 SHA256 SHA384 SHA512 COALESCE IF STRLANG STRDT sameTerm isIRI isURI isBlank isLiteral isNumeric REGEX REPLACE COUNT SUM MIN MAX AVG SAMPLE GROUP_CONCAT";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSparql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin: /[+-]?\b(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?\b/,
@@ -98,11 +98,6 @@ function defineSparql(hljs) {
       OPERATOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSparql(hljs);
 }
 
 export const sparql = { name: "sparql", register };

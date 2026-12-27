@@ -2,8 +2,8 @@ const JSONATA_KEYWORDS = "function";
 
 const JSONATA_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineJsonata(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const COMMENT = hljs.COMMENT(/\/\*/, /\*\//);
 
   const STRING = {
@@ -72,11 +72,6 @@ function defineJsonata(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineJsonata(hljs);
 }
 
 export const jsonata = { name: "jsonata", register };

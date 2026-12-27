@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRst(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // A transition / section-title adornment line: a single repeated
   // punctuation character spanning (most of) the line, e.g. `=====` or `~~~`.
   const ADORNMENT_CHAR = /[=\-`:'"~^_*+#<>.]/;
@@ -133,11 +133,6 @@ function defineRst(hljs) {
       EMPHASIS,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRst(hljs);
 }
 
 export const rst = { name: "rst", register };

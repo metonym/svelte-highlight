@@ -20,8 +20,8 @@ const SMITHY_KEYWORDS = [
 const SMITHY_TYPES =
   "blob boolean string byte short integer long float double bigInteger bigDecimal timestamp document";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSmithy(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -88,11 +88,6 @@ function defineSmithy(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSmithy(hljs);
 }
 
 export const smithy = { name: "smithy", register };

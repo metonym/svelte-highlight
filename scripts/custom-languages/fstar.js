@@ -19,8 +19,8 @@ const FSTAR_BUILT_INS =
 
 const IDENT_RE = /[A-Za-z_][A-Za-z0-9_']*/;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineFStar(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Nested `(* *)` comments recurse via "self" - hljs.COMMENT alone does not
   // nest. Same pattern as lean.js/agda.js's NESTED_COMMENT.
   const NESTED_COMMENT = {
@@ -95,11 +95,6 @@ function defineFStar(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineFStar(hljs);
 }
 
 export const fstar = { name: "fstar", register };

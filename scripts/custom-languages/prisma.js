@@ -5,8 +5,8 @@ const PRISMA_TYPES =
 
 const PRISMA_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePrisma(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin: /\b\d+(?:\.\d+)?\b/,
@@ -66,11 +66,6 @@ function definePrisma(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePrisma(hljs);
 }
 
 export const prisma = { name: "prisma", register };

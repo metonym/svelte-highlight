@@ -26,8 +26,8 @@ const SLINT_KEYWORDS = [
 
 const SLINT_LITERALS = "root self parent true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSlint(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /\\\{/,
@@ -115,11 +115,6 @@ function defineSlint(hljs) {
       PROPERTY_ASSIGNMENT,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSlint(hljs);
 }
 
 export const slint = { name: "slint", register };

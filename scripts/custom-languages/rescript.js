@@ -5,8 +5,10 @@ const RESCRIPT_KEYWORDS =
 
 const RESCRIPT_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineReScript(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   const NUMBER = {
     className: "number",
     variants: [
@@ -128,12 +130,6 @@ function defineReScript(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return defineReScript(hljs);
 }
 
 export const rescript = { name: "rescript", register };

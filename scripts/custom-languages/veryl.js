@@ -1,8 +1,8 @@
 const VERYL_KEYWORDS =
   "module interface package function enum struct modport param localparam var let const always_ff always_comb if_reset if else for in return input output inout ref import embed unsafe inst pub proto initial final case switch assign";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineVeryl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Colon-typed port/field name, e.g. `i_clk: input clock`. Only meant to
   // fire in a port-list/struct-field position; a standalone ternary
   // (`cond ? a : b`) must not trip this (see the negative test).
@@ -72,11 +72,6 @@ function defineVeryl(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineVeryl(hljs);
 }
 
 export const veryl = { name: "veryl", register };

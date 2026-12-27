@@ -52,8 +52,8 @@ const KOKA_KEYWORDS = [
 
 const KOKA_LITERALS = "True False Nothing Just";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineKoka(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -100,11 +100,6 @@ function defineKoka(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineKoka(hljs);
 }
 
 export const koka = { name: "koka", register };

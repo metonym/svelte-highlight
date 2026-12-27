@@ -5,8 +5,8 @@ const BICEP_TYPES = "string int bool object array secureString secureObject";
 
 const BICEP_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBicep(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin: /\b\d+\b/,
@@ -71,11 +71,6 @@ function defineBicep(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBicep(hljs);
 }
 
 export const bicep = { name: "bicep", register };

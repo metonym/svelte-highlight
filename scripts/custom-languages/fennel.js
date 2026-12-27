@@ -11,8 +11,8 @@ const FENNEL_LITERALS = "true false nil";
 const LUA_BUILTINS =
   "print pairs ipairs table string math os io tostring tonumber type pcall error assert require";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineFennel(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `:keyword` strings are a distinct mode from regular symbols, e.g. a
   // table key in `{:name "x"}`. The `:` must follow whitespace or an
   // opening delimiter: the one in a method call (`f:read`, `obj:method`)
@@ -53,11 +53,6 @@ function defineFennel(hljs) {
     },
     contains: [hljs.COMMENT(/;/, /$/), KEYWORD_STRING, STRING, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineFennel(hljs);
 }
 
 export const fennel = { name: "fennel", register };

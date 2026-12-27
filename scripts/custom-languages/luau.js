@@ -7,8 +7,8 @@ const LUAU_LITERALS = "true false nil";
 const LUAU_TYPES =
   "any never unknown string number boolean thread buffer vector userdata";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineLuau(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -117,11 +117,6 @@ function defineLuau(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineLuau(hljs);
 }
 
 export const luau = { name: "luau", register };
