@@ -1,5 +1,8 @@
 import type { GrammarIR } from "../src/engine.d.ts";
-import { buildLanguageEntries } from "./build-languages.ts";
+import {
+  buildLanguageEntries,
+  collectSubLanguages,
+} from "./build-languages.ts";
 import { writeTo } from "./utils/write-to.ts";
 
 /**
@@ -132,17 +135,6 @@ function collectLiterals(ir: GrammarIR): Set<string> {
     }
   }
   return literals;
-}
-
-/** Direct `subLanguage` names, without the grammar itself. */
-function collectSubLanguages(ir: GrammarIR): string[] {
-  const names = new Set<string>();
-  for (const { subLanguage } of ir.states) {
-    for (const name of [subLanguage ?? []].flat()) {
-      if (name !== ir.name) names.add(name);
-    }
-  }
-  return [...names];
 }
 
 interface Candidates {
