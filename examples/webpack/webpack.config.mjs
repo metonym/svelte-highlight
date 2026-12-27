@@ -41,10 +41,6 @@ export default {
         test: /\.css$/,
         use: [MiniCssExtractPlugin.loader, "css-loader"],
       },
-      {
-        test: /node_modules\/svelte\/.*\.mjs$/,
-        resolve: { fullySpecified: false },
-      },
     ],
   },
   mode: NODE_ENV,
