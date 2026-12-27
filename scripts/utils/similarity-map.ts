@@ -69,9 +69,7 @@ export function buildGapFillProposals(
     .map(([token]) => token);
 
   const similarity = (a: string, b: string): number => {
-    const key = [a, b].sort().join("|");
-    const co = coOccurrence.get(key) ?? 0;
-    if (co === 0) return 0;
+    const co = coOccurrence.get([a, b].sort().join("|")) ?? 0;
     const denom = Math.min(
       appearanceCount.get(a) ?? 1,
       appearanceCount.get(b) ?? 1,
@@ -86,18 +84,15 @@ export function buildGapFillProposals(
     for (const token of canonicalTokens) {
       if (theme.declared.has(token)) continue;
 
-      let best: { donor: string; score: number } | undefined;
-      for (const [donor] of theme.declared) {
+      let best: { color: string; score: number } | undefined;
+      for (const [donor, color] of theme.declared) {
         const score = similarity(token, donor);
         if (score >= MIN_SIMILARITY && (!best || score > best.score)) {
-          best = { donor, score };
+          best = { color, score };
         }
       }
 
-      if (best) {
-        const donorColor = theme.declared.get(best.donor);
-        if (donorColor) proposals.set(token, donorColor);
-      }
+      if (best) proposals.set(token, best.color);
     }
 
     proposalsByTheme.set(theme.name, proposals);
