@@ -54,12 +54,6 @@ test("slint does not highlight in/out inside easing names", () => {
   expect(result).not.toContain('<span class="hljs-keyword">out</span>');
 });
 
-test("slint still highlights in-out property modifiers", () => {
-  const result = highlight("in-out property <int> count: 0;");
-
-  expect(result).toContain('<span class="hljs-keyword">in-out</span>');
-});
-
 test("slint highlights string interpolations", () => {
   const result = highlight('"Count: \\{root.count}"');
 

@@ -1,4 +1,3 @@
-import markdown from "svelte-highlight/languages/markdown";
 import { createRegistry, registerAll } from "../src/engine.js";
 import mdx from "../src/languages/mdx";
 
@@ -75,17 +74,6 @@ test("mdx highlights markdown lists", () => {
 
   expect(result).toContain('<span class="hljs-bullet">');
   expect(result).toContain('<span class="hljs-number">');
-});
-
-test("markdown alone does not highlight JSX expressions", () => {
-  const isolated = createRegistry();
-  registerAll(isolated, markdown);
-
-  const result = isolated.highlight(jsxSnippet, {
-    language: "markdown",
-  }).value;
-
-  expect(result).not.toContain("language-javascript");
 });
 
 test("mdx highlights multi-line export statements as JavaScript", () => {

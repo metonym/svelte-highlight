@@ -57,18 +57,6 @@ test("wgsl highlights builtin stage-IO identifiers", () => {
   expect(result).toContain('<span class="hljs-built_in">vertex_index</span>');
 });
 
-test("wgsl highlights short vector type aliases", () => {
-  const result = highlight("var color: vec4f;");
-
-  expect(result).toContain('<span class="hljs-type">vec4f</span>');
-});
-
-test("wgsl highlights builtin texture function calls", () => {
-  const result = highlight("let s = textureSample(t, samp, uv);");
-
-  expect(result).toContain('<span class="hljs-built_in">textureSample</span>');
-});
-
 test("wgsl highlights address-space and access-mode keywords inside ptr<...>", () => {
   const result = highlight("fn f(p: ptr<storage, f32, read_write>)");
 

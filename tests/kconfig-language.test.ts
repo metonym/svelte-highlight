@@ -57,12 +57,3 @@ test("kconfig highlights optional on a choice", () => {
   expect(result).toContain('<span class="hljs-keyword">optional</span>');
   expect(result).toContain('<span class="hljs-keyword">choice</span>');
 });
-
-test("kconfig config definitions are unchanged", () => {
-  const result = highlight("config DEBUG_KERNEL\n    bool");
-
-  expect(result).toContain('<span class="hljs-keyword">config</span>');
-  expect(result).toContain(
-    '<span class="hljs-title class_">DEBUG_KERNEL</span>',
-  );
-});

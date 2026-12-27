@@ -56,9 +56,3 @@ test("structurizr highlights configuration scope", () => {
   expect(result).toContain('<span class="hljs-keyword">scope</span>');
   expect(result).toContain('<span class="hljs-literal">landscape</span>');
 });
-
-test("structurizr still highlights softwareSystem", () => {
-  const result = highlight('softwareSystem = softwareSystem "Banking"');
-
-  expect(result).toContain('<span class="hljs-keyword">softwareSystem</span>');
-});

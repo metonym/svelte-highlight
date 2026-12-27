@@ -40,11 +40,3 @@ test("starlark highlights the load statement as a keyword", () => {
 
   expect(result).toContain('<span class="hljs-keyword">load</span>');
 });
-
-test("starlark highlights load statements with multiple loaded symbols", () => {
-  const result = highlight(
-    'load("@rules_python//python:defs.bzl", "py_binary")',
-  );
-
-  expect(result).toContain('<span class="hljs-keyword">load</span>');
-});

@@ -10,9 +10,10 @@ const highlight = (code: string) =>
   registry.highlight(code, { language: "vcl" }).value;
 
 test("vcl highlights the vcl 4.1 header as the relevance carrier", () => {
-  const result = highlight("vcl 4.1;");
+  const result = highlight("vcl 4.1;\nreturn (hash);");
 
   expect(result).toContain('<span class="hljs-meta">vcl 4.1;</span>');
+  expect(result).toContain('<span class="hljs-literal">hash</span>');
 });
 
 test("vcl highlights built-in subroutine names", () => {
@@ -54,11 +55,4 @@ test("vcl highlights hyphenated HTTP header variables", () => {
   expect(result).toContain(
     '<span class="hljs-variable">req.http.X-Forwarded-For</span>',
   );
-});
-
-test("vcl does not treat a version header as a return action", () => {
-  const result = highlight("vcl 4.1;\nreturn (hash);");
-
-  expect(result).toContain('<span class="hljs-meta">vcl 4.1;</span>');
-  expect(result).toContain('<span class="hljs-literal">hash</span>');
 });

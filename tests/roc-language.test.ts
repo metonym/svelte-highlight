@@ -64,14 +64,6 @@ test("roc highlights effectful names and the ?? operator", () => {
   expect(result).toContain('<span class="hljs-title function_">echo!</span>');
 });
 
-test("roc still interpolates $(name) and does not treat android as and", () => {
-  const result = highlight('msg = "Hello, $(name)!"\nandroid = 1');
-
-  expect(result).toContain('<span class="hljs-subst">$(name)</span>');
-  expect(result).toContain("android =");
-  expect(result).not.toContain('<span class="hljs-keyword">and</span>roid');
-});
-
 test("roc highlights var and for-in loops", () => {
   const result = highlight(
     "main! = |args| {\n    var count_ = 0\n    for arg in args {\n        count_ = count_ + 1\n    }\n}",
@@ -83,10 +75,11 @@ test("roc highlights var and for-in loops", () => {
   );
 });
 
-test("roc does not treat variable or input as var or in", () => {
-  const result = highlight("variable = 1\ninput = variable");
+test("roc does not treat variable, input, or android as var, in, or and", () => {
+  const result = highlight("variable = 1\ninput = variable\nandroid = 1");
 
   expect(result).toContain("variable = ");
   expect(result).not.toContain('<span class="hljs-keyword">var</span>');
   expect(result).not.toContain('<span class="hljs-keyword">in</span>');
+  expect(result).not.toContain('<span class="hljs-keyword">and</span>');
 });

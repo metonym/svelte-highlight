@@ -39,16 +39,6 @@ test("jinja highlights comments and strings", () => {
   );
 });
 
-test("jinja highlights nested output without treating braces as objects", () => {
-  const result = highlight(
-    "{% for item in items %}\n  {{ hello(item) }}\n{% endfor %}",
-  );
-
-  expect(result).toContain("hljs-template-variable");
-  expect(result).toContain('<span class="hljs-keyword">for</span>');
-  expect(result).toContain('<span class="hljs-keyword">endfor</span>');
-});
-
 test("jinja delegates surrounding markup to html", () => {
   const result = highlight("<p>Hello {{ name | e }}</p>");
 

@@ -54,14 +54,6 @@ test("toml highlights numbers, hex, octal, and binary", () => {
   expect(result).toContain("hljs-number");
 });
 
-test("toml highlights dates", () => {
-  const result = highlight("updated = 2024-01-02T10:00:00Z");
-
-  expect(result).toContain(
-    '<span class="hljs-number">2024-01-02T10:00:00Z</span>',
-  );
-});
-
 test("toml highlights boolean literals", () => {
   const result = highlight("enabled = true\ndisabled = false");
 

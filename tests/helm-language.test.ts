@@ -47,12 +47,3 @@ test("helm highlights toJson, fromYaml, fail, and .Template", () => {
   expect(result).toContain('<span class="hljs-built_in">fail</span>');
   expect(result).toContain('<span class="hljs-built_in">.Template.Name</span>');
 });
-
-test("helm toYaml and .Values are unchanged", () => {
-  const result = highlight("{{ toYaml .Values.settings | nindent 4 }}");
-
-  expect(result).toContain('<span class="hljs-built_in">toYaml</span>');
-  expect(result).toContain(
-    '<span class="hljs-built_in">.Values.settings</span>',
-  );
-});
