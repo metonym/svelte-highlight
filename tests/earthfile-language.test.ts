@@ -62,5 +62,4 @@ test("earthfile FROM image lines are unchanged", () => {
   const result = highlight("FROM alpine:3.19");
 
   expect(result).toContain('<span class="hljs-keyword">FROM</span>');
-  expect(result).not.toContain("FROM DOCKERFILE");
 });

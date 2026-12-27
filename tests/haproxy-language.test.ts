@@ -61,7 +61,6 @@ test("haproxy highlights hyphenated and dotted directives as whole tokens", () =
   expect(result).toContain('<span class="hljs-keyword">default-server</span>');
   expect(result).toContain('<span class="hljs-built_in">req.hdr</span>(host)');
   expect(result).toContain('<span class="hljs-attr">send-proxy</span>');
-  expect(result).not.toContain('<span class="hljs-keyword">stick</span>-');
 });
 
 test("haproxy does not style the line after a nameless section as its name", () => {

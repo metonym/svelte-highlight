@@ -35,7 +35,12 @@ test("dtrace highlights actions as built-ins", () => {
 test("dtrace highlights the shebang and pragma", () => {
   const result = highlight("#!/usr/sbin/dtrace -s\n#pragma D option quiet");
 
-  expect(result).toContain('<span class="hljs-meta">');
+  expect(result).toContain(
+    '<span class="hljs-meta">#!/usr/sbin/dtrace -s</span>',
+  );
+  expect(result).toContain(
+    '<span class="hljs-meta">#pragma D option quiet</span>',
+  );
 });
 
 test("dtrace highlights aggregations", () => {

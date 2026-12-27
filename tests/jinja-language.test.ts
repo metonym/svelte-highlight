@@ -22,8 +22,9 @@ const SEED = `{# greeting #}
 test("jinja highlights tags, macros, and filters", () => {
   const result = highlight(SEED);
 
-  expect(result).toContain("hljs-template-tag");
-  expect(result).toContain('<span class="hljs-keyword">macro</span>');
+  expect(result).toContain(
+    '<span class="hljs-template-tag">{% <span class="hljs-keyword">macro</span> hello(name) %}</span>',
+  );
   expect(result).toContain('<span class="hljs-keyword">endmacro</span>');
   expect(result).toContain('<span class="hljs-keyword">for</span>');
   expect(result).toContain('<span class="hljs-keyword">endfor</span>');
@@ -42,9 +43,13 @@ test("jinja highlights comments and strings", () => {
 test("jinja delegates surrounding markup to html", () => {
   const result = highlight("<p>Hello {{ name | e }}</p>");
 
-  expect(result).toContain("hljs-tag");
+  expect(result).toContain(
+    '&lt;<span class="hljs-name">p</span>&gt;</span>Hello ',
+  );
   expect(result).toContain('<span class="hljs-name">p</span>');
-  expect(result).toContain("hljs-template-variable");
+  expect(result).toContain(
+    '<span class="hljs-template-variable">{{ name | <span class="hljs-built_in">e</span> }}</span>',
+  );
 });
 
 test("jinja highlights endset and both spellings of the constants", () => {
@@ -84,7 +89,6 @@ test("jinja highlights tests after `is` as built-ins", () => {
   expect(result).toContain(
     '<span class="hljs-keyword">is</span> <span class="hljs-built_in">divisibleby</span>',
   );
-  expect(result).not.toContain('hljs-built_in">otope');
   expect(result).toContain("{{ isotope }}");
 });
 

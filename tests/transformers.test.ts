@@ -1,3 +1,4 @@
+import type { ScopeEvent } from "../src/engine.d.ts";
 import { createRegistry, renderHtml, TEXT } from "../src/engine.js";
 import javascript from "../src/languages/javascript.js";
 import {
@@ -10,6 +11,9 @@ import {
 const registry = createRegistry();
 registry.register(javascript.register);
 
+const textOf = (events: ScopeEvent[]) =>
+  events.map((e) => (e.t === TEXT ? e.v : "")).join("");
+
 describe("transformEvents", () => {
   it("is a no-op with no transforms", () => {
     const { events } = registry.tokenize("const x = 1;", "javascript");
@@ -20,17 +24,9 @@ describe("transformEvents", () => {
 describe("markPattern", () => {
   it("wraps exactly one match, preserving TEXT concatenation", () => {
     const { events } = registry.tokenize("const x = 1;", "javascript");
-    const before = events
-      .filter((e) => e.t === TEXT)
-      .map((e) => e.v)
-      .join("");
 
     const out = markPattern(/\bconst\b/g, "kw")(events);
-    const after = out
-      .filter((e) => e.t === TEXT)
-      .map((e) => e.v)
-      .join("");
-    expect(after).toBe(before);
+    expect(textOf(out)).toBe("const x = 1;");
 
     const opens = out.filter((e) => e.t === 1 && e.s === "kw");
     expect(opens).toHaveLength(1);
@@ -48,14 +44,10 @@ describe("markWhitespace", () => {
 
     const tabOpens = out.filter((e) => e.t === 1 && e.s === "ws-tab");
     const trailingOpens = out.filter((e) => e.t === 1 && e.s === "ws-trailing");
-    expect(tabOpens.length).toBeGreaterThanOrEqual(1);
-    expect(trailingOpens.length).toBeGreaterThanOrEqual(1);
+    expect(tabOpens).toHaveLength(1);
+    expect(trailingOpens).toHaveLength(2);
 
-    const text = out
-      .filter((e) => e.t === TEXT)
-      .map((e) => e.v)
-      .join("");
-    expect(text).toBe("a\t\nb  \n");
+    expect(textOf(out)).toBe("a\t\nb  \n");
   });
 });
 
@@ -71,36 +63,8 @@ describe("markLines", () => {
 
     const out = markLines({ 2: "mark" })(events);
 
-    // TEXT concatenation is preserved.
-    const before = events
-      .filter((e) => e.t === TEXT)
-      .map((e) => e.v)
-      .join("");
-    const after = out
-      .filter((e) => e.t === TEXT)
-      .map((e) => e.v)
-      .join("");
-    expect(after).toBe(before);
-
-    // stack-depth walker never goes negative, ends at 0
-    let depth = 0;
-    for (const ev of out) {
-      if (ev.t === 1) depth++;
-      else if (ev.t === 2) {
-        depth--;
-        expect(depth).toBeGreaterThanOrEqual(0);
-      }
-    }
-    expect(depth).toBe(0);
-
-    // line 2 is wrapped, with the comment scope resumed inside it
-    const html = renderHtml(out);
-    expect(html).toContain('<span class="hljs-mark">');
-    const markStart = html.indexOf('<span class="hljs-mark">');
-    const afterMark = html.slice(
-      markStart,
-      markStart + '<span class="hljs-mark">'.length + 40,
+    expect(renderHtml(out)).toBe(
+      '<span class="hljs-comment">/* block\n</span><span class="hljs-mark"><span class="hljs-comment">   comment */</span></span>\n<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-number">3</span>);\n',
     );
-    expect(afterMark).toContain('<span class="hljs-comment">');
   });
 });

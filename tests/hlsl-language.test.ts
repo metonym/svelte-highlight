@@ -28,7 +28,9 @@ test("hlsl does not mistake a ternary's colon for a semantic", () => {
     "result = useAlpha ? colorWithAlpha : colorWithoutAlpha;",
   );
 
-  expect(result).not.toContain('<span class="hljs-attr">');
+  expect(result).toBe(
+    "result = useAlpha ? colorWithAlpha : colorWithoutAlpha;",
+  );
 });
 
 test("hlsl highlights intrinsic functions", () => {
@@ -103,7 +105,7 @@ test("hlsl highlights parameterless attributes like [unroll] and [loop]", () => 
 test("hlsl does not mistake array indexing for an attribute", () => {
   const result = highlight("arr[i]");
 
-  expect(result).not.toContain('<span class="hljs-meta">');
+  expect(result).toBe("arr[i]");
 });
 
 test("hlsl highlights mixed-case system-value semantics as one span", () => {
@@ -115,7 +117,6 @@ test("hlsl highlights mixed-case system-value semantics as one span", () => {
     '<span class="hljs-attr">SV_DispatchThreadID</span>',
   );
   expect(result).toContain('<span class="hljs-attr">SV_VertexID</span>');
-  expect(result).not.toContain('<span class="hljs-attr">SV_D</span>');
 });
 
 test("hlsl does not treat a mixed-case base class as a semantic", () => {

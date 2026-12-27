@@ -36,7 +36,7 @@ test("yacc embeds C in the prologue and the epilogue", () => {
 
   expect(result).toContain('<span class="hljs-meta">%{</span>');
   expect(result).toContain('<span class="hljs-meta">%}</span>');
-  expect(result.match(/class="language-c"/g)?.length).toBeGreaterThanOrEqual(2);
+  expect(result.match(/class="language-c"/g)).toHaveLength(2);
   expect(result).toContain('<span class="hljs-keyword">return</span>');
 });
 

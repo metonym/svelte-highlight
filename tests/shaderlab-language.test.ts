@@ -1,10 +1,10 @@
-import { createRegistry } from "../src/engine.js";
+import { createRegistry, registerAll } from "../src/engine.js";
 
 import shaderlab from "../src/languages/shaderlab";
 
 const registry = createRegistry();
 
-registry.register(shaderlab.register);
+registerAll(registry, shaderlab);
 
 const highlight = (code: string) =>
   registry.highlight(code, { language: "shaderlab" }).value;
@@ -45,7 +45,7 @@ test("shaderlab embeds CGPROGRAM/ENDCG blocks as HLSL", () => {
 
   expect(result).toContain('<span class="hljs-meta">CGPROGRAM</span>');
   expect(result).toContain('<span class="hljs-meta">ENDCG</span>');
-  expect(result).toContain("SV_Target");
+  expect(result).toContain('<span class="hljs-type">float4</span>');
 });
 
 test("shaderlab highlights blend/comparison literals", () => {
@@ -94,7 +94,9 @@ test("shaderlab highlights Conservative, Dependency and PackageRequirements", ()
     'Conservative True\nDependency "BaseMapShader" = "Hidden/Base"\nPackageRequirements { "com.unity.render-pipelines.universal" }',
   );
 
-  expect(result).toContain('<span class="hljs-literal">True</span>');
+  expect(result).toContain(
+    '<span class="hljs-keyword">Conservative</span> <span class="hljs-literal">True</span>',
+  );
   expect(result).toContain('<span class="hljs-keyword">Dependency</span>');
   expect(result).toContain(
     '<span class="hljs-keyword">PackageRequirements</span>',

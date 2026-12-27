@@ -30,9 +30,10 @@ test("move highlights address literals", () => {
 });
 
 test("move highlights typed number literals", () => {
-  const result = highlight("let n = 100;");
+  const result = highlight("let n = 100u64 + 7;");
 
-  expect(result).toContain('<span class="hljs-number">100</span>');
+  expect(result).toContain('<span class="hljs-number">100u64</span>');
+  expect(result).toContain('<span class="hljs-number">7</span>');
 });
 
 test("move highlights test attributes", () => {

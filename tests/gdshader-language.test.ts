@@ -66,7 +66,6 @@ test("gdshader keeps uint and float suffixes on hex and leading-dot literals", (
   expect(result).toContain('<span class="hljs-number">0xFFu</span>');
   expect(result).toContain('<span class="hljs-number">.5f</span>');
   expect(result).toContain('<span class="hljs-number">3u</span>');
-  expect(result).not.toContain('<span class="hljs-number">0xFF</span>u');
 });
 
 test("gdshader highlights Godot 4 spatial, particle and canvas built-ins", () => {
@@ -100,7 +99,8 @@ test("gdshader highlights Godot 4 spatial, particle and canvas built-ins", () =>
 test("gdshader leaves generic ALL_CAPS user constants unstyled", () => {
   const result = highlight("const int SIZE = 4;\nconst int NUMBER = 2;");
 
-  expect(result).not.toContain('<span class="hljs-variable language_">');
+  expect(result).toContain("</span> SIZE = <span");
+  expect(result).toContain("</span> NUMBER = <span");
 });
 
 test("gdshader highlights filter, repeat and hint_enum uniform hints", () => {

@@ -92,5 +92,4 @@ test("luau does not treat quoted strings as interpolated", () => {
   expect(result).toContain(
     '<span class="hljs-string">&quot;Hello {name}&quot;</span>',
   );
-  expect(result).not.toContain("hljs-subst");
 });

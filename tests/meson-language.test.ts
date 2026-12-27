@@ -92,8 +92,8 @@ test("meson scores Meson habits for auto-detection", () => {
   const relevance = (code: string) =>
     registry.highlight(code, { language: "meson" }).relevance;
 
-  expect(relevance("project('demo', 'c')")).toBeGreaterThanOrEqual(5);
-  expect(relevance("cc = meson.get_compiler('c')")).toBeGreaterThanOrEqual(5);
+  expect(relevance("project('demo', 'c')")).toBe(5);
+  expect(relevance("cc = meson.get_compiler('c')")).toBe(5);
   expect(relevance("f(required : x)")).toBe(2);
   // A call to a generic name or a tight `key: value` adds nothing.
   expect(relevance("project(name)")).toBe(0);

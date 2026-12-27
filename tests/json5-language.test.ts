@@ -20,7 +20,8 @@ test("json5 highlights unquoted and quoted keys as attributes", () => {
   const result = highlight("{ unquoted: 1, 'single': 2, \"double\": 3 }");
 
   expect(result).toContain('<span class="hljs-attr">unquoted</span>');
-  expect(result).toContain("hljs-attr");
+  expect(result).toContain('<span class="hljs-attr">&#x27;single&#x27;</span>');
+  expect(result).toContain('<span class="hljs-attr">&quot;double&quot;</span>');
 });
 
 test("json5 highlights single- and double-quoted strings", () => {
@@ -36,7 +37,9 @@ test("json5 highlights hex, float, and signed numbers", () => {
   const result = highlight("{ a: 0xFF, b: -3.14, c: .5, d: +42 }");
 
   expect(result).toContain('<span class="hljs-number">0xFF</span>');
-  expect(result).toContain("hljs-number");
+  expect(result).toContain('<span class="hljs-number">-3.14</span>');
+  expect(result).toContain('<span class="hljs-number">.5</span>');
+  expect(result).toContain('<span class="hljs-number">+42</span>');
 });
 
 test("json5 highlights Infinity, NaN, and boolean literals", () => {

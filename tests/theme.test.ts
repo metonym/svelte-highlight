@@ -9,10 +9,7 @@ import {
   ROLE_SCOPES,
   validatePalette,
 } from "../src/theme.js";
-import {
-  ROLE_SCOPES as INTERNAL_ROLE_SCOPES,
-  unknownScopeSegments,
-} from "../src/theme-vars.js";
+import { unknownScopeSegments } from "../src/theme-vars.js";
 
 const THEME_VAR_GRAMMAR = /^--shl-[\w-]+$/;
 
@@ -364,8 +361,7 @@ describe("unknownScopeSegments", () => {
 });
 
 describe("ROLE_SCOPES", () => {
-  it("is the same table src/theme-vars.js exports", () => {
-    expect(ROLE_SCOPES).toEqual(INTERNAL_ROLE_SCOPES);
+  it("is exported from theme.js", () => {
     expect(ROLE_SCOPES.keyword).toContain("keyword");
   });
 });

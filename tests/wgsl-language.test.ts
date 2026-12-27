@@ -75,7 +75,7 @@ test("wgsl highlights newer subgroup builtin values", () => {
 test("wgsl does not highlight identifiers named after builtin functions unless called", () => {
   const result = highlight("let select = 1;");
 
-  expect(result).not.toContain('<span class="hljs-built_in">select</span>');
+  expect(result).toContain("</span> select = ");
 });
 
 test("wgsl highlights a realistic compute shader with modern builtins", () => {

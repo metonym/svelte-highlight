@@ -153,9 +153,6 @@ describe("regenerate", () => {
     // Line 13 changes: chunks 0-3 (lines 0-11) end before it.
     regenerateTo(stream, code.replace("let v13 = 13;", "let v13 = 'x';"));
     expect(stream.sealedChunks.slice(0, 4)).toEqual(before.slice(0, 4));
-    for (let i = 0; i < 4; i++) {
-      expect(stream.sealedChunks[i]).toBe(before[i] as string);
-    }
   });
 });
 

@@ -79,7 +79,6 @@ test("mojo still highlights fn names and does not treat outer as out", () => {
   expect(result).toContain('<span class="hljs-title function_">legacy</span>');
   expect(result).toContain('<span class="hljs-keyword">inout</span>');
   expect(result).toContain("outer =");
-  expect(result).not.toContain('<span class="hljs-keyword">out</span>er');
 });
 
 test("mojo highlights decorators at top level and inside a fn", () => {
@@ -138,6 +137,6 @@ test("mojo highlights lambda expressions", () => {
 test("mojo leaves names that contain where or lambda plain", () => {
   const result = highlight("var where_ = 1\nvar lambdas = where_\n");
 
-  expect(result).not.toContain('<span class="hljs-keyword">where');
-  expect(result).not.toContain('<span class="hljs-keyword">lambda');
+  expect(result).toContain("</span> where_ = <span");
+  expect(result).toContain("</span> lambdas = where_");
 });

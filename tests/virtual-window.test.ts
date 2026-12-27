@@ -38,7 +38,7 @@ describe("windowRange", () => {
     });
 
     expect(end).toBe(100);
-    expect(start).toBeLessThan(end);
+    expect(start).toBe(89);
   });
 
   it("returns an empty, clamped range for an empty document", () => {

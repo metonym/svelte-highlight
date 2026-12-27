@@ -12,18 +12,11 @@ registry.register(javascript.register);
 
 describe("UnknownLanguageError", () => {
   it("is thrown by tokenize for an unregistered language", () => {
-    expect(() => registry.tokenize("code", "not-a-real-language")).toThrow(
-      UnknownLanguageError,
+    const tokenize = () => registry.tokenize("code", "not-a-real-language");
+    expect(tokenize).toThrow(UnknownLanguageError);
+    expect(tokenize).toThrow(
+      expect.objectContaining({ language: "not-a-real-language" }),
     );
-    try {
-      registry.tokenize("code", "not-a-real-language");
-    } catch (err) {
-      expect(err).toBeInstanceOf(Error);
-      expect(err).toBeInstanceOf(UnknownLanguageError);
-      expect((err as UnknownLanguageError).language).toBe(
-        "not-a-real-language",
-      );
-    }
   });
 
   it("is thrown by highlight and tokenizeRanges, via tokenize delegation", () => {
@@ -90,13 +83,9 @@ describe("Registry contract", () => {
       "typescript",
     ]);
 
-    expect(["javascript", "typescript"]).toContain(result.language);
-    if (result.secondBest) {
-      const other =
-        result.language === "javascript" ? "typescript" : "javascript";
-      expect(result.secondBest.language).toBe(other);
-      expect(result.secondBest.relevance).toBeLessThanOrEqual(result.relevance);
-    }
+    expect(result.language).toBe("javascript");
+    expect(result.secondBest?.language).toBe("typescript");
+    expect(result.secondBest?.relevance).toBeLessThan(result.relevance);
   });
 
   it("illegal is inert on an explicit-language tokenize() call (pins the auto-detect-only behavior)", () => {
@@ -107,13 +96,11 @@ describe("Registry contract", () => {
   });
 
   it("resume() throws on an unregistered language, but doesn't validate it upfront", () => {
-    // engine.js:1440 (createSession comment): resume() reads program.states
-    // without checking `program` itself, so an unregistered name throws a
-    // lower-level error inside Tokenizer rather than UnknownLanguageError.
+    // resume() doesn't validate the name, so this isn't an UnknownLanguageError.
     const session = contractRegistry.createSession("javascript");
     const snapshot = session.snapshot();
     expect(() =>
       contractRegistry.resume("code", "not-a-language", snapshot),
-    ).toThrow();
+    ).toThrow(TypeError);
   });
 });

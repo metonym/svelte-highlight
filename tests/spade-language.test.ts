@@ -10,9 +10,13 @@ const highlight = (code: string) =>
   registry.highlight(code, { language: "spade" }).value;
 
 test("spade highlights entity/fn/pipeline as keywords", () => {
-  const result = highlight("entity blinky(clk: clock) -> bool {}");
+  const result = highlight(
+    "entity blinky(clk: clock) -> bool {}\nfn a() {}\npipeline(3) p() {}",
+  );
 
   expect(result).toContain('<span class="hljs-keyword">entity</span>');
+  expect(result).toContain('<span class="hljs-keyword">fn</span>');
+  expect(result).toContain('<span class="hljs-keyword">pipeline</span>');
 });
 
 test("spade highlights the reg(clk) binder", () => {

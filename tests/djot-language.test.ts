@@ -40,7 +40,9 @@ test("djot highlights task checkboxes and bullets", () => {
 test("djot highlights links and symbols", () => {
   const result = highlight("See the [docs](https://example.com) :smile:");
 
-  expect(result).toContain('<span class="hljs-link">');
+  expect(result).toContain(
+    '<span class="hljs-link">[docs](https://example.com)</span>',
+  );
   expect(result).toContain('<span class="hljs-symbol">:smile:</span>');
 });
 

@@ -77,7 +77,7 @@ test("tsql highlights SQL Server 2022 and error-handling functions", () => {
   expect(result).toContain('<span class="hljs-built_in">ISJSON</span>');
   expect(result).toContain('<span class="hljs-keyword">RECOMPILE</span>');
   // A column that merely shares a new keyword's name in a string is untouched.
-  expect(highlight("SELECT 'target' AS label")).not.toContain(
-    '<span class="hljs-keyword">target</span>',
+  expect(highlight("SELECT 'target' AS label")).toContain(
+    '<span class="hljs-string">&#x27;target&#x27;</span>',
   );
 });

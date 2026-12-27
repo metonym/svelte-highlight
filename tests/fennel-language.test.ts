@@ -45,8 +45,6 @@ test("fennel does not treat the colon of a method call as a keyword string", () 
   expect(result).toContain(
     '(obj:method <span class="hljs-symbol">:arg</span>)',
   );
-  expect(result).not.toContain('<span class="hljs-symbol">:read</span>');
-  expect(result).not.toContain('<span class="hljs-symbol">:method</span>');
 });
 
 test("fennel still highlights keyword strings after whitespace and delimiters", () => {

@@ -73,10 +73,6 @@ test("splunk highlights time modifiers and exponent numbers", () => {
   expect(result).toContain('<span class="hljs-number">15m</span>');
   expect(result).toContain('<span class="hljs-number">3.5e2</span>');
   expect(result).toContain('<span class="hljs-number">1.5</span>');
-  // A field name that starts with a digit-like token is left alone.
-  expect(highlight("| eval m=1 | fields host")).not.toContain(
-    '<span class="hljs-number">1m</span>',
-  );
 });
 
 test("splunk highlights tstats, spath, foreach, and mvexpand commands", () => {

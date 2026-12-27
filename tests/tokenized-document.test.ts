@@ -76,9 +76,7 @@ describe("TokenizedDocument: checkpoint/resume equivalence (corpus, exhaustive s
   for (const [name, code] of Object.entries(CUSTOM_SNIPPETS)) {
     const language = (
       languages as unknown as Record<string, LanguageType<string>>
-    )[name];
-    if (!language) continue;
-
+    )[name] as LanguageType<string>;
     const offsets = lineStartOffsets(code);
     const totalLines = offsets.length;
 
@@ -253,8 +251,7 @@ describe("TokenizedDocument: behavior", () => {
     });
     doc.setCode(generateLargeJsDocument(5000));
     doc.lineRange(0, 40);
-    expect(doc.tokenizedThrough()).toBeGreaterThanOrEqual(40);
-    expect(doc.tokenizedThrough()).toBeLessThanOrEqual(140);
+    expect(doc.tokenizedThrough()).toBe(100);
   });
 
   it("tokenizeThrough tokenizes ahead without changing lineRange output", () => {
@@ -298,14 +295,10 @@ describe("TokenizedDocument: behavior", () => {
       checkpointInterval: 50,
     });
     doc.setCode(generateLargeJsDocument(400));
-    const afterFirstWindow = (() => {
-      doc.lineRange(0, 40);
-      return doc.checkpointCount();
-    })();
+    doc.lineRange(0, 40);
+    expect(doc.checkpointCount()).toBe(2);
     doc.lineRange(200, 240);
-    expect(doc.checkpointCount()).toBeGreaterThanOrEqual(afterFirstWindow);
-    expect(afterFirstWindow).toBeGreaterThanOrEqual(2);
-    expect(doc.checkpointCount()).toBeLessThanOrEqual(10);
+    expect(doc.checkpointCount()).toBe(6);
   });
 
   it("append is equivalent to setCode(old + chunk), across chunk shapes", () => {

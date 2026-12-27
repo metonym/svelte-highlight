@@ -33,7 +33,9 @@ test("uiua highlights format strings and comments", () => {
   const result = highlight('# a comment\n&p $"Total: _" Total');
 
   expect(result).toContain('<span class="hljs-comment"># a comment</span>');
-  expect(result).toContain('<span class="hljs-string">');
+  expect(result).toContain(
+    '<span class="hljs-string">$&quot;Total: _&quot;</span>',
+  );
 });
 
 test("uiua highlights numbers", () => {

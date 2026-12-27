@@ -53,12 +53,8 @@ test("nextflow highlights channel built-ins, string interpolation, and operators
 test("nextflow does not treat a plain `process` identifier as the block anchor", () => {
   const result = highlight("def process = launch()");
 
-  expect(result).not.toContain(
-    '<span class="hljs-title function_">launch</span>',
-  );
-  expect(result).toContain("process");
-  expect(result).not.toMatch(
-    /<span class="hljs-keyword">process<\/span>\s*<span class="hljs-title function_">/,
+  expect(result).toBe(
+    '<span class="hljs-keyword">def</span> process = launch()',
   );
 });
 

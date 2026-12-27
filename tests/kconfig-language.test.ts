@@ -41,7 +41,9 @@ test("kconfig highlights help bodies as indented text", () => {
   const result = highlight("help\n  Say Y here.\nconfig LOG_LEVEL");
 
   expect(result).toContain('<span class="hljs-keyword">help</span>');
-  expect(result).toContain('<span class="hljs-comment">');
+  expect(result).toContain(
+    '<span class="hljs-comment">\n  Say Y here.\n</span>',
+  );
 });
 
 test("kconfig highlights menuconfig symbol names as titles", () => {

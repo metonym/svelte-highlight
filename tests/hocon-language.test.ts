@@ -54,9 +54,6 @@ test("hocon highlights quoted keys as attrs and leaves quoted values as strings"
   expect(result).toContain(
     '<span class="hljs-string">&quot;plain&quot;</span>',
   );
-  expect(result).not.toContain(
-    '<span class="hljs-attr">&quot;plain&quot;</span>',
-  );
 });
 
 test("hocon still matches a key followed by +=", () => {

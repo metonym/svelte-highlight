@@ -45,13 +45,15 @@ test("toml highlights strings", () => {
   expect(result).toContain(
     '<span class="hljs-string">&quot;value&quot;</span>',
   );
-  expect(result).toContain("hljs-string");
+  expect(result).toContain('<span class="hljs-string">&#x27;raw&#x27;</span>');
 });
 
 test("toml highlights numbers, hex, octal, and binary", () => {
   const result = highlight("a = 42\nb = 0x1F\nc = 0o17\nd = 0b1010\ne = 3.14");
 
-  expect(result).toContain("hljs-number");
+  for (const n of ["42", "0x1F", "0o17", "0b1010", "3.14"]) {
+    expect(result).toContain(`<span class="hljs-number">${n}</span>`);
+  }
 });
 
 test("toml highlights boolean literals", () => {
