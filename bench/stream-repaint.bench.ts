@@ -1,8 +1,12 @@
-/** HighlightStream's non-virtualized repaint loop (mirrors repaint()) and regenerate(). */
+/** HighlightStream's non-virtualized repaint loop and regenerate(). */
 import { group, task } from "ostia";
 import { extendLines } from "../src/engine.js";
+import javascript from "../src/languages/javascript.js";
 import { createCompletedHtmlBuffer } from "../src/stream-highlighted.js";
-import { computeStagedTailPreview } from "../src/stream-preview.js";
+import {
+  createStreamHighlighter,
+  SEAL_CHUNK_LINES,
+} from "../src/stream-highlighter.js";
 import { regenerate } from "../src/stream-regenerate.js";
 import {
   buildSealedChunkHtml,
@@ -13,80 +17,20 @@ import { buildRegistry, getCorpus, sizedSlice } from "./_shared.ts";
 const registry = await buildRegistry();
 const corpus = await getCorpus();
 const LANGUAGE = "javascript";
-const SEAL_CHUNK_LINES = 256;
 const CHUNK_SIZE = 24;
 const code = sizedSlice(corpus.javascript, 100_000);
 
 function streamRepaint() {
-  const session = registry.createSession(LANGUAGE);
-  let fedCode = "";
-  let finalizedPendingHtml = "";
-  let finalizedOpenScopes: string[] = [];
-  let renderedCommittedCount = 0;
-  let previewCache: Parameters<typeof computeStagedTailPreview>[0]["cache"];
-  let sealedChunks: string[] = [];
-  let sealedLineCount = 0;
-  const completedHtml = createCompletedHtmlBuffer();
-  let unsealedLines: string[] = [];
-  let tailLines: string[] = [];
-  let highlighted = "";
-
+  const stream = createStreamHighlighter();
+  let state;
   for (
     let end = CHUNK_SIZE;
     end < code.length + CHUNK_SIZE;
     end += CHUNK_SIZE
   ) {
-    const next = code.slice(0, end);
-    if (!next.startsWith(fedCode)) throw new Error("not an append");
-    if (next.length > fedCode.length) {
-      session.append(next.slice(fedCode.length));
-      fedCode = next;
-    }
-
-    const committed = session.events();
-    if (committed.length > renderedCommittedCount) {
-      const result = extendLines(
-        committed.slice(renderedCommittedCount),
-        finalizedOpenScopes,
-        finalizedPendingHtml,
-      );
-      if (result.completedLines.length > 0) {
-        completedHtml.appendLines(result.completedLines);
-        unsealedLines = unsealedLines.concat(result.completedLines);
-        while (unsealedLines.length >= SEAL_CHUNK_LINES) {
-          const chunkLines = unsealedLines.slice(0, SEAL_CHUNK_LINES);
-          sealedChunks = pushSealedChunk(
-            sealedChunks,
-            buildSealedChunkHtml(chunkLines, sealedLineCount),
-          );
-          sealedLineCount += chunkLines.length;
-          unsealedLines = unsealedLines.slice(SEAL_CHUNK_LINES);
-        }
-      }
-      finalizedPendingHtml = result.pendingHtml;
-      finalizedOpenScopes = result.openScopes;
-      renderedCommittedCount = committed.length;
-    }
-
-    const { previewLines, cache } = computeStagedTailPreview({
-      registry,
-      language: LANGUAGE,
-      session,
-      fedCode,
-      openScopes: finalizedOpenScopes,
-      pendingHtml: finalizedPendingHtml,
-      cache: previewCache,
-    });
-    previewCache = cache;
-
-    tailLines = [...unsealedLines, ...previewLines];
-    highlighted =
-      completedHtml.lineCount === 0
-        ? previewLines.join("\n")
-        : `${completedHtml.toString()}\n${previewLines.join("\n")}`;
+    state = stream.update(code.slice(0, end), javascript);
   }
-
-  return { sealedChunks, tailLines, highlighted };
+  return state;
 }
 
 group(
