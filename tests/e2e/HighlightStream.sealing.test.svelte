@@ -3,7 +3,7 @@
   import javascript from "svelte-highlight/languages/javascript";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
-  // SEAL_CHUNK_LINES is 256 (module constant in HighlightStream.svelte) -
+  // SEAL_CHUNK_LINES is 256 (in src/stream-highlighter.js) -
   // these batches are sized to land squarely inside, exactly at, and past
   // that boundary so sealing is actually exercised more than once.
   export let firstBatch = 300;
