@@ -1,3 +1,4 @@
+import type { Page } from "statius";
 import { expect, test } from "./host/ct.ts";
 import * as styles from "../../src/styles/index.js";
 import * as palettes from "../../src/themes/index.js";
@@ -86,6 +87,25 @@ import SvelteHighlight from "./SvelteHighlight.test.svelte";
 import Typewriter from "./Typewriter.test.svelte";
 
 const withoutComments = (html: string) => html.replace(/<!--.*?-->/gs, "");
+
+async function grantClipboard(page: Page, browserName: string) {
+  test.skip(
+    browserName !== "chromium",
+    "Clipboard permissions are Chromium-only",
+  );
+
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+}
+
+function expectValue(page: Page, id: string, value: string) {
+  return expect(page.getByTestId(id)).toHaveAttribute("data-value", value);
+}
+
+async function caretToEnd(page: Page) {
+  await page.locator("[contenteditable='true']").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ArrowRight");
+}
 
 test.use({ viewport: { width: 1200, height: 600 } });
 
@@ -311,12 +331,7 @@ test("CodeToolbar - CopyButton inside it copies the code", async ({
   page,
   browserName,
 }) => {
-  test.skip(
-    browserName !== "chromium",
-    "Clipboard permissions are Chromium-only",
-  );
-
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(page, browserName);
 
   await mount(CodeToolbar);
 
@@ -868,19 +883,8 @@ function collectExpectedRanges() {
   }));
 }
 
-/** The parts of the `page` fixture that `readResolvedEngine` uses. */
-type EnginePage = {
-  getByRole(
-    role: "button",
-    options: { name: string },
-  ): { click(): Promise<void> };
-  getByTestId(id: string): {
-    getAttribute(name: string): Promise<string | null>;
-  };
-};
-
 /** Clicks "read engine" and returns what `resolvedEngine()` reported. */
-async function readResolvedEngine(page: EnginePage) {
+async function readResolvedEngine(page: Page) {
   await page.getByRole("button", { name: "read engine" }).click();
   return page.getByTestId("resolved-engine").getAttribute("data-value");
 }
@@ -1025,27 +1029,11 @@ test("Highlight css-highlights engine - instances on one page use distinct names
   expect(styles).toContain(`::highlight(${second}){color:#c678dd}`);
 });
 
-/** The parts of the `page` fixture that `holdCascadeChunk` uses. */
-type RoutingPage = {
-  route(
-    url: RegExp,
-    handler: (route: {
-      request(): { url(): string };
-      continue(): Promise<void>;
-      abort(): Promise<void>;
-    }) => Promise<void>,
-  ): Promise<unknown>;
-  evaluate(
-    fn: (src: string) => Promise<unknown>,
-    arg: string,
-  ): Promise<unknown>;
-};
-
 /**
  * Holds back the resolver chunk until `release()`, so a test can act while
  * `Highlight` waits for it.
  */
-async function holdCascadeChunk(page: RoutingPage) {
+async function holdCascadeChunk(page: Page) {
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -2112,12 +2100,7 @@ test("CopyButton - copies via the native Clipboard API", async ({
   page,
   browserName,
 }) => {
-  test.skip(
-    browserName !== "chromium",
-    "Clipboard permissions are Chromium-only",
-  );
-
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(page, browserName);
 
   const component = await mount(CopyButton);
 
@@ -2209,12 +2192,7 @@ test("CopyButton - transform strips decoration before copying and calling oncopy
   page,
   browserName,
 }) => {
-  test.skip(
-    browserName !== "chromium",
-    "Clipboard permissions are Chromium-only",
-  );
-
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(page, browserName);
 
   const component = await mount(CopyButtonTransform);
 
@@ -2245,15 +2223,9 @@ test("HighlightEditable - renders an editable, highlighted block", async ({
 
   await expect(page.locator("[contenteditable='true']")).toBeVisible();
   await expect(page.locator(".hljs-keyword").first()).toHaveText("const");
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "const a = 1;",
-  );
+  await expectValue(page, "code", "const a = 1;");
   await expect(page.getByTestId("entries")).toHaveAttribute("data-value", "1");
-  await expect(page.getByTestId("can-undo")).toHaveAttribute(
-    "data-value",
-    "false",
-  );
+  await expectValue(page, "can-undo", "false");
 });
 
 test("HighlightEditable - repaints when the language prop changes without input", async ({
@@ -2277,16 +2249,10 @@ test("HighlightEditable - typing updates the bound code and fires change", async
 }) => {
   await mount(HighlightEditable);
 
-  const editor = page.locator("[contenteditable='true']");
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("ArrowRight"); // collapse caret to end
+  await caretToEnd(page);
   await page.keyboard.type(" // ok");
 
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "const a = 1; // ok",
-  );
+  await expectValue(page, "code", "const a = 1; // ok");
   await expect(page.getByTestId("changes")).not.toHaveAttribute(
     "data-value",
     "0",
@@ -2309,10 +2275,7 @@ test("HighlightEditable - preserves caret position across re-highlight", async (
 
   // Inserted at the caret (not at the start), proving the caret survives the
   // re-highlight that runs on each keystroke.
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "abXYcd",
-  );
+  await expectValue(page, "code", "abXYcd");
 });
 
 test("HighlightEditable - Enter inserts a newline and Tab inserts indent", async ({
@@ -2321,19 +2284,13 @@ test("HighlightEditable - Enter inserts a newline and Tab inserts indent", async
 }) => {
   await mount(HighlightEditable, { props: { initialCode: "a" } });
 
-  const editor = page.locator("[contenteditable='true']");
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("ArrowRight"); // caret to end
+  await caretToEnd(page);
   await page.keyboard.press("Enter");
   await page.keyboard.type("b");
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "a\nb");
 
   await page.keyboard.press("Tab");
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "a\nb  ",
-  );
+  await expectValue(page, "code", "a\nb  ");
 });
 
 test("HighlightEditable - Escape then Tab releases focus instead of indenting", async ({
@@ -2342,10 +2299,7 @@ test("HighlightEditable - Escape then Tab releases focus instead of indenting", 
 }) => {
   await mount(HighlightEditable, { props: { initialCode: "a" } });
 
-  const editor = page.locator("[contenteditable='true']");
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("ArrowRight"); // caret to end
+  await caretToEnd(page);
 
   // Plain Tab still indents.
   await page.keyboard.press("Tab");
@@ -2358,9 +2312,7 @@ test("HighlightEditable - Escape then Tab releases focus instead of indenting", 
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "a  ");
 
   // Escape then any other key clears the flag, so the next Tab indents again.
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("ArrowRight");
+  await caretToEnd(page);
   await page.keyboard.press("Escape");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Tab");
@@ -2377,10 +2329,7 @@ test("HighlightEditable - Tab and Shift+Tab indent/dedent selected lines", async
   await editor.click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Tab");
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "  a\n  b",
-  );
+  await expectValue(page, "code", "  a\n  b");
 
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Shift+Tab");
@@ -2394,30 +2343,15 @@ test("HighlightEditable - undo and redo walk the history", async ({
   await mount(HighlightEditable);
 
   await page.getByTestId("insert").click();
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "const a = 1;X",
-  );
-  await expect(page.getByTestId("can-undo")).toHaveAttribute(
-    "data-value",
-    "true",
-  );
+  await expectValue(page, "code", "const a = 1;X");
+  await expectValue(page, "can-undo", "true");
 
   await page.getByTestId("undo").click();
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "const a = 1;",
-  );
-  await expect(page.getByTestId("can-redo")).toHaveAttribute(
-    "data-value",
-    "true",
-  );
+  await expectValue(page, "code", "const a = 1;");
+  await expectValue(page, "can-redo", "true");
 
   await page.getByTestId("redo").click();
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "const a = 1;X",
-  );
+  await expectValue(page, "code", "const a = 1;X");
 });
 
 test("HighlightEditable - undo preserves caret position", async ({
@@ -2433,10 +2367,7 @@ test("HighlightEditable - undo preserves caret position", async ({
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.type("XY");
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "abXYcd",
-  );
+  await expectValue(page, "code", "abXYcd");
 
   await page.keyboard.press("ControlOrMeta+z");
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "abcd");
@@ -2452,9 +2383,7 @@ test("HighlightEditable - native undo (execCommand) routes through the custom hi
   await mount(HighlightEditable, { props: { initialCode: "ab" } });
 
   const editor = page.locator("[contenteditable='true']");
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("ArrowRight"); // collapse caret to end
+  await caretToEnd(page);
   await page.keyboard.type("X");
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "abX");
 
@@ -2468,14 +2397,8 @@ test("HighlightEditable - native undo (execCommand) routes through the custom hi
   await editor.evaluate(() => document.execCommand("undo"));
 
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "abX");
-  await expect(page.getByTestId("can-undo")).toHaveAttribute(
-    "data-value",
-    "true",
-  );
-  await expect(page.getByTestId("can-redo")).toHaveAttribute(
-    "data-value",
-    "true",
-  );
+  await expectValue(page, "can-undo", "true");
+  await expectValue(page, "can-redo", "true");
 });
 
 test("HighlightEditable - setCode and clear replace the document", async ({
@@ -2486,10 +2409,7 @@ test("HighlightEditable - setCode and clear replace the document", async ({
 
   await page.getByTestId("set-code").click();
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "xyz");
-  await expect(page.getByTestId("can-undo")).toHaveAttribute(
-    "data-value",
-    "true",
-  );
+  await expectValue(page, "can-undo", "true");
 
   await page.getByTestId("clear").click();
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "");
@@ -2524,10 +2444,7 @@ test("HighlightEditable - readonly blocks edits but keeps selection and reads wo
 
   await editor.click();
   await page.keyboard.type("XYZ");
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "const a = 1;",
-  );
+  await expectValue(page, "code", "const a = 1;");
   await expect(page.getByTestId("changes")).toHaveAttribute("data-value", "0");
 
   await page.getByTestId("insert").click();
@@ -2535,10 +2452,7 @@ test("HighlightEditable - readonly blocks edits but keeps selection and reads wo
   await page.getByTestId("outdent").click();
   await page.getByTestId("set-code").click();
   await page.getByTestId("clear").click();
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    "const a = 1;",
-  );
+  await expectValue(page, "code", "const a = 1;");
   await expect(page.getByTestId("changes")).toHaveAttribute("data-value", "0");
 
   await page.getByTestId("select-all").click();
@@ -2553,9 +2467,7 @@ test("HighlightEditable - drop inserts only the plain-text payload", async ({
   await mount(HighlightEditable, { props: { initialCode: "a" } });
 
   const editor = page.locator("[contenteditable='true']");
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("ArrowRight"); // caret to end
+  await caretToEnd(page);
 
   await editor.evaluate((el) => {
     const dataTransfer = new DataTransfer();
@@ -2696,9 +2608,7 @@ test("HighlightEditable - handles bursts of typing on a large document within bu
   await mount(HighlightEditable, { props: { initialCode: lines } });
 
   const editor = page.locator("[contenteditable='true']");
-  await editor.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("ArrowRight"); // collapse caret to the end
+  await caretToEnd(page);
 
   // Dispatched in-page (not via Playwright's per-key round trip) so the
   // measurement reflects our own repaint/caret-restore cost, not IPC
@@ -2714,10 +2624,7 @@ test("HighlightEditable - handles bursts of typing on a large document within bu
   });
 
   expect(elapsed).toBeLessThan(5000);
-  await expect(page.getByTestId("code")).toHaveAttribute(
-    "data-value",
-    `${lines}${"x".repeat(50)}`,
-  );
+  await expectValue(page, "code", `${lines}${"x".repeat(50)}`);
 });
 
 test("HighlightEditable css-highlights engine - paints tokens with no nested per-token spans", async ({
@@ -2739,13 +2646,8 @@ test("HighlightEditable css-highlights engine - paints tokens with no nested per
   await expect(editor.locator("> span")).toHaveCount(1);
   await expect(editor.locator("span span")).toHaveCount(0);
 
-  // Ranges are named by resolved style, so find the keyword by its text.
-  const keywordPainted = await page.evaluate(() =>
-    [...CSS.highlights.values()].some((highlight) =>
-      [...highlight].some((range) => range.toString() === "const"),
-    ),
-  );
-  expect(keywordPainted).toBe(true);
+  const ranges = await page.evaluate(editorRanges);
+  expect(ranges.some(([text]) => text === "const")).toBe(true);
 });
 
 test("HighlightEditable css-highlights engine - unrelated lines stay connected across edits", async ({
