@@ -99,10 +99,6 @@ export function serveHighlighter(
         const { events } = registry.tokenize(msg.code, language);
         return tokenLines(events);
       }
-      case "loadLanguage": {
-        const language = await ensureLanguage(msg.language);
-        return { language };
-      }
       case "session.create": {
         const language = await ensureLanguage(msg.language);
         sessions.set(msg.sessionId, registry.createSession(language));
