@@ -60,10 +60,8 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
   const glob = new Glob("**/*");
 
   const cssFiles: Array<{
-    file: string;
     absPath: string;
     name: string;
-    dir: string;
     moduleName: string;
     custom?: boolean;
   }> = [];
@@ -80,7 +78,7 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
       }
 
       seenNames.add(name);
-      cssFiles.push({ file, absPath, name, dir, moduleName });
+      cssFiles.push({ absPath, name, moduleName });
     }
   }
 
@@ -100,14 +98,7 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
       }
 
       seenNames.add(name);
-      cssFiles.push({
-        file,
-        absPath,
-        name,
-        dir: "custom-styles",
-        moduleName,
-        custom: true,
-      });
+      cssFiles.push({ absPath, name, moduleName, custom: true });
     }
   }
 
