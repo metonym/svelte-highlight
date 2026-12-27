@@ -1,5 +1,5 @@
 import litePreset from "cssnano-preset-lite";
-import postcss, { type AcceptedPlugin, type Plugin } from "postcss";
+import postcss, { type Plugin } from "postcss";
 import discardDuplicates from "postcss-discard-duplicates";
 import { inlineCssVars } from "postcss-inline-css-vars";
 import mergeRules from "postcss-merge-rules";
@@ -15,11 +15,8 @@ import {
  */
 const cssnanoLite = (options: Parameters<typeof litePreset>[0]) =>
   postcss(
-    litePreset(options).plugins.flatMap(
-      ([plugin, pluginOptions]): AcceptedPlugin[] =>
-        pluginOptions === false || pluginOptions?.exclude
-          ? []
-          : [plugin(pluginOptions)],
+    litePreset(options).plugins.map(([plugin, pluginOptions]) =>
+      plugin(pluginOptions),
     ),
   );
 
