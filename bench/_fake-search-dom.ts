@@ -4,7 +4,6 @@
  */
 
 const TAG_NAME = /^[a-z]+$/;
-const DATA_LINE_VALUE = /^\[data-line="(.*)"\]$/;
 
 export class FakeNode {
   parentNode: FakeElement | null = null;
@@ -25,8 +24,6 @@ export class FakeNode {
 }
 
 export class FakeText extends FakeNode {
-  readonly nodeType = 3;
-
   constructor(public data: string) {
     super();
   }
@@ -40,7 +37,6 @@ export class FakeText extends FakeNode {
 }
 
 export class FakeElement extends FakeNode {
-  readonly nodeType = 1;
   firstChild: FakeNode | null = null;
   lastChild: FakeNode | null = null;
   className = "";
@@ -65,12 +61,7 @@ export class FakeElement extends FakeNode {
   }
 
   getAttribute(name: string) {
-    if (name === "class") return this.className || null;
-    if (!name.startsWith("data-")) return null;
-    const key = name
-      .slice(5)
-      .replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
-    return this.dataset[key] ?? null;
+    return name === "data-line" ? (this.dataset.line ?? null) : null;
   }
 
   appendChild(node: FakeNode) {
@@ -125,8 +116,6 @@ export class FakeElement extends FakeNode {
     if (TAG_NAME.test(selector)) return this.localName === selector;
     if (selector === ".line") return this.className.split(" ").includes("line");
     if (selector === "[data-line]") return this.dataset.line !== undefined;
-    const value = DATA_LINE_VALUE.exec(selector)?.[1];
-    if (value !== undefined) return this.dataset.line === value;
     throw new Error(`fake DOM: unsupported selector ${selector}`);
   }
 
