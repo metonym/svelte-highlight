@@ -79,10 +79,8 @@ export function generateCss(rules) {
 }
 
 /**
- * Svelte action: counts `[data-line]` descendants (the actual rendered line
- * nodes, excluding the hidden line-height probe) and reports it via
- * `onCount`, re-measuring on every DOM mutation - hydration swapping in the
- * windowed view, and every subsequent scroll-driven repaint.
+ * Reports how many `[data-line]` rows are in the DOM, after every change.
+ * The hidden line-height probe has no `data-line`.
  * @param {HTMLElement} node
  * @param {(count: number) => void} onCount
  */

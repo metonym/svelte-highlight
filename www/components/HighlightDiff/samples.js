@@ -739,7 +739,7 @@ export const edgeCases = [
   },
 ];
 
-/** Language samples: [name, before, after]. */
+/** Language name -> [before, after]. */
 export const languageSamples = {
   python: [
     "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(10))\n",
