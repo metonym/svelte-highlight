@@ -197,10 +197,6 @@
     observer?.observe(node);
     resizer?.observe(node);
     return {
-      /** @param {string} next */
-      update(next) {
-        node.dataset.key = next;
-      },
       destroy() {
         observer?.unobserve(node);
         resizer?.unobserve(node);
