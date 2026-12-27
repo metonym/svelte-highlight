@@ -12,6 +12,19 @@ function register(hljs) {
   hljs.registerLanguage("css", cssRegister);
   hljs.registerLanguage("yaml", yamlRegister);
 
+  /**
+   * @param {string} tags
+   * @param {string} subLanguage
+   */
+  const fence = (tags, subLanguage) => ({
+    begin: new RegExp(`^(\\s*)\`\`\`(${tags})\\s*$`, "m"),
+    end: /^(\s*)```\s*$/m,
+    excludeBegin: true,
+    excludeEnd: true,
+    subLanguage,
+    relevance: 10,
+  });
+
   return {
     name: "MDX",
     aliases: ["mdx"],
@@ -50,38 +63,10 @@ function register(hljs) {
         subLanguage: "javascript",
         relevance: 100,
       },
-      {
-        begin: /^(\s*)```(javascript|js|jsx)\s*$/m,
-        end: /^(\s*)```\s*$/m,
-        excludeBegin: true,
-        excludeEnd: true,
-        subLanguage: "javascript",
-        relevance: 10,
-      },
-      {
-        begin: /^(\s*)```(typescript|ts|tsx)\s*$/m,
-        end: /^(\s*)```\s*$/m,
-        excludeBegin: true,
-        excludeEnd: true,
-        subLanguage: "typescript",
-        relevance: 10,
-      },
-      {
-        begin: /^(\s*)```(css)\s*$/m,
-        end: /^(\s*)```\s*$/m,
-        excludeBegin: true,
-        excludeEnd: true,
-        subLanguage: "css",
-        relevance: 10,
-      },
-      {
-        begin: /^(\s*)```(html)\s*$/m,
-        end: /^(\s*)```\s*$/m,
-        excludeBegin: true,
-        excludeEnd: true,
-        subLanguage: "html",
-        relevance: 10,
-      },
+      fence("javascript|js|jsx", "javascript"),
+      fence("typescript|ts|tsx", "typescript"),
+      fence("css", "css"),
+      fence("html", "html"),
       {
         begin: /^(\s*)(```)([\s\S]*?)(```)/m,
         beginScope: { 2: "string", 3: "code" },
