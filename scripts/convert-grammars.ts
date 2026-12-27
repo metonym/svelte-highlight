@@ -117,15 +117,11 @@ export async function convertGrammars() {
   const hljsSources = new Map<string, string>();
   for (const entry of entries) {
     if (entry.kind !== "hljs") continue;
-    try {
-      const path = Bun.resolveSync(
-        `highlight.js/lib/languages/${entry.name}`,
-        import.meta.dir,
-      );
-      hljsSources.set(entry.name, readFileSync(path, "utf8"));
-    } catch {
-      // Best-effort: convertLanguage warns if it needed the source.
-    }
+    const path = Bun.resolveSync(
+      `highlight.js/lib/languages/${entry.name}`,
+      import.meta.dir,
+    );
+    hljsSources.set(entry.name, readFileSync(path, "utf8"));
   }
 
   let clean = 0;
