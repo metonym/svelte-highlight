@@ -41,7 +41,6 @@
     "bivium": "0.4.0",
     "carbon-components-svelte": "^0.114.12",
     "carbon-preprocess-svelte": "^0.15.1",
-    "cssnano": "^9.9.0",
     "cssnano-preset-lite": "^6.0.11",
     "highlight.js": "11.13.0",
     "ostia": "^0.2.12",
