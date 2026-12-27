@@ -1,83 +1,32 @@
 <script>
-  /**
-   * @typedef {{
-   *   key?: string,
-   *   path: string,
-   *   oldPath?: string,
-   *   status?: "modified" | "added" | "deleted" | "renamed" | "binary",
-   *   patch?: import("./diff-edits.js").FilePatch,
-   *   before?: string,
-   *   after?: string,
-   *   language?: import("./languages").LanguageType<string>,
-   * }} DiffFile
-   */
+  /** @typedef {import("./DiffFileList.svelte.d.ts").DiffFile} DiffFile */
 
-  /**
-   * Files to show, each a parsed patch (`patch`) or two texts
-   * (`before`/`after`).
-   * @type {DiffFile[]}
-   */
-  export let files = [];
-
-  /** @type {"unified" | "split"} */
-  export let view = "unified";
-
-  /** Unchanged lines kept around each change. */
-  export let context = 3;
-
-  /** Highlight changed words inside paired lines. */
-  export let wordDiff = true;
-
-  /** Treat lines that differ only in whitespace as unchanged. */
-  export let ignoreWhitespace = false;
-
-  /** Wrap long lines instead of scrolling sideways. */
-  export let wrap = false;
-
-  /** Show accept/reject controls per change. */
-  export let review = false;
-
-  /** @type {"default" | "colorblind"} */
-  export let palette = "default";
-
-  /**
-   * Tallest a file's diff grows before it scrolls on its own, in pixels.
-   * `null` lets every file show in full.
-   * @type {number | null}
-   */
-  export let maxHeight = 640;
-
-  /**
-   * Picks a language for a path. The default loads one by file extension
-   * the first time a file mounts.
-   * @type {(path: string) => import("./languages").LanguageType<string> | Promise<import("./languages").LanguageType<string> | undefined> | undefined}
-   */
-  export let languageFor = defaultLanguageFor;
-
-  /**
-   * `"windowed"` mounts files near the viewport and unmounts far ones,
-   * keeping their height; `"lazy"` never unmounts; `"none"` mounts every
-   * file up front (for printing or browser find on short lists).
-   * @type {"windowed" | "lazy" | "none"}
-   */
-  export let windowing = "windowed";
-
-  /** How far outside the viewport a file mounts. */
-  export let rootMargin = "1500px 0px";
-
-  /**
-   * The scrolling element, if the list isn't in the page's scroll.
-   * @type {Element | null}
-   */
-  export let root = null;
-
-  /** Let readers collapse a file by clicking its header. */
-  export let collapsible = true;
-
-  import { onMount, tick } from "svelte";
+  import { tick, untrack } from "svelte";
+  import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import DiffFileListItem from "./DiffFileListItem.svelte";
   import { languageNameForPath } from "./diff-languages.js";
   import { loadLanguage } from "./load-language.js";
+
+  /** @type {import("./DiffFileList.svelte.d.ts").DiffFileListProps} */
+  const {
+    files,
+    view = "unified",
+    context = 3,
+    wordDiff = true,
+    ignoreWhitespace = false,
+    wrap = false,
+    review = false,
+    palette = "default",
+    maxHeight = 640,
+    languageFor = defaultLanguageFor,
+    windowing = "windowed",
+    rootMargin = "1500px 0px",
+    root = null,
+    collapsible = true,
+    header,
+    class: className,
+    ...rest
+  } = $props();
 
   /** @param {string} path */
   function defaultLanguageFor(path) {
@@ -97,27 +46,29 @@
   // page shows them and hydration keeps them. Windowing takes over on mount.
   const PRERENDER_HEIGHT = 1500;
 
-  /** @type {Set<string>} */
-  let mounted = initialFiles(files);
+  /** @type {SvelteSet<string>} */
+  const mounted = new SvelteSet(untrack(initialFiles));
+  // Without an IntersectionObserver, no file can wait for its turn.
+  let mountAll = $state(false);
 
-  /** @param {DiffFile[]} list */
-  function initialFiles(list) {
-    /** @type {Set<string>} */
-    const keys = new Set();
+  function initialFiles() {
+    /** @type {string[]} */
+    const keys = [];
     let top = 0;
-    for (const [index, file] of list.entries()) {
+    for (const [index, file] of files.entries()) {
       if (top >= PRERENDER_HEIGHT) break;
-      keys.add(keyOf(file, index));
+      keys.push(keyOf(file, index));
       top += estimate(file);
     }
     return keys;
   }
-  /** @type {Map<string, number>} */
-  let heights = new Map();
-  /** @type {Map<string, { additions: number, deletions: number, changes: number }>} */
-  let stats = new Map();
-  /** @type {Set<string>} */
-  let collapsed = new Set();
+
+  /** @type {SvelteMap<string, number>} */
+  const heights = new SvelteMap();
+  /** @type {SvelteMap<string, { additions: number, deletions: number, changes: number }>} */
+  const stats = new SvelteMap();
+  /** @type {SvelteSet<string>} */
+  const collapsed = new SvelteSet();
 
   /** @type {HTMLElement[]} */
   const sections = [];
@@ -141,12 +92,8 @@
     return (file.before ?? "") === (file.after ?? "");
   }
 
-  /**
-   * @param {DiffFile} file
-   * @param {string} key
-   * @param {typeof stats} known stats from mounted files
-   */
-  function statsOf(file, key, known) {
+  /** @param {DiffFile} file @param {string} key */
+  function statsOf(file, key) {
     if (file.patch) {
       return {
         additions: file.patch.additions,
@@ -154,34 +101,13 @@
         changes: file.patch.hunks.length,
       };
     }
-    return known.get(key);
+    return stats.get(key);
   }
 
   /** @param {string} key */
   function toggle(key) {
     if (!collapsible) return;
-    const next = new Set(collapsed);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    collapsed = next;
-  }
-
-  /**
-   * @param {string} key
-   * @param {{ additions: number, deletions: number, changes: number }} value
-   */
-  function setStats(key, value) {
-    const prev = stats.get(key);
-    if (
-      prev &&
-      prev.additions === value.additions &&
-      prev.deletions === value.deletions &&
-      prev.changes === value.changes
-    ) {
-      return;
-    }
-    stats.set(key, value);
-    stats = new Map(stats);
+    if (!collapsed.delete(key)) collapsed.add(key);
   }
 
   /** @type {IntersectionObserver | undefined} */
@@ -248,26 +174,17 @@
   function onIntersect(entries) {
     // Measure where the reader is before anything mounts or unmounts.
     captureAnchor();
-    let changed = false;
     for (const entry of entries) {
       const el = /** @type {HTMLElement} */ (entry.target);
       const key = el.dataset.key;
       if (key === undefined) continue;
       if (entry.isIntersecting) {
-        if (!mounted.has(key)) {
-          mounted.add(key);
-          changed = true;
-        }
+        mounted.add(key);
       } else if (windowing === "windowed" && mounted.has(key)) {
         const body = el.querySelector(".shl-diff-file-body");
         if (body) heights.set(key, body.getBoundingClientRect().height);
         mounted.delete(key);
-        changed = true;
       }
-    }
-    if (changed) {
-      mounted = new Set(mounted);
-      heights = new Map(heights);
     }
   }
 
@@ -291,10 +208,6 @@
     };
   }
 
-  $: if (windowing === "none") {
-    mounted = new Set(files.map(keyOf));
-  }
-
   /**
    * Scroll a file's header into view. The files around it mount first, so
    * they have real heights before the reader sees them.
@@ -303,16 +216,15 @@
    */
   export async function scrollToFile(index, options = { block: "start" }) {
     if (!files[index]) return;
-    const next = new Set(mounted);
+    const mountedBefore = mounted.size;
     for (
       let i = Math.max(0, index - 3);
       i <= Math.min(files.length - 1, index + 3);
       i++
     ) {
-      next.add(keyOf(/** @type {DiffFile} */ (files[i]), i));
+      mounted.add(keyOf(/** @type {DiffFile} */ (files[i]), i));
     }
-    if (next.size !== mounted.size) {
-      mounted = next;
+    if (mounted.size !== mountedBefore) {
       await tick();
       // One frame, so the new files lay out and measure their rows.
       await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -321,34 +233,35 @@
     captureAnchor();
   }
 
-  onMount(() => {
+  $effect(() => {
     if (typeof IntersectionObserver === "undefined") {
-      mounted = new Set(files.map(keyOf));
+      mountAll = true;
       return;
     }
-    observer = new IntersectionObserver(onIntersect, { root, rootMargin });
-    if (typeof ResizeObserver !== "undefined") {
-      resizer = new ResizeObserver(onResize);
-    }
+    const seen = new IntersectionObserver(onIntersect, { root, rootMargin });
+    const resized =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver(onResize);
+    observer = seen;
+    resizer = resized;
     const scroller = root ?? window;
     scroller.addEventListener("scroll", onScroll, { passive: true });
     captureAnchor();
     for (const section of sections) {
       if (!section) continue;
-      observer.observe(section);
-      resizer?.observe(section);
+      seen.observe(section);
+      resized?.observe(section);
     }
     return () => {
-      observer?.disconnect();
-      resizer?.disconnect();
+      seen.disconnect();
+      resized?.disconnect();
       scroller.removeEventListener("scroll", onScroll);
     };
   });
 
-  $: ({ class: _class, ...rest } = $$restProps);
-
-  $: options = { view, context, wordDiff, ignoreWhitespace };
-  $: viewProps = {
+  const options = $derived({ view, context, wordDiff, ignoreWhitespace });
+  const viewProps = $derived({
     wrap,
     review,
     palette,
@@ -356,7 +269,7 @@
       maxHeight === null
         ? "height: auto;"
         : `height: auto; max-height: ${maxHeight}px;`,
-  };
+  });
 
   const statusLabel = {
     modified: "Modified",
@@ -367,13 +280,10 @@
   };
 </script>
 
-<div
-  {...rest}
-  class="shl-diff-file-list shl-diff-theme {$$restProps.class ?? ''}"
->
+<div {...rest} class="shl-diff-file-list shl-diff-theme {className ?? ''}">
   {#each files as file, index (keyOf(file, index))}
     {@const key = keyOf(file, index)}
-    {@const fileStats = statsOf(file, key, stats)}
+    {@const fileStats = statsOf(file, key)}
     {@const isCollapsed = collapsed.has(key)}
     <section
       class="shl-diff-file"
@@ -382,20 +292,19 @@
       use:track={key}
       aria-label={file.path}
     >
-      <slot
-        name="header"
-        {file}
-        {index}
-        stats={fileStats}
-        collapsed={isCollapsed}
-        toggle={() => toggle(key)}
-      >
+      {#if header}{@render header({
+          file,
+          index,
+          stats: fileStats,
+          collapsed: isCollapsed,
+          toggle: () => toggle(key),
+        })}{:else}
         <button
           type="button"
           class="shl-diff-file-header"
           aria-expanded={!isCollapsed}
           disabled={!collapsible}
-          on:click={() => toggle(key)}
+          onclick={() => toggle(key)}
         >
           {#if collapsible}
             <span class="shl-diff-file-chevron" aria-hidden="true">▾</span>
@@ -415,20 +324,20 @@
             </span>
           {/if}
         </button>
-      </slot>
+      {/if}
       {#if !isCollapsed}
         {#if isEmpty(file)}
           <p class="shl-diff-file-empty">
             {file.status === "binary" ? "Binary file not shown" : "No changes"}
           </p>
-        {:else if mounted.has(key)}
+        {:else if mountAll || windowing === "none" || mounted.has(key)}
           <div class="shl-diff-file-body">
             <DiffFileListItem
               {file}
               {languageFor}
               {options}
               {viewProps}
-              onStats={(value) => setStats(key, value)}
+              onStats={(value) => stats.set(key, value)}
             />
           </div>
         {:else}

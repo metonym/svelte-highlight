@@ -1,39 +1,27 @@
 <script>
-  /**
-   * A controller from `createDiffController`.
-   * @type {import("./diff-controller.js").DiffController}
-   */
-  export let diff;
-
-  /** While streaming, keep the newest row in view. */
-  export let follow = true;
-
-  /** Show accept/reject controls per change (or fill the `actions` slot). */
-  export let review = false;
-
-  /** Wrap long lines instead of scrolling sideways. */
-  export let wrap = false;
-
-  /** @type {"default" | "colorblind"} */
-  export let palette = "default";
-
-  /** Extra rows rendered above and below the viewport. */
-  export let overscan = 10;
-
-  /** Handle n/p/e/c/v (and a/r/u with `review`) when focused. */
-  export let keyboard = true;
-
-  /**
-   * Render only the rows in view. `"auto"` virtualizes past 500 rows, so
-   * small diffs keep browser find, printing, and server rendering.
-   * @type {"auto" | boolean}
-   */
-  export let virtualize = "auto";
-
-  import { afterUpdate, onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { watchLineHeight } from "./virtual-window.js";
 
-  $: ({ class: _class, style: _style, ...rest } = $$restProps);
+  /** @type {import("./DiffView.svelte.d.ts").DiffViewProps} */
+  const {
+    diff,
+    follow = true,
+    review = false,
+    wrap = false,
+    palette = "default",
+    overscan = 10,
+    keyboard = true,
+    virtualize = "auto",
+    fold,
+    note,
+    actions,
+    class: className,
+    style,
+    onkeydown,
+    onmousedown,
+    oncopy,
+    ...rest
+  } = $props();
 
   /** @type {HTMLElement} */
   let container;
@@ -44,31 +32,35 @@
   /** @type {HTMLElement} */
   let charProbe;
   /** @type {HTMLElement | undefined} */
-  let hbarOld;
+  let hbarOld = $state.raw();
   /** @type {HTMLElement | undefined} */
-  let hbarNew;
+  let hbarNew = $state.raw();
 
-  let lineHeight = 18;
-  let charWidth = 8;
-  let codeWidth = 0;
-  let scrollTop = 0;
-  let clientHeight = 600;
-  let clientWidth = 0;
-  let scrollOld = 0;
-  let scrollNew = 0;
-  let hydrated = false;
+  let lineHeight = $state(18);
+  let charWidth = $state(8);
+  let codeWidth = $state(0);
+  let scrollTop = $state(0);
+  let clientHeight = $state(600);
+  let clientWidth = $state(0);
+  let scrollOld = $state(0);
+  let scrollNew = $state(0);
+  let hydrated = $state(false);
   let userScrolled = false;
 
   /** @type {"old" | "new" | null} */
-  let selectSide = null;
+  let selectSide = $state(null);
 
-  $: options = $diff.options();
-  $: view = options.view;
-  $: state = $diff.state();
-  $: rows = $diff.rows();
-  $: columns = $diff.columns();
-  $: decisions = $diff.decisions();
-  $: current = $diff.current();
+  // `$diff` changes on every notify. Each of these changes only when the
+  // controller returns another object.
+  const options = $derived($diff.options());
+  const view = $derived(options.view);
+  const annotations = $derived(options.annotations);
+  const snapshot = $derived($diff.state());
+  const rows = $derived($diff.rows());
+  const columns = $derived($diff.columns());
+  const stats = $derived($diff.stats());
+  const decisions = $derived($diff.decisions());
+  const current = $derived($diff.current());
 
   // --- row heights ---
   //
@@ -76,76 +68,69 @@
   // cached by row key until something that changes them does: wrapping,
   // the view, the width, notes, or a new (not just grown) document.
 
+  const settled = $derived(snapshot.streaming ? null : snapshot);
+  const wrapWidth = $derived(wrap ? clientWidth : null);
+
   /** @type {Map<string, number>} */
-  let measured = new Map();
-  let layoutVersion = 0;
-
-  function resetHeights() {
-    measured = new Map();
-    layoutVersion++;
-  }
-
-  /** @type {unknown[]} */
-  let heightDeps = [];
-  $: {
-    const next = [
-      wrap,
-      view,
-      options.annotations,
-      lineHeight,
-      state.streaming ? null : state,
-    ];
-    if (wrap) next.push(clientWidth);
-    if (next.some((v, i) => v !== heightDeps[i])) {
-      heightDeps = next;
-      resetHeights();
-    }
-  }
+  const measured = $derived.by(() => {
+    void [view, annotations, lineHeight, settled, wrapWidth];
+    return new Map();
+  });
+  // `measured` fills in place, so this counts the changes to it.
+  let layoutVersion = $state(0);
 
   /** @param {import("./diff-controller.js").ViewRow} row */
   function textLength(row) {
     const oldLen =
-      row.old === undefined ? 0 : (state.beforeLines[row.old]?.length ?? 0);
+      row.old === undefined ? 0 : (snapshot.beforeLines[row.old]?.length ?? 0);
     const newLen =
       row.new === undefined
         ? 0
         : row.kind === "incoming"
-          ? (state.partial?.length ?? 0)
-          : (state.afterLines[row.new]?.length ?? 0);
+          ? (snapshot.partial?.length ?? 0)
+          : (snapshot.afterLines[row.new]?.length ?? 0);
     if (view === "split") return Math.max(oldLen, newLen);
     return row.kind === "del" ? oldLen : newLen;
   }
 
-  /** @param {import("./diff-controller.js").ViewRow} row */
-  function estimate(row) {
-    if (row.note)
-      return (row.note.body.split("\n").length + 1) * lineHeight + 6;
-    if (!wrap || row.kind === "fold" || row.kind === "pending")
-      return lineHeight;
-    const perLine = Math.max(1, Math.floor((codeWidth || 600) / charWidth));
-    return lineHeight * Math.max(1, Math.ceil(textLength(row) / perLine));
-  }
-
-  $: offsets = (() => {
+  const offsets = $derived.by(() => {
     void layoutVersion;
-    const out = new Float64Array(rows.length + 1);
-    for (let i = 0; i < rows.length; i++) {
+    // Read once, outside the loop: a diff can have 100,000s of rows.
+    const list = rows;
+    const heights = measured;
+    const line = lineHeight;
+    const perLine = wrap
+      ? Math.max(1, Math.floor((codeWidth || 600) / charWidth))
+      : 0;
+    const out = new Float64Array(list.length + 1);
+    let top = 0;
+    for (let i = 0; i < list.length; i++) {
       const row = /** @type {import("./diff-controller.js").ViewRow} */ (
-        rows[i]
+        list[i]
       );
-      out[i + 1] =
-        /** @type {number} */ (out[i]) +
-        (measured.get(row.key) ?? estimate(row));
+      let height = heights.get(row.key);
+      if (height === undefined) {
+        if (row.note) {
+          height = (row.note.body.split("\n").length + 1) * line + 6;
+        } else if (!perLine || row.kind === "fold" || row.kind === "pending") {
+          height = line;
+        } else {
+          height = line * Math.max(1, Math.ceil(textLength(row) / perLine));
+        }
+      }
+      top += height;
+      out[i + 1] = top;
     }
     return out;
-  })();
-  $: total = /** @type {number} */ (offsets[rows.length] ?? 0);
+  });
+  const total = $derived(/** @type {number} */ (offsets[rows.length] ?? 0));
 
-  /** Last row whose top is at or above `px`. */
-  function indexAt(
-    /** @type {number} */ px,
-    /** @type {Float64Array} */ table = offsets,
-  ) {
+  /**
+   * Last row whose top is at or above `px`.
+   * @param {number} px
+   */
+  function indexAt(px) {
+    const table = offsets;
     let lo = 0;
     let hi = rows.length - 1;
     let found = 0;
@@ -161,28 +146,36 @@
     return found;
   }
 
-  $: virtualized = virtualize === "auto" ? rows.length > 500 : virtualize;
-  $: start = virtualized
-    ? Math.max(0, indexAt(scrollTop, offsets) - overscan)
-    : 0;
-  $: end = virtualized
-    ? Math.min(
-        rows.length,
-        indexAt(scrollTop + clientHeight, offsets) + 1 + overscan,
-      )
-    : rows.length;
-  $: visible = $diff.renderRows(start, end);
-  $: windowTop = /** @type {number} */ (offsets[start] ?? 0);
+  const virtualized = $derived(
+    virtualize === "auto" ? rows.length > 500 : virtualize,
+  );
+  const start = $derived(
+    virtualized ? Math.max(0, indexAt(scrollTop) - overscan) : 0,
+  );
+  const end = $derived(
+    virtualized
+      ? Math.min(rows.length, indexAt(scrollTop + clientHeight) + 1 + overscan)
+      : rows.length,
+  );
+  const visible = $derived($diff.renderRows(start, end));
+  const windowTop = $derived(/** @type {number} */ (offsets[start] ?? 0));
 
-  $: if (hydrated) {
-    void offsets;
-    diff.setViewport(indexAt(scrollTop), indexAt(scrollTop + clientHeight) + 1);
-  }
+  $effect(() => {
+    if (!hydrated) return;
+    const first = indexAt(scrollTop);
+    const last = indexAt(scrollTop + clientHeight) + 1;
+    untrack(() => diff.setViewport(first, last));
+  });
 
-  // Measure rendered rows. Growth above the first visible row shifts
-  // scrollTop by the same amount, so the content under the reader stays put.
-  afterUpdate(() => {
-    if (!windowEl || !container) return;
+  // Everything that can change a rendered row's height.
+  $effect(() => {
+    void [visible, offsets, options, columns, wrapWidth, review];
+    untrack(measureRows);
+  });
+
+  // Growth above the first visible row shifts scrollTop by the same amount,
+  // so the content under the reader stays put.
+  function measureRows() {
     const anchor = indexAt(container.scrollTop);
     let changed = false;
     let shift = 0;
@@ -207,7 +200,7 @@
     if (!changed) return;
     layoutVersion++;
     if (shift !== 0) setScrollTop(container.scrollTop + shift);
-  });
+  }
 
   /** @param {number} row @param {"start" | "center" | "third"} align */
   function scrollToRow(row, align) {
@@ -237,7 +230,7 @@
   let frame;
   function onScroll() {
     if (
-      state.streaming &&
+      snapshot.streaming &&
       container &&
       Math.abs(container.scrollTop - ownScrollTop) > 1
     ) {
@@ -246,8 +239,7 @@
       if (ownScrollTop > max + 1) ownScrollTop = container.scrollTop;
       else userScrolled = true;
     }
-    if (frame !== undefined) return;
-    frame = requestAnimationFrame(() => {
+    frame ??= requestAnimationFrame(() => {
       frame = undefined;
       if (container) scrollTop = container.scrollTop;
     });
@@ -274,8 +266,14 @@
     bar.scrollLeft += dx;
   }
 
+  /** @param {KeyboardEvent & { currentTarget: EventTarget & HTMLElement }} event */
+  function handleKeydown(event) {
+    runShortcut(event);
+    onkeydown?.(event);
+  }
+
   /** @param {KeyboardEvent} event */
-  function onKeydown(event) {
+  function runShortcut(event) {
     if (!keyboard || event.metaKey || event.ctrlKey || event.altKey) return;
     if (
       /** @type {HTMLElement} */ (event.target).closest(
@@ -300,13 +298,14 @@
     event.preventDefault();
   }
 
-  /** @param {MouseEvent} event */
-  function onMousedown(event) {
+  /** @param {MouseEvent & { currentTarget: EventTarget & HTMLElement }} event */
+  function handleMousedown(event) {
     const side = /** @type {HTMLElement} */ (event.target)
       .closest?.("[data-side]")
       ?.getAttribute("data-side");
     selectSide =
       view === "split" && (side === "old" || side === "new") ? side : null;
+    onmousedown?.(event);
   }
 
   // --- copy ---
@@ -318,7 +317,7 @@
    * carriage returns survive.
    * @param {ClipboardEvent} event
    */
-  function onCopy(event) {
+  function copySelection(event) {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed)
       return;
@@ -364,10 +363,10 @@
       if (!startsInside && !endsInside) {
         const source =
           side === "old"
-            ? state.beforeLines[index]
+            ? snapshot.beforeLines[index]
             : row.kind === "incoming"
-              ? state.partial
-              : state.afterLines[index];
+              ? snapshot.partial
+              : snapshot.afterLines[index];
         lines.push(source ?? "");
         continue;
       }
@@ -381,13 +380,29 @@
     event.preventDefault();
   }
 
-  // Follow the streaming frontier unless the reader scrolled away.
+  /** @param {ClipboardEvent & { currentTarget: EventTarget & HTMLElement }} event */
+  function handleCopy(event) {
+    copySelection(event);
+    oncopy?.(event);
+  }
+
+  // Each stream follows its frontier until the reader scrolls away.
+  const streaming = $derived(snapshot.streaming);
+  $effect(() => {
+    void streaming;
+    userScrolled = false;
+  });
+  $effect(() => {
+    void rows;
+    untrack(followFrontier);
+  });
+
   let followQueued = false;
   function followFrontier() {
     if (
       followQueued ||
       !hydrated ||
-      !state.streaming ||
+      !snapshot.streaming ||
       !follow ||
       userScrolled
     )
@@ -410,8 +425,6 @@
         setScrollTop(target);
     });
   }
-  $: if (rows) followFrontier();
-  $: if (!state.streaming) userScrolled = false;
 
   /** @param {import("./diff-controller.js").ViewRow} row */
   function rowLabel(row) {
@@ -446,6 +459,9 @@
       : `height: ${height}px;`;
   }
 
+  $effect(() => diff.on("reveal", ({ row, align }) => scrollToRow(row, align)));
+
+  // Last, so the effects above run again once the container is measured.
   onMount(() => {
     watchLineHeight(
       () => probe,
@@ -466,41 +482,36 @@
       clientWidth = container.clientWidth;
     });
     observer.observe(container);
-    const offReveal = diff.on("reveal", ({ row, align }) =>
-      scrollToRow(row, align),
-    );
     return () => {
       observer.disconnect();
-      offReveal();
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
   });
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <section
-  class="shl-diff shl-diff-theme {_class ?? ''}"
+  class="shl-diff shl-diff-theme {className ?? ''}"
   class:shl-diff-split={view === "split"}
   class:shl-diff-colorblind={palette === "colorblind"}
-  class:shl-diff-streaming={state.streaming}
+  class:shl-diff-streaming={snapshot.streaming}
   class:shl-diff-wrap={wrap}
   data-select={selectSide}
-  aria-label="Diff: {$diff.stats().additions} additions, {$diff.stats()
-    .deletions} deletions"
+  aria-label="Diff: {stats.additions} additions, {stats.deletions} deletions"
   tabindex="0"
   {...rest}
-  style="--shl-diff-gutter: {columns.gutter}ch; --shl-diff-line: {lineHeight}px; tab-size: {options.tabSize}; {_style ??
+  style="--shl-diff-gutter: {columns.gutter}ch; --shl-diff-line: {lineHeight}px; tab-size: {options.tabSize}; {style ??
     ''}"
-  on:keydown={onKeydown}
-  on:mousedown={onMousedown}
-  on:copy={onCopy}
+  onkeydown={handleKeydown}
+  onmousedown={handleMousedown}
+  oncopy={handleCopy}
 >
   <div class="shl-diff-frame hljs">
     <div
       class="shl-diff-body"
       bind:this={container}
-      on:scroll={onScroll}
-      on:wheel={onWheel}
+      onscroll={onScroll}
+      onwheel={onWheel}
       role="table"
       aria-rowcount={rows.length}
     >
@@ -541,12 +552,11 @@
             >
               {#if row.kind === "fold" && row.fold}
                 <span class="shl-diff-fold-cell" role="cell">
-                  <slot
-                    name="fold"
-                    fold={row.fold}
-                    count={row.count}
-                    toggle={() => diff.toggleFold(row.key)}
-                  >
+                  {#if fold}{@render fold({
+                      fold: row.fold,
+                      count: row.count,
+                      toggle: () => diff.toggleFold(row.key),
+                    })}{:else}
                     {#if row.fold.unknown}
                       <span class="shl-diff-fold-label">
                         <span class="shl-diff-fold-icon" aria-hidden="true"
@@ -559,7 +569,7 @@
                       <button
                         type="button"
                         class="shl-diff-fold-label"
-                        on:click={() => diff.toggleFold(row.key)}
+                        onclick={() => diff.toggleFold(row.key)}
                       >
                         <span class="shl-diff-fold-icon" aria-hidden="true"
                           >↕</span
@@ -568,7 +578,7 @@
                         <span class="shl-diff-hunk">{row.fold.header}</span>
                       </button>
                     {/if}
-                  </slot>
+                  {/if}
                 </span>
               {:else if row.kind === "pending"}
                 <span class="shl-diff-fold-label" role="cell">
@@ -577,7 +587,7 @@
                 </span>
               {:else if row.note}
                 <div class="shl-diff-note-slot" role="cell">
-                  <slot name="note" note={row.note}>
+                  {#if note}{@render note({ note: row.note })}{:else}
                     <div
                       class="shl-diff-note-card shl-diff-note-{row.note.tone ??
                         'info'}"
@@ -587,7 +597,7 @@
                       {/if}
                       <span>{row.note.body}</span>
                     </div>
-                  </slot>
+                  {/if}
                 </div>
               {:else if view === "split"}
                 <span class="shl-diff-num" aria-hidden="true"
@@ -672,22 +682,19 @@
                   {/if}</span
                 >
               {/if}
-              {#if row.first && row.change !== undefined && (review || $$slots.actions)}
+              {#if row.first && row.change !== undefined && (review || actions)}
                 {@const change = row.change}
                 <span class="shl-diff-actions" role="cell">
-                  <slot
-                    name="actions"
-                    {change}
-                    {decision}
-                    decide={(
-                      /** @type {"accepted" | "rejected" | undefined} */ d,
-                    ) => diff.decide(change, d)}
-                  >
+                  {#if actions}{@render actions({
+                      change,
+                      decision,
+                      decide: (d) => diff.decide(change, d),
+                    })}{:else}
                     {#if decision}
                       <span class="shl-diff-decision">{decision}</span>
                       <button
                         type="button"
-                        on:click={() => diff.decide(change, undefined)}
+                        onclick={() => diff.decide(change, undefined)}
                       >
                         Undo
                       </button>
@@ -695,19 +702,19 @@
                       <button
                         type="button"
                         class="shl-diff-accept"
-                        on:click={() => diff.decide(change, "accepted")}
+                        onclick={() => diff.decide(change, "accepted")}
                       >
                         Accept
                       </button>
                       <button
                         type="button"
                         class="shl-diff-reject"
-                        on:click={() => diff.decide(change, "rejected")}
+                        onclick={() => diff.decide(change, "rejected")}
                       >
                         Reject
                       </button>
                     {/if}
-                  </slot>
+                  {/if}
                 </span>
               {/if}
             </div>
@@ -722,7 +729,7 @@
           <div
             class="shl-diff-hbar"
             bind:this={hbarOld}
-            on:scroll={() => (scrollOld = hbarOld?.scrollLeft ?? 0)}
+            onscroll={() => (scrollOld = hbarOld?.scrollLeft ?? 0)}
           >
             <div
               style="width: {(columns.old + 2) * charWidth}px; height: 1px;"
@@ -732,7 +739,7 @@
           <div
             class="shl-diff-hbar"
             bind:this={hbarNew}
-            on:scroll={() => (scrollNew = hbarNew?.scrollLeft ?? 0)}
+            onscroll={() => (scrollNew = hbarNew?.scrollLeft ?? 0)}
           >
             <div
               style="width: {(columns.new + 2) * charWidth}px; height: 1px;"
@@ -743,7 +750,7 @@
           <div
             class="shl-diff-hbar"
             bind:this={hbarNew}
-            on:scroll={() => (scrollNew = hbarNew?.scrollLeft ?? 0)}
+            onscroll={() => (scrollNew = hbarNew?.scrollLeft ?? 0)}
           >
             <div
               style="width: {(Math.max(columns.old, columns.new) + 2) *

@@ -1,11 +1,14 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { diffStats } from "./diff";
 import type { Annotation, DiffController, DiffEvents } from "./diff-controller";
 import type { FilePatch } from "./diff-edits";
 import type { LanguageType } from "./languages";
 
-export type HighlightDiffProps = HTMLAttributes<HTMLDivElement> & {
+export type HighlightDiffProps = Omit<
+  HTMLAttributes<HTMLElement>,
+  "children"
+> & {
   /** Original text. @default "" */
   before?: string;
 
@@ -27,7 +30,7 @@ export type HighlightDiffProps = HTMLAttributes<HTMLDivElement> & {
   language: LanguageType<string>;
 
   /** Supports `bind:view` (the v key toggles it). @default "unified" */
-  view?: "unified" | "split";
+  view?: "unified" | "split" | undefined;
 
   /** Unchanged lines kept around each change. @default 3 */
   context?: number;
@@ -74,29 +77,27 @@ export type HighlightDiffProps = HTMLAttributes<HTMLDivElement> & {
 
   /** Spaces per tab. @default 4 */
   tabSize?: number;
+
+  /** Called when the counts change. */
+  onstats?: ((stats: ReturnType<typeof diffStats>) => void) | undefined;
+
+  /** Called when the reader moves to a change. */
+  onnavigate?: ((detail: DiffEvents["navigate"]) => void) | undefined;
+
+  /** Called on every accept/reject, with the resulting text. */
+  onreview?: ((detail: DiffEvents["review"]) => void) | undefined;
 };
 
-export type HighlightDiffEvents = {
-  /** Fired when the counts change. */
-  stats: CustomEvent<ReturnType<typeof diffStats>>;
-  navigate: CustomEvent<DiffEvents["navigate"]>;
-  /** Fired on every accept/reject, with the resulting text. */
-  review: CustomEvent<DiffEvents["review"]>;
-};
-
-export default class HighlightDiff extends SvelteComponentTyped<
+declare const HighlightDiff: Component<
   HighlightDiffProps,
-  HighlightDiffEvents,
-  Record<string, never>
-> {
-  /** The controller, for composing with `DiffView`, `DiffMinimap`, `DiffStats`. */
-  diff: DiffController;
-  nextChange(): DiffEvents["navigate"] | undefined;
-  prevChange(): DiffEvents["navigate"] | undefined;
-  expandAll(): void;
-  collapseAll(): void;
-  decideAll(decision: "accepted" | "rejected"): void;
-  /** The text with rejected changes reverted. */
-  getResult(): string;
-  getPatch(paths?: { oldPath?: string; newPath?: string }): string;
-}
+  {
+    /**
+     * The controller, e.g. for `diff.nextChange()` or `diff.result()`, and
+     * for composing with `DiffView`, `DiffMinimap` and `DiffStats`.
+     */
+    readonly diff: DiffController;
+  },
+  "view"
+>;
+type HighlightDiff = ReturnType<typeof HighlightDiff>;
+export default HighlightDiff;

@@ -67,8 +67,8 @@
   {virtualize}
   bind:view
   style="height: 300px"
-  on:review={(e) => (reviewText = e.detail.text)}
-  on:navigate={(e) => (navigate = `${e.detail.index + 1}/${e.detail.count}`)}
+  onreview={(e) => (reviewText = e.text)}
+  onnavigate={(e) => (navigate = `${e.index + 1}/${e.count}`)}
 />
 <div data-testid="view">{view}</div>
 <div data-testid="navigate">{navigate}</div>

@@ -38,22 +38,17 @@
 
 {#if customHeader}
   <DiffFileList bind:this={list} {files} {windowing} data-testid="list">
-    <div
-      slot="header"
-      let:file
-      let:stats
-      let:toggle
-      let:collapsed
-      class="custom-header"
-    >
-      <button type="button" data-testid="custom-toggle" on:click={toggle}>
-        {collapsed ? "show" : "hide"}
-      </button>
-      <span data-testid="custom-path">{file.path}</span>
-      <span data-testid="custom-stats"
-        >{stats ? `+${stats.additions}` : "?"}</span
-      >
-    </div>
+    {#snippet header({ file, stats, toggle, collapsed })}
+      <div class="custom-header">
+        <button type="button" data-testid="custom-toggle" on:click={toggle}>
+          {collapsed ? "show" : "hide"}
+        </button>
+        <span data-testid="custom-path">{file.path}</span>
+        <span data-testid="custom-stats"
+          >{stats ? `+${stats.additions}` : "?"}</span
+        >
+      </div>
+    {/snippet}
   </DiffFileList>
 {:else}
   <DiffFileList

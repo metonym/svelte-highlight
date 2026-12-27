@@ -26,7 +26,7 @@
     ["Composition: FileTabs + DiffView + DiffStats", Composition],
     ["Highlighting stays correct across hunks", CrossHunk],
     ["Moves and whitespace", MovesWhitespace],
-    ["Review annotations (custom slots)", Annotations],
+    ["Review annotations (custom snippets)", Annotations],
     ["Large file", LargeFile],
     ["Large pull request: hundreds of files on one page", LargePr],
     ["Languages", Languages],

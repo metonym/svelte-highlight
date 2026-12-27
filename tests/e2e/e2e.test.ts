@@ -14,7 +14,7 @@ import CopyButton from "./CopyButton.test.svelte";
 import CopyButtonTransform from "./CopyButton.transform.test.svelte";
 import CreateEditor from "./createEditor.test.svelte";
 import DiffFileList from "./DiffFileList.test.svelte";
-import DiffViewSlots from "./DiffView.slots.test.svelte";
+import DiffViewSnippets from "./DiffView.snippets.test.svelte";
 import FileTabs from "./FileTabs.test.svelte";
 import HighlightCssHighlightsColors from "./Highlight.cssHighlights.colors.test.svelte";
 import HighlightCssHighlightsLazy from "./Highlight.cssHighlights.lazy.test.svelte";
@@ -4524,7 +4524,7 @@ test("DiffView - measures its line height on mount", async ({
   await page.addStyleTag({
     content: ".shl-diff-row { line-height: 30px !important; }",
   });
-  await mount(DiffViewSlots);
+  await mount(DiffViewSnippets);
 
   const view = page.getByTestId("view");
   await expect
@@ -4537,11 +4537,11 @@ test("DiffView - measures its line height on mount", async ({
   expect(errors).toEqual([]);
 });
 
-test("DiffView - fills note and actions slots, with stats and a minimap", async ({
+test("DiffView - renders note and actions snippets, with stats and a minimap", async ({
   mount,
   page,
 }) => {
-  await mount(DiffViewSlots);
+  await mount(DiffViewSnippets);
 
   await expect(page.getByTestId("stats")).toContainText("+2");
   await expect(page.getByTestId("stats")).toContainText("2 changes");
@@ -4795,7 +4795,7 @@ test("DiffFileList - keeps content still while scrolling up from a far jump", as
   expect(checks).toBeGreaterThan(5);
 });
 
-test("DiffFileList - collapses files and fills the header slot", async ({
+test("DiffFileList - collapses files and renders the header snippet", async ({
   mount,
   page,
 }) => {

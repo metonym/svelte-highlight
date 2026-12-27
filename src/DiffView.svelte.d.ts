@@ -1,9 +1,21 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { Row } from "./diff";
 import type { Annotation, DiffController } from "./diff-controller";
 
-export type DiffViewProps = HTMLAttributes<HTMLElement> & {
+export interface DiffFoldProps {
+  fold: NonNullable<Row["fold"]>;
+  count: number | undefined;
+  toggle: () => void;
+}
+
+export interface DiffActionsProps {
+  change: number;
+  decision: "accepted" | "rejected" | undefined;
+  decide: (decision: "accepted" | "rejected" | undefined) => void;
+}
+
+export type DiffViewProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** A controller from `createDiffController`. */
   diff: DiffController;
 
@@ -14,8 +26,8 @@ export type DiffViewProps = HTMLAttributes<HTMLElement> & {
   follow?: boolean;
 
   /**
-   * Show accept/reject buttons on each change. Filling the `actions` slot
-   * shows it without this.
+   * Show accept/reject buttons on each change. An `actions` snippet
+   * shows without this.
    * @default false
    */
   review?: boolean;
@@ -50,27 +62,17 @@ export type DiffViewProps = HTMLAttributes<HTMLElement> & {
    * @default "auto"
    */
   virtualize?: "auto" | boolean;
-};
 
-export type DiffViewSlots = {
   /** Replaces a fold row. */
-  fold: {
-    fold: NonNullable<Row["fold"]>;
-    count: number | undefined;
-    toggle: () => void;
-  };
+  fold?: Snippet<[props: DiffFoldProps]> | undefined;
+
   /** Replaces an annotation card. The row grows to fit it. */
-  note: { note: Annotation };
+  note?: Snippet<[props: { note: Annotation }]> | undefined;
+
   /** Controls shown on the first row of each change. */
-  actions: {
-    change: number;
-    decision: "accepted" | "rejected" | undefined;
-    decide: (decision: "accepted" | "rejected" | undefined) => void;
-  };
+  actions?: Snippet<[props: DiffActionsProps]> | undefined;
 };
 
-export default class DiffView extends SvelteComponentTyped<
-  DiffViewProps,
-  Record<string, never>,
-  DiffViewSlots
-> {}
+declare const DiffView: Component<DiffViewProps>;
+type DiffView = ReturnType<typeof DiffView>;
+export default DiffView;

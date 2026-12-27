@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { FilePatch } from "./diff-edits";
 import type { LanguageType } from "./languages";
@@ -18,7 +18,19 @@ export interface DiffFile {
   language?: LanguageType<string>;
 }
 
-export type DiffFileListProps = HTMLAttributes<HTMLDivElement> & {
+export interface DiffFileHeaderProps {
+  file: DiffFile;
+  index: number;
+  /** From the patch, or once the file has mounted. */
+  stats: { additions: number; deletions: number; changes: number } | undefined;
+  collapsed: boolean;
+  toggle: () => void;
+}
+
+export type DiffFileListProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children"
+> & {
   files: DiffFile[];
   /** @default "unified" */
   view?: "unified" | "split";
@@ -69,26 +81,17 @@ export type DiffFileListProps = HTMLAttributes<HTMLDivElement> & {
 
   /** Collapse a file by clicking its header. @default true */
   collapsible?: boolean;
-};
 
-export type DiffFileListSlots = {
   /** Replaces a file's header. */
-  header: {
-    file: DiffFile;
-    index: number;
-    /** From the patch, or once the file has mounted. */
-    stats:
-      { additions: number; deletions: number; changes: number } | undefined;
-    collapsed: boolean;
-    toggle: () => void;
-  };
+  header?: Snippet<[props: DiffFileHeaderProps]> | undefined;
 };
 
-export default class DiffFileList extends SvelteComponentTyped<
+declare const DiffFileList: Component<
   DiffFileListProps,
-  Record<string, never>,
-  DiffFileListSlots
-> {
-  /** Scroll a file's header into view, mounting it first. */
-  scrollToFile(index: number, options?: ScrollIntoViewOptions): Promise<void>;
-}
+  {
+    /** Scroll a file's header into view, mounting it first. */
+    scrollToFile(index: number, options?: ScrollIntoViewOptions): Promise<void>;
+  }
+>;
+type DiffFileList = ReturnType<typeof DiffFileList>;
+export default DiffFileList;

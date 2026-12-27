@@ -1,53 +1,57 @@
 <script>
   // One mounted file of a DiffFileList. Internal.
 
-  /** @type {import("./DiffFileList.svelte").DiffFile} */
-  export let file;
-
-  /** @type {(path: string) => import("./languages").LanguageType<string> | Promise<import("./languages").LanguageType<string> | undefined> | undefined} */
-  export let languageFor;
-
-  /** @type {Partial<import("./diff-controller.js").DiffControllerOptions>} */
-  export let options = {};
-
-  /** @type {Omit<import("./DiffView.svelte").DiffViewProps, "diff">} */
-  export let viewProps = {};
-
-  /** @type {(stats: { additions: number, deletions: number, changes: number }) => void} */
-  export let onStats = () => {};
-
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import DiffView from "./DiffView.svelte";
   import { createDiffController } from "./diff-controller.js";
 
-  const diff = createDiffController(options);
+  /**
+   * @type {{
+   *   file: import("./DiffFileList.svelte.d.ts").DiffFile,
+   *   languageFor: NonNullable<import("./DiffFileList.svelte.d.ts").DiffFileListProps["languageFor"]>,
+   *   options: Partial<import("./diff-controller.js").DiffControllerOptions>,
+   *   viewProps: Omit<import("./DiffView.svelte.d.ts").DiffViewProps, "diff">,
+   *   onStats: (stats: { additions: number, deletions: number, changes: number }) => void,
+   * }}
+   */
+  const { file, languageFor, options, viewProps, onStats } = $props();
 
-  $: diff.setOptions(options);
-  $: if (file.patch) diff.setPatch(file.patch);
-  else diff.update(file.before ?? "", file.after ?? "");
-  $: onStats($diff.stats());
+  const diff = createDiffController();
 
-  // A language given directly applies now, so a server-rendered diff is
-  // highlighted; a promise resolves after mount.
-  const pick = file.language ?? languageFor(file.path);
-  if (
-    pick &&
-    typeof (/** @type {{ then?: unknown }} */ (pick).then) !== "function"
-  ) {
-    diff.setOptions({
-      language: /** @type {import("./languages").LanguageType<string>} */ (
-        pick
-      ),
+  function syncController() {
+    const next = options;
+    const { patch, before = "", after = "" } = file;
+    untrack(() => {
+      diff.setOptions(next);
+      if (patch) diff.setPatch(patch);
+      else diff.update(before, after);
     });
   }
 
+  // A language given directly applies now, so a server-rendered diff is
+  // highlighted. A promise resolves after mount.
+  const picked = untrack(() => file.language ?? languageFor(file.path));
+  if (picked && !("then" in picked)) diff.setOptions({ language: picked });
+
+  // The direct call is for the server, which doesn't run effects.
+  syncController();
+  $effect.pre(syncController);
+
+  const { additions, deletions, changes } = $derived($diff.stats());
+  $effect(() => {
+    const stats = { additions, deletions, changes };
+    untrack(() => onStats(stats));
+  });
+
   onMount(() => {
+    if (!picked || !("then" in picked)) return;
     let alive = true;
-    Promise.resolve(pick)
-      .then((language) => {
+    picked.then(
+      (language) => {
         if (alive && language) diff.setOptions({ language });
-      })
-      .catch(() => {});
+      },
+      () => {},
+    );
     return () => {
       alive = false;
     };

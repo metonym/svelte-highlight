@@ -26,16 +26,18 @@
 <DiffStats {diff} data-testid="stats" />
 <div style="display: flex">
   <DiffView {diff} data-testid="view" style="height: 240px; flex: 1">
-    <div slot="note" let:note data-testid="note">{note.body}</div>
-    <button
-      type="button"
-      slot="actions"
-      let:change
-      data-testid="action"
-      on:click={() => (clicked = change)}
-    >
-      act {change}
-    </button>
+    {#snippet note({ note })}
+      <div data-testid="note">{note.body}</div>
+    {/snippet}
+    {#snippet actions({ change })}
+      <button
+        type="button"
+        data-testid="action"
+        on:click={() => (clicked = change)}
+      >
+        act {change}
+      </button>
+    {/snippet}
   </DiffView>
   <DiffMinimap {diff} data-testid="minimap" style="height: 240px" />
 </div>
