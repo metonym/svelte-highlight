@@ -1,5 +1,3 @@
-// Longest first so a shorter alternative (e.g. "link") can't win before a
-// longer one that shares its prefix (e.g. "link-goto") gets a chance to match.
 const HARLOWE_MACROS =
   "link-goto|link-reveal|link-repeat|link|elseif|else|unless|if|set|put|print|display|goto|go-to|either|random|datanames|cond";
 

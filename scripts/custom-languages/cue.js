@@ -38,7 +38,6 @@ function register(hljs) {
     ],
   };
 
-  // Bottom (`_|_`) must be tried before OPERATOR claims its `|`.
   const BOTTOM = {
     className: "literal",
     begin: /_\|_/,

@@ -23,10 +23,9 @@ function register() {
     beginScope: { 1: "keyword", 3: "title.function" },
   };
 
-  // `relation viewer: user | user:*` and `permission view = viewer + editor`
-  // -- the keyword itself is handled by the plain keyword table; this only
-  // tags the declared name, at relevance 0 so it doesn't steal detection
-  // (the name is an ordinary identifier, not a distinctive anchor).
+  // `relation viewer: user | user:*` and `permission view = viewer + editor`.
+  // Relevance 0: the name is an ordinary identifier and shouldn't steal
+  // detection.
   const DECLARED_NAME = {
     begin: [/\b(?:relation|permission)\b/, /\s+/, /[a-zA-Z_]\w*/],
     beginScope: { 1: "keyword", 3: "attr" },

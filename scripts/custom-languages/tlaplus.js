@@ -38,8 +38,7 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // Longest first: `<=>` before `=>`; `::=`/`==` before a bare `=`; `|->`
-  // before `->`.
+  // `=>` and `==` before a bare `=`.
   const OPERATOR = {
     className: "operator",
     begin:

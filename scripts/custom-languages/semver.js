@@ -6,10 +6,6 @@ function register() {
     relevance: 0,
   };
 
-  // Must be checked before a bare "-" range separator: this only matches
-  // when the character right after "-" is alphanumeric (immediately
-  // attached to the preceding version, no space), which a range separator
-  // never is.
   const PRERELEASE = {
     className: "symbol",
     begin: /-[0-9A-Za-z][0-9A-Za-z.-]*/,
@@ -25,9 +21,7 @@ function register() {
     relevance: 0,
   };
 
-  // Longer alternatives (">=", "<=", "||") must precede their single-char
-  // prefixes so the alternation matches the full operator, not just ">"
-  // or "<" with a trailing "=" left over.
+  // `>=` and `<=` before `>` and `<`.
   const COMPARATOR = {
     className: "operator",
     begin: /\^|~|>=|<=|\|\||>|<|=/,

@@ -6,7 +6,7 @@ function register(hljs) {
   hljs.registerLanguage("bash", bashRegister);
   hljs.registerLanguage("dockerfile", dockerfileRegister);
 
-  // Multi-word Earthly commands first so `SAVE` is not left as leftover text.
+  // `ELSE IF` before `ELSE`.
   const EARTHLY_COMMAND = {
     className: "keyword",
     begin:

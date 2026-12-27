@@ -53,7 +53,7 @@ function register(hljs) {
     `(?:${MLIR_DIALECTS.join("|")})(?:\\.[A-Za-z_][\\w$]*)+`,
   );
 
-  // `%0`, `%arg0`, `%x#1`, `%results:2`.
+  // `%0`, `%arg0`, `%x#1`.
   const VALUE = {
     scope: "variable",
     begin: /%[\w$.-]+(?:#\d+)?/,

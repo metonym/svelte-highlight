@@ -15,8 +15,7 @@ function register(hljs) {
     ],
   };
 
-  // `primary key` and `not null` are two words. Longer forms first so
-  // `null` does not consume the second half of `not null`.
+  // `primary key` and `not null` are two words.
   const SETTING = {
     className: "meta",
     begin:
