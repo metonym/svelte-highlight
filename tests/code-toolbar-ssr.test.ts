@@ -1,35 +1,11 @@
 // @depends-on src/CodeToolbar.svelte
-import fs from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { compile } from "svelte/compiler";
 import { render } from "svelte/server";
+import "./svelte-server.ts";
 
-const componentPath = path.join(import.meta.dir, "../src/CodeToolbar.svelte");
-
-async function compileForServer() {
-  const source = fs.readFileSync(componentPath, "utf-8");
-  const { js } = compile(source, {
-    generate: "server",
-    filename: "CodeToolbar.svelte",
-  });
-
-  const outPath = path.join(
-    import.meta.dir,
-    "../src/.tmp-code-toolbar.server.js",
-  );
-  fs.writeFileSync(outPath, js.code);
-  try {
-    return await import(pathToFileURL(outPath).href);
-  } finally {
-    fs.unlinkSync(outPath);
-  }
-}
+const { default: CodeToolbar } = await import("../src/CodeToolbar.svelte");
 
 describe("CodeToolbar SSR", () => {
-  it("renders the language badge and title, with no aria-label when label is unset", async () => {
-    const { default: CodeToolbar } = await compileForServer();
-
+  it("renders the language badge and title, with no aria-label when label is unset", () => {
     const { body } = render(CodeToolbar, {
       props: { languageName: "typescript", title: "app.ts" },
     });
@@ -44,9 +20,7 @@ describe("CodeToolbar SSR", () => {
     expect(body).not.toContain("aria-label");
   });
 
-  it("renders aria-label when label is set", async () => {
-    const { default: CodeToolbar } = await compileForServer();
-
+  it("renders aria-label when label is set", () => {
     const { body } = render(CodeToolbar, {
       props: { label: "Code actions" },
     });
@@ -54,9 +28,7 @@ describe("CodeToolbar SSR", () => {
     expect(body).toContain('aria-label="Code actions"');
   });
 
-  it("omits the sticky class when sticky is false", async () => {
-    const { default: CodeToolbar } = await compileForServer();
-
+  it("omits the sticky class when sticky is false", () => {
     const { body } = render(CodeToolbar, {
       props: { sticky: false },
     });
@@ -64,9 +36,7 @@ describe("CodeToolbar SSR", () => {
     expect(body).toMatch(/class="shl-toolbar hljs svelte-[\w-]+"/);
   });
 
-  it("keeps its own classes when the caller passes class", async () => {
-    const { default: CodeToolbar } = await compileForServer();
-
+  it("keeps its own classes when the caller passes class", () => {
     const { body } = render(CodeToolbar, {
       props: { class: "mine", sticky: false },
     });
