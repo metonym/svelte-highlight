@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.0.0](https://github.com/metonym/svelte-highlight/releases/tag/v8.0.0) - 2026-12-26
+
+The components are written in Svelte 5 runes. See [MIGRATION.md](https://github.com/metonym/svelte-highlight/blob/v8.0.0/MIGRATION.md) to upgrade from version 7.
+
+**Breaking Changes**
+
+- require Svelte 5.26 or later, now declared as an optional peer dependency; Svelte 3 and 4 stay on version 7 ([#380](https://github.com/metonym/svelte-highlight/issues/380))
+- events are callback props that get the payload itself, so `on:highlight` with `e.detail.highlighted` is now `onhighlight` with `e.highlighted`; a leftover `on:` listener never runs, without an error
+- slots are snippets, and `MarkdownStream`'s `text` slot is now `prose`; content with a leftover `slot="..."` doesn't render, without an error
+- `HighlightAuto` is the former `HighlightAutoLazy`, which loads only the grammars it needs and renders plain text on the server; the old one is now `svelte-highlight/HighlightAutoSync.svelte`
+- rename `wrapLines` to `wrap` on `LineNumbers`, and `text` to `label` on `CopyButton` and `WrapToggle`
+- remove `HighlightSvelte`; use `Highlight` with `svelte-highlight/languages/svelte`
+- remove `highlightedLines` and `hideBorder` from `LineNumbers`; use `lineStates` and `--border-color="transparent"`
+- remove `bind:scopeClass` from `HighlightStyle`, `bind:revealed` and `bind:total` from `Typewriter`, and `getCode()` from `HighlightEditable`
+- remove `HighlightDiff`'s `nextChange()`, `prevChange()`, `expandAll()`, `collapseAll()`, `decideAll()`, `getResult()` and `getPatch()`; use its `diff` controller
+- type the components as `Component`, and remove the `*Events` and `*Slots` types
+
+**Features**
+
+- `DiffFileList` follows later changes to `root` and `rootMargin`
+
+**Fixes**
+
+- `HighlightStream` calls `onhighlight` once when it mounts, not twice
+- `FileTabs` uses the same ids on the server and in the browser
+
+**Performance**
+
+- importing `HighlightAuto` adds 79 KB gzipped instead of 446 KB
+- `DiffView` no longer renders rows again while the same rows are in range (about 6% faster scrolling on a 50,000-line diff)
+
 ## [7.28.2](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.2) - 2026-12-26
 
 **Fixes**
