@@ -135,13 +135,6 @@
     pointer-events: none;
   }
 
-  .plain .title {
-    position: static;
-    left: auto;
-    transform: none;
-    max-width: 100%;
-  }
-
   .content {
     overflow: auto;
   }

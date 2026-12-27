@@ -203,10 +203,6 @@
     top: 1em;
   }
 
-  tr:last-of-type td .line-background {
-    bottom: 1em;
-  }
-
   tr.dimmed td > code,
   tr.dimmed pre {
     opacity: var(--unhighlighted-opacity, 1);
