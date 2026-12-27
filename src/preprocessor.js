@@ -242,11 +242,7 @@ function escapeText(value) {
  * @param {number} index
  */
 function lineAt(content, index) {
-  let line = 1;
-  for (let i = 0; i < index; i += 1) {
-    if (content[i] === "\n") line += 1;
-  }
-  return line;
+  return content.slice(0, index).split("\n").length;
 }
 
 /**
@@ -550,18 +546,6 @@ export function highlightStatic(options = {}) {
         if (!html) continue;
 
         const { start, end } = match.element;
-        const previous = edits.at(-1);
-
-        // Defensive: matches can't nest and arrive in source order.
-        if (start >= end || (previous && start < previous.end)) {
-          warn("failed to apply the static replacement", {
-            filename,
-            line: lineAt(content, start),
-            cause: new Error("invalid or overlapping replacement range"),
-          });
-          continue;
-        }
-
         edits.push({ start, end, replacement: html });
       }
 
