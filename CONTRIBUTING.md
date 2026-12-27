@@ -147,6 +147,18 @@ bun fix:changed
 
 For a full run, use `bun run test:unit`. A bare `bun test` also picks up the statius files under `tests/e2e/`, which fail outside `bun run test:e2e`.
 
+## Component API
+
+Components use Svelte 5 runes, but the app that renders them can be in legacy mode.
+
+- **Events** are callback props that get the payload itself: `onhighlight({ highlighted })`, not a `CustomEvent`.
+- **Handlers.** `{...rest}` on an element replaces the component's own handler, or is replaced by it. If the element sets `onclick`, take `onclick` out of `$props()` and call it after the component's own work, as `CopyButton` does.
+- **Bindable props** take no fallback: `$bindable()`, not `$bindable("")`. Svelte throws when an app binds a variable that starts `undefined`. Put the default in a `$derived`, as `WrapToggle` does.
+
+`tests/components-runes.test.ts` checks the last two, and that every component compiles in runes mode without a warning.
+
+**Svelte version.** The lowest version in `peerDependencies` is one where the components compile and also render on the server. The two differ: 5.20 compiles `Highlight`, then throws when it renders it. CI only runs the latest Svelte, so before you use a newer Svelte feature or change the range, render `Highlight` on the server with the lowest version.
+
 ## Component styles
 
 Components ship as `.svelte` source, and the app compiles them in whatever mode it uses: CSS injected or external, SSR, or prebundled by vite-plugin-svelte in dev. A `<style>` block has to work in all of them, so it can't rely on the bundler resolving a file.
