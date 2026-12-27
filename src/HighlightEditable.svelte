@@ -1,8 +1,5 @@
 <script module>
   let instanceCount = 0;
-  function nextInstanceId() {
-    return ++instanceCount;
-  }
 </script>
 
 <script>
@@ -25,7 +22,7 @@
     ...rest
   } = $props();
 
-  const instanceId = nextInstanceId();
+  const instanceId = ++instanceCount;
 
   /** @type {HTMLElement} */
   let element;
@@ -129,11 +126,6 @@
     return editor?.canRedo() ?? false;
   }
 
-  /**
-   * The engine on screen. `"css-highlights"` once it paints. `"dom"`
-   * before mount, where `CSS.highlights` is missing, while the color
-   * resolver loads, and while that load has failed.
-   */
   export function resolvedEngine() {
     return editor?.resolvedEngine() ?? "dom";
   }

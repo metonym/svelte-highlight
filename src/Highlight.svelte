@@ -1,8 +1,5 @@
 <script module>
   let instanceCount = 0;
-  function nextInstanceId() {
-    return ++instanceCount;
-  }
 
   /**
    * The painter loads on first paint, so `"dom"`-only pages don't bundle
@@ -47,7 +44,7 @@
   } = $props();
 
   // Distinct from HighlightEditable's numeric ids, so names never clash.
-  const highlightPrefix = `hljs-highlight-${nextInstanceId()}`;
+  const highlightPrefix = `hljs-highlight-${++instanceCount}`;
 
   const result = $derived.by(() => {
     ensureRegistered(language);
@@ -124,12 +121,6 @@
     mounted = true;
   });
 
-  /**
-   * The engine on screen. `"css-highlights"` once it paints. `"dom"`
-   * before mount, where `CSS.highlights` is missing, until the color
-   * resolver loads, for good if that load fails, and with a custom
-   * `children` snippet.
-   */
   export function resolvedEngine() {
     return painter && codeElement ? "css-highlights" : "dom";
   }
