@@ -11,8 +11,7 @@
 // every grammar that `languages/all.js` imports.
 import { registerAll } from "./engine.js";
 import { DETECT_INDEX, SUB_LANGUAGES } from "./languages/detect-index.js";
-import { LOADERS } from "./languages/loaders.js";
-import { LanguageLoadError } from "./load-language.js";
+import { loadLanguage } from "./load-language.js";
 import { registry as sharedRegistry } from "./registry.js";
 
 /** How many fingerprint candidates `highlightAutoLazy` loads by default. */
@@ -172,24 +171,6 @@ export function highlightAutoIfLoaded(code, options = {}) {
 }
 
 /**
- * Imports one grammar through the literal loader map. `loadLanguage` uses
- * a template-literal `import()`, which Vite does not rewrite inside
- * node_modules, so it can't serve the published package here.
- *
- * @param {string} name
- * @returns {Promise<import("./languages").LanguageType<string>>}
- */
-async function loadGrammar(name) {
-  const load = Object.hasOwn(LOADERS, name) ? LOADERS[name] : undefined;
-  if (!load) throw new LanguageLoadError(name);
-  try {
-    return (await load()).default;
-  } catch (cause) {
-    throw new LanguageLoadError(name, { cause });
-  }
-}
-
-/**
  * Loads the candidate grammars, registers them, then detects and
  * highlights `code`. A grammar that fails to load drops out of the pool.
  * @param {any} code
@@ -199,7 +180,9 @@ export async function highlightAutoLazy(code, options = {}) {
   const source = String(code ?? "");
   const p = plan(source, options);
   const loaded = await Promise.allSettled(
-    p.missing.map((name) => loadGrammar(name)),
+    p.missing.map((name) =>
+      loadLanguage(/** @type {import("./languages").LanguageName} */ (name)),
+    ),
   );
   for (const result of loaded) {
     if (result.status === "fulfilled") registerAll(p.registry, result.value);
