@@ -126,11 +126,6 @@ export default {
       reason: GENERATED,
     },
     {
-      file: "tests/theme-role-map-fidelity.test.ts",
-      glob: "src/themes/**",
-      reason: GENERATED,
-    },
-    {
       file: "tests/theme-style.test.ts",
       glob: "src/themes/**",
       reason: GENERATED,
@@ -154,7 +149,6 @@ export default {
     "tests/palette-css-parity.test.ts",
     "tests/differential.test.ts",
     "tests/theme-fidelity.test.ts",
-    "tests/theme-role-map-fidelity.test.ts",
     "tests/worker.test.ts",
     // Imports a bundle it builds into a temp directory.
     "tests/load-language.test.ts",
