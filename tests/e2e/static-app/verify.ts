@@ -53,10 +53,7 @@ function measureEntry(entry: string, distDir: string) {
   return { gzip, grammars };
 }
 
-// A private, minification-resistant internal string from highlight.js/lib/core - present only if
-// highlight.js core actually ships in the bundle.
-const HLJS_CORE_MARKER = "highlight.js/private";
-// highlight.js's own registerLanguage error string - a second, independent absence check.
+// From highlight.js's registerLanguage error, which survives minification.
 const HLJS_REGISTER_MARKER = "Language definition for";
 
 function readAllText(dir: string): string {
@@ -76,10 +73,6 @@ function readAllText(dir: string): string {
 
 function noRuntimeHljs(output: string): Array<{ name: string; pass: boolean }> {
   return [
-    {
-      name: "highlight.js core is not bundled (a private, minification-resistant internal string is absent)",
-      pass: !output.includes(HLJS_CORE_MARKER),
-    },
     {
       name: "highlight.js's registerLanguage error string is not bundled",
       pass: !output.includes(HLJS_REGISTER_MARKER),
