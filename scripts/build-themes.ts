@@ -256,22 +256,17 @@ function fallbackScopes(
   return subject;
 }
 
-/** `var(<scopes' var>, <its fallback chain>)`, down to a single scope. */
+/** `var(<entry's var>, <its fallback chain>)`, down to a single scope. */
 function varChain(
-  scopes: string[],
+  entry: Pick<UnionEntry, "kind" | "scopes">,
   prop: string,
   selectorUnion: Map<string, UnionEntry>,
 ): string {
-  const vn = varName(scopes, prop) as string;
+  const vn = varName(entry.scopes, prop) as string;
+  const scopes = fallbackScopes(entry, prop, selectorUnion);
+  if (!scopes) return `var(${vn})`;
   const kind = scopes.length > 1 ? "compound" : "single";
-  const entry = selectorUnion.get(`.hljs-${scopes.join(".")}`);
-  const fallback =
-    entry && kind === "compound"
-      ? fallbackScopes({ kind, scopes }, prop, selectorUnion)
-      : null;
-  return fallback
-    ? `var(${vn}, ${varChain(fallback, prop, selectorUnion)})`
-    : `var(${vn})`;
+  return `var(${vn}, ${varChain({ kind, scopes }, prop, selectorUnion)})`;
 }
 
 /** `--shl-*` var -> the var it falls back to in `base.css`, for runtime theme merging. */
@@ -311,12 +306,7 @@ function buildBaseCss(selectorUnion: Map<string, UnionEntry>): string {
 
   const rules = sorted.map(([selector, entry]) => {
     const decls = PROPERTY_ORDER.filter((prop) => entry.properties.has(prop))
-      .map((prop) => {
-        const vn = varName(entry.scopes, prop) as string;
-        const fallback = fallbackScopes(entry, prop, selectorUnion);
-        if (!fallback) return `${prop}:var(${vn})`;
-        return `${prop}:var(${vn}, ${varChain(fallback, prop, selectorUnion)})`;
-      })
+      .map((prop) => `${prop}:${varChain(entry, prop, selectorUnion)}`)
       .join(";");
     return `${selector}{${decls}}`;
   });
