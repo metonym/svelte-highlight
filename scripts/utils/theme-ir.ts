@@ -1,11 +1,3 @@
-import {
-  colorSchemeFor,
-  SUPPORTED_PROPERTIES,
-  varName,
-} from "../../src/theme-vars.js";
-
-export { colorSchemeFor, SUPPORTED_PROPERTIES, varName };
-
 export function canonicalizeProperty(prop: string): string {
   const lower = prop.toLowerCase();
   return lower === "background" ? "background-color" : lower;
