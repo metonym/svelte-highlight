@@ -3,6 +3,9 @@ import { createRegistry, registerAll } from "../src/engine.js";
 import mdx from "../src/languages/mdx";
 
 const registry = createRegistry();
+registerAll(registry, mdx);
+const highlight = (code: string) =>
+  registry.highlight(code, { language: "mdx" }).value;
 
 const importSnippet = `import { Chart } from "./chart";
 
@@ -27,9 +30,7 @@ const listSnippet = `- first item
 2. list`;
 
 test("mdx highlights import statements as JavaScript", () => {
-  registerAll(registry, mdx);
-
-  const result = registry.highlight(importSnippet, { language: "mdx" }).value;
+  const result = highlight(importSnippet);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain("hljs-keyword");
@@ -38,9 +39,7 @@ test("mdx highlights import statements as JavaScript", () => {
 });
 
 test("mdx highlights markdown headings and inline formatting", () => {
-  registerAll(registry, mdx);
-
-  const result = registry.highlight(headingSnippet, { language: "mdx" }).value;
+  const result = highlight(headingSnippet);
 
   expect(result).toContain('<span class="hljs-section"># </span>');
   expect(result).toContain("Title");
@@ -49,9 +48,7 @@ test("mdx highlights markdown headings and inline formatting", () => {
 });
 
 test("mdx highlights JSX and embedded JavaScript expressions", () => {
-  registerAll(registry, mdx);
-
-  const result = registry.highlight(jsxSnippet, { language: "mdx" }).value;
+  const result = highlight(jsxSnippet);
 
   expect(result).toContain("language-html");
   expect(result).toContain("hljs-tag");
@@ -59,12 +56,9 @@ test("mdx highlights JSX and embedded JavaScript expressions", () => {
 });
 
 test("mdx does not close a JSX tag early on a > inside a brace expression", () => {
-  registerAll(registry, mdx);
-
-  const result = registry.highlight(
+  const result = highlight(
     "<Chart data={data} highlight={value > threshold} />",
-    { language: "mdx" },
-  ).value;
+  );
 
   // the tag name and first attribute must still render with full HTML
   // tag/attr/string styling (no regression for the common case)
@@ -77,9 +71,7 @@ test("mdx does not close a JSX tag early on a > inside a brace expression", () =
 });
 
 test("mdx highlights markdown lists", () => {
-  registerAll(registry, mdx);
-
-  const result = registry.highlight(listSnippet, { language: "mdx" }).value;
+  const result = highlight(listSnippet);
 
   expect(result).toContain('<span class="hljs-bullet">');
   expect(result).toContain('<span class="hljs-number">');
@@ -97,14 +89,12 @@ test("markdown alone does not highlight JSX expressions", () => {
 });
 
 test("mdx highlights multi-line export statements as JavaScript", () => {
-  registerAll(registry, mdx);
-
   const multilineExport = `export const meta = {
   title: "Kitchen sink",
   description: "MDX grammar preview",
 };`;
 
-  const result = registry.highlight(multilineExport, { language: "mdx" }).value;
+  const result = highlight(multilineExport);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain('<span class="hljs-attr">title</span>');
@@ -114,17 +104,13 @@ test("mdx highlights multi-line export statements as JavaScript", () => {
 });
 
 test("mdx does not let a semicolon-less import statement swallow the rest of the document", () => {
-  registerAll(registry, mdx);
-
   const noSemicolonImport = `import { Chart } from "./chart"
 
 # Hello MDX
 
 Some content here.`;
 
-  const result = registry.highlight(noSemicolonImport, {
-    language: "mdx",
-  }).value;
+  const result = highlight(noSemicolonImport);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain('<span class="hljs-section"># </span>');
@@ -141,15 +127,13 @@ Some content here.`;
 });
 
 test("mdx highlights fenced javascript and css code blocks", () => {
-  registerAll(registry, mdx);
-
   const jsFence = [
     "```javascript",
     "const total = items.reduce((sum, item) => sum + item.value, 0);",
     "```",
   ].join("\n");
 
-  const jsResult = registry.highlight(jsFence, { language: "mdx" }).value;
+  const jsResult = highlight(jsFence);
 
   expect(jsResult).toContain("language-javascript");
   expect(jsResult).toContain('<span class="hljs-keyword">const</span>');
@@ -158,22 +142,20 @@ test("mdx highlights fenced javascript and css code blocks", () => {
 
   const cssFence = ["```css", ".foo { color: red; }", "```"].join("\n");
 
-  const cssResult = registry.highlight(cssFence, { language: "mdx" }).value;
+  const cssResult = highlight(cssFence);
 
   expect(cssResult).toContain("language-css");
   expect(cssResult).toContain('<span class="hljs-selector-class">.foo</span>');
 });
 
 test("mdx highlights fenced typescript and tsx code blocks", () => {
-  registerAll(registry, mdx);
-
   const tsFence = [
     "```typescript",
     "const total: number = items.length;",
     "```",
   ].join("\n");
 
-  const tsResult = registry.highlight(tsFence, { language: "mdx" }).value;
+  const tsResult = highlight(tsFence);
 
   expect(tsResult).toContain("language-typescript");
   expect(tsResult).toContain('<span class="hljs-keyword">const</span>');
@@ -183,30 +165,23 @@ test("mdx highlights fenced typescript and tsx code blocks", () => {
     "\n",
   );
 
-  const tsxResult = registry.highlight(tsxFence, { language: "mdx" }).value;
+  const tsxResult = highlight(tsxFence);
 
   expect(tsxResult).toContain("language-typescript");
   expect(tsxResult).toContain('<span class="hljs-keyword">const</span>');
 });
 
 test("mdx falls back to plain code styling for unsupported fence languages", () => {
-  registerAll(registry, mdx);
-
   const bashFence = ["```bash", "echo hi", "```"].join("\n");
 
-  const result = registry.highlight(bashFence, { language: "mdx" }).value;
+  const result = highlight(bashFence);
 
   expect(result).not.toContain("language-");
   expect(result).toContain("echo hi");
 });
 
 test("mdx highlights YAML frontmatter at the start of the document", () => {
-  registerAll(registry, mdx);
-
-  const result = registry.highlight(
-    "---\ntitle: Hello\ntags: [a, b]\n---\n\n# Heading",
-    { language: "mdx" },
-  ).value;
+  const result = highlight("---\ntitle: Hello\ntags: [a, b]\n---\n\n# Heading");
 
   expect(result).toContain('<span class="hljs-meta">---');
   expect(result).toContain('<span class="hljs-attr">title:</span>');
@@ -214,11 +189,7 @@ test("mdx highlights YAML frontmatter at the start of the document", () => {
 });
 
 test("mdx does not open frontmatter at a --- mid-document", () => {
-  registerAll(registry, mdx);
-
-  const result = registry.highlight("# Heading\n\n---\n\ntitle: not yaml", {
-    language: "mdx",
-  }).value;
+  const result = highlight("# Heading\n\n---\n\ntitle: not yaml");
 
   expect(result).not.toContain("hljs-attr");
 });
