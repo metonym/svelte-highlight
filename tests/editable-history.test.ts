@@ -36,7 +36,6 @@ function setup(initial: string, limit = 200) {
 describe("createEditHistory", () => {
   it("starts with one state that cannot be undone", () => {
     const h = setup("abc");
-    expect(h.history.isEmpty).toBe(false);
     expect(h.history.canUndo()).toBe(false);
     expect(h.history.canRedo()).toBe(false);
     expect(h.undo()).toBeNull();
@@ -47,13 +46,6 @@ describe("createEditHistory", () => {
       canUndo: false,
       canRedo: false,
     });
-  });
-
-  it("is empty until reset", () => {
-    const history = createEditHistory({ limit: () => 200 });
-    expect(history.isEmpty).toBe(true);
-    history.reset("");
-    expect(history.isEmpty).toBe(false);
   });
 
   it("undoes and redoes back to each state with its selection", () => {

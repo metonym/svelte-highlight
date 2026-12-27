@@ -172,10 +172,6 @@ export function createEditHistory({ limit, now = Date.now }) {
       };
     },
 
-    get isEmpty() {
-      return undoStack.length === 0;
-    },
-
     canUndo() {
       return undoStack.length > 1;
     },
