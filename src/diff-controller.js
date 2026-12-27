@@ -402,34 +402,16 @@ export function createDiffController(initial = {}) {
         let oHtml = row.old === undefined ? "" : (oldHtml.get(row.old) ?? "");
         let nHtml = row.new === undefined ? "" : (newHtml.get(row.new) ?? "");
         if (options.wordDiff && row.moved === undefined) {
-          const pairNew =
-            row.kind === "del"
-              ? row.pairNew
-              : row.kind === "change"
-                ? row.new
-                : undefined;
-          const pairOld =
-            row.kind === "add"
-              ? row.pairOld
-              : row.kind === "change"
-                ? row.old
-                : undefined;
-          if (
-            row.old !== undefined &&
-            pairNew !== undefined &&
-            row.kind !== "add"
-          ) {
+          const pairNew = row.kind === "change" ? row.new : row.pairNew;
+          const pairOld = row.kind === "change" ? row.old : row.pairOld;
+          if (row.old !== undefined && pairNew !== undefined) {
             oHtml = overlayRanges(
               oHtml,
               wordsFor(row.old, pairNew).old,
               "shl-diff-word",
             );
           }
-          if (
-            row.new !== undefined &&
-            pairOld !== undefined &&
-            row.kind !== "del"
-          ) {
+          if (row.new !== undefined && pairOld !== undefined) {
             nHtml = overlayRanges(
               nHtml,
               wordsFor(pairOld, row.new).new,
