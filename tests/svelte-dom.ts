@@ -20,11 +20,8 @@
  */
 
 import { plugin } from "bun";
-import fs from "node:fs";
 import path from "node:path";
 import { svelte } from "svelte-bun";
-
-const dispatchShim = path.join(import.meta.dir, "svelte-dispatch-shim.ts");
 
 const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
@@ -440,10 +437,6 @@ interface DomState {
   // `requestAnimationFrame` callbacks wait here until `flushFrames()`.
   frames: Map<number, () => void>;
   nextFrameId: number;
-  // Hook for the `createEventDispatcher` shim; see `loadComponents`.
-  onDispatch?:
-    ((instance: number, type: string, detail: unknown) => void) | undefined;
-  nextInstance: number;
 }
 
 // Installed once per process. `ostia ab` loads the base and candidate copies
@@ -454,7 +447,6 @@ const installed = globals.__svelteDom as DomState | undefined;
 const state: DomState = installed ?? {
   frames: new Map(),
   nextFrameId: 1,
-  nextInstance: 0,
 };
 
 /** Runs queued animation frames (and any they queue) until none remain. */
@@ -506,25 +498,11 @@ plugin(
     side: "client",
     production: true,
     compilerOptions: { fragments: "tree" },
-    // So `onDispatch` sees each component's events.
-    load: (file) =>
-      fs
-        .readFileSync(file, "utf8")
-        .replaceAll(
-          ' from "svelte";',
-          ` from ${JSON.stringify(dispatchShim)};`,
-        ),
     onwarn: () => {},
   }),
 );
 
-/**
- * Imports `<srcDir>/<name>.svelte` for each name.
- *
- * Every `createEventDispatcher` call in them is wrapped, so
- * `onDispatch(fn)` sees each dispatched event with the id of the component
- * instance that sent it (ids count up in creation order).
- */
+/** Imports `<srcDir>/<name>.svelte` for each name. */
 export async function loadComponents<const Name extends string>(
   srcDir: string,
   names: readonly Name[],
@@ -539,16 +517,6 @@ export async function loadComponents<const Name extends string>(
     ),
   );
   return Object.fromEntries(loaded) as Record<Name, unknown>;
-}
-
-/** Sees every event dispatched by a component from `loadComponents`. */
-export function onDispatch(fn: DomState["onDispatch"]) {
-  state.onDispatch = fn;
-}
-
-/** The id `onDispatch` will report for the next component instance. */
-export function nextInstanceId() {
-  return state.nextInstance;
 }
 
 export interface Mounted {

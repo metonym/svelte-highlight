@@ -757,7 +757,7 @@ export { add, mul };\`,
       back on to pick up where you left off. A new
       <code class="code">highlighted</code>
       value starts over from the first character. Fire
-      <code class="code">on:done</code>
+      <code class="code">ondone</code>
       when the last character is visible.
     </p>
     <p class="mb-5">
@@ -866,7 +866,7 @@ export { add, mul };\`,
       hideCloseButton
       kind="info"
       title="Note:"
-      subtitle="Backed by the same TokenizedDocument used below, so output stays the streaming (non-canonicalized) parse even once done. on:highlight isn't dispatched in this mode; on:done, the caret, and autoScroll all keep working."
+      subtitle="Backed by the same TokenizedDocument used below, so output stays the streaming (non-canonicalized) parse even once done. onhighlight isn't called in this mode; ondone, the caret, and autoScroll all keep working."
     />
   </Column>
   <Column xlg={10} lg={10} md={12}
@@ -1116,7 +1116,7 @@ export { add, mul };\`,
       <code class="code">indent()</code>, <code class="code">insert()</code>,
       <code class="code">setCode()</code>, and
       <code class="code">clear()</code>.
-      <code class="code">on:history</code>
+      <code class="code">onhistory</code>
       reports
       <code class="code">canUndo</code>
       and <code class="code">canRedo</code>.
@@ -1216,7 +1216,7 @@ export { add, mul };\`,
       jump to the ends.
       <code class="code">bind:active</code>
       sets the open tab from your code.
-      <code class="code">on:change</code>
+      <code class="code">onchange</code>
       fires when the user picks a different one.
     </p>
   </Column>

@@ -36,7 +36,7 @@
   {checkpointInterval}
   class={THEME_MODULE_NAME}
   style="height: 320px"
-  on:windowchange={(e) => (win = e.detail)}
+  onwindowchange={(e) => (win = e)}
 />
 
 <div

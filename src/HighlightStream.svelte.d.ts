@@ -1,8 +1,20 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { LanguageType } from "./languages";
 
-export type HighlightStreamProps = HTMLAttributes<HTMLPreElement> & {
+export interface WindowChangeDetail {
+  /** Index of the first rendered line (inclusive). */
+  start: number;
+  /** Index of the last rendered line (exclusive). */
+  end: number;
+  /** Total number of lines in the document so far. */
+  lineCount: number;
+}
+
+export type HighlightStreamProps = Omit<
+  HTMLAttributes<HTMLPreElement>,
+  "children"
+> & {
   /**
    * Growing code buffer; chunks may split mid-token or mid-line.
    * @default ""
@@ -37,7 +49,7 @@ export type HighlightStreamProps = HTMLAttributes<HTMLPreElement> & {
 
   /**
    * Render only the lines in the viewport (plus `overscan`). Output stays the
-   * streaming parse even once `done`, and `on:highlight` is not dispatched.
+   * streaming parse even once `done`, and `onhighlight` is not called.
    * @default false
    */
   virtualize?: boolean;
@@ -67,6 +79,15 @@ export type HighlightStreamProps = HTMLAttributes<HTMLPreElement> & {
    * @default "Code"
    */
   label?: string | undefined;
+
+  /** Called with the highlighted HTML after each render. */
+  onhighlight?: ((detail: { highlighted: string }) => void) | undefined;
+
+  /** Called after the final full highlight once `done` is set. */
+  ondone?: (() => void) | undefined;
+
+  /** Called when the rendered window changes; `virtualize` mode only. */
+  onwindowchange?: ((detail: WindowChangeDetail) => void) | undefined;
 
   /**
    * Width of the blinking caret.
@@ -99,34 +120,12 @@ export type HighlightStreamProps = HTMLAttributes<HTMLPreElement> & {
   "--caret-blink"?: string;
 };
 
-export type HighlightStreamEvents = {
-  highlight: CustomEvent<{
-    /**
-     * The highlighted HTML as a string.
-     * @example "<span>...</span>"
-     */
-    highlighted: string;
-  }>;
-
-  /** Fires after the final full highlight once `done` is set. */
-  done: CustomEvent<null>;
-
-  /** Fires whenever the rendered window changes; `virtualize` mode only. */
-  windowchange: CustomEvent<{
-    /** Index of the first rendered line (inclusive). */
-    start: number;
-    /** Index of the last rendered line (exclusive). */
-    end: number;
-    /** Total number of lines in the document so far. */
-    lineCount: number;
-  }>;
-};
-
-export default class HighlightStream extends SvelteComponentTyped<
+declare const HighlightStream: Component<
   HighlightStreamProps,
-  HighlightStreamEvents,
-  Record<string, never>
-> {
-  /** Scroll a given line into the rendered window. */
-  scrollToLine(line: number): void;
-}
+  {
+    /** Scroll a given line into the rendered window. */
+    scrollToLine(line: number): void;
+  }
+>;
+type HighlightStream = ReturnType<typeof HighlightStream>;
+export default HighlightStream;

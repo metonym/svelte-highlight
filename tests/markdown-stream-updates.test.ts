@@ -1,4 +1,5 @@
 // @depends-on src/MarkdownStream.svelte src/HighlightStream.svelte
+// @depends-on tests/MarkdownStreamFences.svelte
 import path from "node:path";
 import javascript from "../src/languages/javascript.js";
 import {
@@ -6,14 +7,15 @@ import {
   loadComponents,
   type Mounted,
   mountComponent,
-  nextInstanceId,
-  onDispatch,
 } from "./svelte-dom.ts";
 
 const { HighlightStream, MarkdownStream } = await loadComponents(
   path.join(import.meta.dir, "../src"),
   ["HighlightStream", "MarkdownStream"],
 );
+const { MarkdownStreamFences } = await loadComponents(import.meta.dir, [
+  "MarkdownStreamFences",
+]);
 
 const FENCE_COUNT = 4;
 const CHUNK = 9;
@@ -33,8 +35,11 @@ async function settle() {
   flush();
 }
 
-function mountMarkdown(props: Record<string, unknown> = {}) {
-  return mountComponent(MarkdownStream, {
+function mountMarkdown(
+  props: Record<string, unknown> = {},
+  component = MarkdownStream,
+) {
+  return mountComponent(component, {
     resolveLanguage: () => javascript,
     ...props,
   });
@@ -61,22 +66,21 @@ async function streamMarkdown(
   }
 }
 
-afterEach(() => onDispatch(undefined));
-
 describe("MarkdownStream fence updates", () => {
   it("updates only the open fence's HighlightStream per chunk", async () => {
-    // MarkdownStream creates its dispatcher first, then one HighlightStream
-    // per fence, in order.
-    const first = nextInstanceId() + 1;
-    /** Fence index -> `highlight` count during the current chunk. */
+    /** Fence index -> `onhighlight` count during the current chunk. */
     let highlights = new Map<number, number>();
-    onDispatch((instance, type) => {
-      if (type !== "highlight") return;
-      const fence = instance - first;
-      highlights.set(fence, (highlights.get(fence) ?? 0) + 1);
-    });
-
-    const stream = mountMarkdown();
+    const fenceIds: number[] = [];
+    const stream = mountMarkdown(
+      {
+        onfencehighlight: (id: number) => {
+          if (!fenceIds.includes(id)) fenceIds.push(id);
+          const fence = fenceIds.indexOf(id);
+          highlights.set(fence, (highlights.get(fence) ?? 0) + 1);
+        },
+      },
+      MarkdownStreamFences,
+    );
     const afterClose = new Array<number>(FENCE_COUNT).fill(0);
     let previousEnd = 0;
     await streamMarkdown(stream, (end) => {
@@ -93,7 +97,7 @@ describe("MarkdownStream fence updates", () => {
       previousEnd = end;
     });
 
-    // The done pass: `highlight` once per fence, as it closes.
+    // The done pass: `onhighlight` once per fence, as it closes.
     expect(afterClose).toEqual(new Array(FENCE_COUNT).fill(1));
     stream.destroy();
   });

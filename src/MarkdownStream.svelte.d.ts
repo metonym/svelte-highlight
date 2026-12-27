@@ -1,9 +1,12 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { FenceSegment, MarkdownSegment } from "./fence";
 import type { LanguageType } from "./languages";
 
-export type MarkdownStreamProps = HTMLAttributes<HTMLDivElement> & {
+export type MarkdownStreamProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children"
+> & {
   /**
    * Growing Markdown buffer. A value that doesn't extend the previous one
    * (e.g. a regenerated reply) replaces it.
@@ -49,6 +52,28 @@ export type MarkdownStreamProps = HTMLAttributes<HTMLDivElement> & {
    */
   doneText?: string;
 
+  /** Called once per fence, when it first appears. */
+  onfence?:
+    ((detail: { id: number; lang: string | undefined }) => void) | undefined;
+
+  /** Called when `done` becomes `true`. */
+  ondone?: (() => void) | undefined;
+
+  /** Renders the text between fences, e.g. with a Markdown renderer. */
+  prose?:
+    | Snippet<[props: { segment: MarkdownSegment & { kind: "text" } }]>
+    | undefined;
+
+  /**
+   * Renders each fence. `language` is the resolved one, or plaintext while
+   * it loads and when it's unknown.
+   */
+  fence?:
+    | Snippet<
+        [props: { segment: FenceSegment; language: LanguageType<string> }]
+      >
+    | undefined;
+
   /**
    * Space between prose and fence segments.
    * @default "1em"
@@ -62,30 +87,6 @@ export type MarkdownStreamProps = HTMLAttributes<HTMLDivElement> & {
   "--md-text-white-space"?: string;
 };
 
-export type MarkdownStreamEvents = {
-  /** Fires once per fence, when it first appears. */
-  fence: CustomEvent<{
-    id: number;
-    lang: string | undefined;
-  }>;
-
-  /** Fires once when `done` becomes `true`. */
-  done: CustomEvent<null>;
-};
-
-export type MarkdownStreamSlots = {
-  text: {
-    segment: MarkdownSegment & { kind: "text" };
-  };
-  fence: {
-    segment: FenceSegment;
-    /** The resolved language, or plaintext while loading/unknown. */
-    language: LanguageType<string>;
-  };
-};
-
-export default class MarkdownStream extends SvelteComponentTyped<
-  MarkdownStreamProps,
-  MarkdownStreamEvents,
-  MarkdownStreamSlots
-> {}
+declare const MarkdownStream: Component<MarkdownStreamProps>;
+type MarkdownStream = ReturnType<typeof MarkdownStream>;
+export default MarkdownStream;

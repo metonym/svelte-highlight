@@ -34,8 +34,8 @@
       {play}
       {granularity}
       data-testid="tw"
-      on:done={() => (done += 1)}
-      on:progress={(e) => (progress = e.detail)}
+      ondone={() => (done += 1)}
+      onprogress={(e) => (progress = e)}
     />
   {/snippet}
 </Highlight>

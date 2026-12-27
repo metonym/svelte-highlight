@@ -38,14 +38,14 @@
 </script>
 
 <MarkdownStream {text} done>
-  <svelte:fragment slot="fence" let:segment let:language>
+  {#snippet fence({ segment, language })}
     <HighlightStream
       code={segment.code}
       {language}
       done
       class={THEME_MODULE_NAME}
     />
-  </svelte:fragment>
+  {/snippet}
 </MarkdownStream>
 
 <Button

@@ -37,8 +37,8 @@
   {code}
   {done}
   data-testid="stream"
-  on:highlight={(e) => {
-    lastHighlighted = e.detail.highlighted;
+  onhighlight={(e) => {
+    lastHighlighted = e.highlighted;
     lengths = [...lengths, lastHighlighted.length];
   }}
 />

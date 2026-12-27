@@ -1,4 +1,4 @@
-<script context="module">
+<script module>
   let instanceCount = 0;
   function nextInstanceId() {
     return ++instanceCount;
@@ -6,49 +6,25 @@
 </script>
 
 <script>
-  /** @type {import("./languages").LanguageType<string>} */
-  export let language;
-
-  /** @type {string} */
-  export let code = "";
-
-  /** @type {number} Number of spaces inserted by the Tab key. */
-  export let tabSize = 2;
-
-  /** @type {number} Maximum number of undo snapshots retained. */
-  export let historyLimit = 200;
-
-  /**
-   * Keeps highlighting, caret placement, and selection active while
-   * blocking edits (typing, paste, drag-and-drop, Tab/Shift+Tab indent).
-   * @type {boolean}
-   */
-  export let readonly = false;
-
-  /**
-   * Rendering engine. `"css-highlights"` (experimental) paints tokens via the
-   * CSS Custom Highlight API, falling back to `"dom"` where unsupported.
-   * @type {"dom" | "css-highlights"}
-   */
-  export let engine = "dom";
-
-  /**
-   * Theme CSS or `ThemePalette` that `"css-highlights"` resolves token colors
-   * from, as `Highlight` does. Colors only.
-   * @type {string | import("./theme.d.ts").ThemePalette | undefined}
-   */
-  export let theme = undefined;
-
-  /**
-   * Accessible name of the editor (`aria-label`).
-   * @type {string}
-   */
-  export let label = "Code editor";
-
-  import { createEventDispatcher, onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { createEditor, prerenderEditor } from "./editable.js";
 
-  const dispatch = createEventDispatcher();
+  /** @type {import("./HighlightEditable.svelte.d.ts").HighlightEditableProps} */
+  let {
+    language,
+    code = $bindable(),
+    tabSize = 2,
+    historyLimit = 200,
+    readonly = false,
+    engine = "dom",
+    theme,
+    label = "Code editor",
+    onchange,
+    onblur,
+    onhistory,
+    ...rest
+  } = $props();
+
   const instanceId = nextInstanceId();
 
   /** @type {HTMLElement} */
@@ -58,25 +34,54 @@
   let editor;
 
   // Tracks `code` so parent updates vs local edits can be distinguished.
-  let internalCode = code;
+  let internalCode = untrack(() => code ?? "");
 
   // The first paint's markup, rendered on the server too, so the code has its
   // colors before hydration. The editor keeps it rather than repainting.
   // Never reassigned: the editor owns the element's content after mount.
-  const prerendered = prerenderEditor(language, code ?? "");
+  const prerendered = untrack(() => prerenderEditor(language, internalCode));
 
-  $: editor?.update({
-    language,
-    tabSize,
-    historyLimit,
-    readonly,
-    engine,
-    theme,
+  onMount(() => {
+    const created = createEditor(element, {
+      language,
+      code: internalCode,
+      tabSize,
+      historyLimit,
+      readonly,
+      engine,
+      theme,
+      instanceId,
+      prerendered,
+      onChange: (value) => {
+        internalCode = value;
+        code = value;
+        onchange?.({ code: value });
+      },
+      onHistory: (snapshot) => onhistory?.(snapshot),
+      onBlur: (value) => onblur?.({ code: value }),
+    });
+    editor = created;
+    return () => created.destroy();
   });
-  $: if (editor && code !== internalCode) {
-    internalCode = code;
-    editor.syncCode(code);
-  }
+
+  $effect(() => {
+    const settings = {
+      language,
+      tabSize,
+      historyLimit,
+      readonly,
+      engine,
+      theme,
+    };
+    untrack(() => editor?.update(settings));
+  });
+
+  $effect(() => {
+    const value = code ?? "";
+    if (value === internalCode) return;
+    internalCode = value;
+    untrack(() => editor?.syncCode(value));
+  });
 
   export function undo() {
     editor?.undo();
@@ -116,10 +121,6 @@
     editor?.clear();
   }
 
-  export function getCode() {
-    return code;
-  }
-
   export function canUndo() {
     return editor?.canUndo() ?? false;
   }
@@ -136,35 +137,13 @@
   export function resolvedEngine() {
     return editor?.resolvedEngine() ?? "dom";
   }
-
-  onMount(() => {
-    editor = createEditor(element, {
-      language,
-      code,
-      tabSize,
-      historyLimit,
-      readonly,
-      engine,
-      theme,
-      instanceId,
-      prerendered,
-      onChange: (value) => {
-        code = value;
-        internalCode = value;
-        dispatch("change", { code });
-      },
-      onHistory: (snapshot) => dispatch("history", snapshot),
-      onBlur: (value) => dispatch("blur", { code: value }),
-    });
-    return () => editor?.destroy();
-  });
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role -->
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
 <pre
   style:overflow-x="var(--overflow-x, auto)"
   style:border-radius="var(--border-radius, 0)"
-  {...$$restProps}><code
+  {...rest}><code
     bind:this={element}
     class:hljs={true}
     contenteditable={readonly ? "false" : "true"}

@@ -1,165 +1,98 @@
 <script>
-  /**
-   * Code to render.
-   * @type {any}
-   */
-  export let code = "";
-
-  /** @type {import("./languages").LanguageType<string>} */
-  export let language;
-
-  /**
-   * Extra lines rendered above and below the viewport.
-   * @type {number}
-   */
-  export let overscan = 12;
-
-  /**
-   * Lines between engine checkpoints.
-   * @type {number}
-   */
-  export let checkpointInterval = 100;
-
-  /**
-   * Tokenize the rest of the document in idle time after the first paint,
-   * so far jumps don't stall. Costs memory for the whole document up front.
-   * @type {boolean}
-   */
-  export let tokenizeAhead = false;
-
-  /**
-   * Accessible name of the scrollable code region. Inside a CodeWindow, the
-   * window's `title` or `label` is the default.
-   * @type {string | undefined}
-   */
-  export let label = undefined;
-
-  import { createEventDispatcher, getContext, onMount, tick } from "svelte";
+  import { getContext, onMount, tick, untrack } from "svelte";
   import { CODE_REGION } from "./code-region.js";
   import { createTokenizedDocument } from "./tokenized-document.js";
   import { watchLineHeight, windowRange } from "./virtual-window.js";
 
-  const dispatch = createEventDispatcher();
+  /** @type {import("./HighlightVirtual.svelte.d.ts").HighlightVirtualProps} */
+  const {
+    code,
+    language,
+    overscan = 12,
+    checkpointInterval = 100,
+    tokenizeAhead = false,
+    label,
+    onwindowchange,
+    ontokenize,
+    onscroll,
+    ...rest
+  } = $props();
 
   /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
   const region = getContext(CODE_REGION);
 
-  /** @type {HTMLElement} */
-  let container;
-
-  /** @type {HTMLElement} */
-  let probe;
+  /** @type {HTMLElement | undefined} */
+  let container = $state.raw();
+  /** @type {HTMLElement | undefined} */
+  let probe = $state.raw();
 
   // Uniform line height, measured from the probe line.
-  let lineHeight = 16;
+  let lineHeight = $state(16);
+  let scrollTop = $state(0);
+  let clientHeight = $state(0);
 
   // Flips in onMount so the first client render matches the SSR markup.
-  let hydrated = false;
+  let hydrated = $state(false);
 
-  let scrollTop = 0;
-  let clientHeight = 0;
+  const source = $derived(typeof code === "string" ? code : String(code ?? ""));
+  const doc = $derived(
+    createTokenizedDocument({ language, checkpointInterval }),
+  );
 
-  /** @type {ReturnType<typeof requestAnimationFrame> | undefined} */
-  let frame;
-
-  /** @type {ResizeObserver | undefined} */
-  let resizeObserver;
-
-  /** @type {ReturnType<typeof createTokenizedDocument> | undefined} */
-  let doc;
-  let docLanguageName = "";
-  /** @type {number | undefined} */
-  let docCheckpointInterval;
-
-  let lineCount = 0;
-  // Line count at the last sync, to tell a shrink from growth.
-  let syncedLineCount = 0;
-  let start = 0;
-  let end = 0;
-  /** @type {string[]} */
-  let visibleLines = [];
-
-  // Last `windowchange` detail, to skip re-dispatching an unchanged window.
-  /** @type {number | undefined} */
-  let dispatchedWindowStart;
-  /** @type {number | undefined} */
-  let dispatchedWindowEnd;
-  /** @type {number | undefined} */
-  let dispatchedWindowLineCount;
-
-  $: source = typeof code === "string" ? code : String(code ?? "");
+  // `doc` changes in place, so this is a new object for each `source`. It is
+  // separate from `rendered` so that scrolling never calls setCode() (an
+  // O(len) prefix check).
+  const content = $derived.by(() => {
+    doc.setCode(source);
+    return { lineCount: doc.lineCount() };
+  });
+  const lineCount = $derived(content.lineCount);
 
   // Before mount, the first lines render highlighted and the rest as plain
   // text, on the server and in the first client render alike, so hydration
   // keeps them. The cap keeps the server's work independent of length.
   const PRERENDER_LINES = 100;
-  $: prerendered = hydrated
-    ? undefined
-    : prerenderHead(source, language, checkpointInterval);
-
-  /**
-   * @param {string} text
-   * @param {import("./languages").LanguageType<string>} _language
-   * @param {number} _checkpointInterval
-   */
-  function prerenderHead(text, _language, _checkpointInterval) {
-    ensureDoc();
-    const current = /** @type {NonNullable<typeof doc>} */ (doc);
-    current.setCode(text);
+  const prerendered = $derived.by(() => {
+    if (hydrated) return undefined;
+    void content;
     // The offset after the last line rendered highlighted.
     let cut = 0;
     let lines = 0;
-    while (lines < PRERENDER_LINES && cut < text.length) {
-      const newline = text.indexOf("\n", cut);
-      cut = newline === -1 ? text.length : newline + 1;
+    while (lines < PRERENDER_LINES && cut < source.length) {
+      const newline = source.indexOf("\n", cut);
+      cut = newline === -1 ? source.length : newline + 1;
       lines++;
     }
-    const head = current.lineRange(0, lines).join("\n");
+    const head = doc.lineRange(0, lines).join("\n");
     return {
-      head: text.slice(0, cut).endsWith("\n") ? `${head}\n` : head,
-      rest: text.slice(cut),
+      head: source.slice(0, cut).endsWith("\n") ? `${head}\n` : head,
+      rest: source.slice(cut),
     };
-  }
+  });
 
-  function ensureDoc() {
-    if (
-      doc &&
-      docLanguageName === language.name &&
-      docCheckpointInterval === checkpointInterval
-    ) {
-      return;
-    }
-    doc = createTokenizedDocument({ language, checkpointInterval });
-    docLanguageName = language.name;
-    docCheckpointInterval = checkpointInterval;
-  }
-
-  function computeWindow() {
-    if (!doc) return;
-    const total = doc.lineCount();
-    lineCount = total;
-    ({ start, end } = windowRange({
+  const rendered = $derived.by(() => {
+    const { start, end } = windowRange({
       scrollTop,
       clientHeight,
       lineHeight,
       overscan,
-      total,
-    }));
-    visibleLines = doc.lineRange(start, end);
+      total: content.lineCount,
+    });
+    return { start, end, lines: doc.lineRange(start, end) };
+  });
 
-    if (
-      start !== dispatchedWindowStart ||
-      end !== dispatchedWindowEnd ||
-      lineCount !== dispatchedWindowLineCount
-    ) {
-      dispatchedWindowStart = start;
-      dispatchedWindowEnd = end;
-      dispatchedWindowLineCount = lineCount;
-      // Dispatch once the new rows are in the DOM, so listeners that paint
-      // into them don't paint rows about to be replaced.
-      const detail = { start, end, lineCount };
-      tick().then(() => dispatch("windowchange", detail));
-    }
+  // An effect, so listeners that paint into the new rows find them in the DOM.
+  const start = $derived(rendered.start);
+  const end = $derived(rendered.end);
+  $effect(() => {
+    if (!hydrated) return;
+    const detail = { start, end, lineCount };
+    untrack(() => onwindowchange?.(detail));
+  });
+
+  /** @param {HTMLElement} element */
+  function maxScrollTop(element) {
+    return Math.max(0, element.scrollHeight - element.clientHeight);
   }
 
   function readContainer() {
@@ -170,68 +103,27 @@
 
   // Clamps scrollTop if the document shrank past the current position.
   // Growth can't, so it skips the layout read a stream would force per chunk.
-  async function syncFromContainer() {
+  let syncedLineCount = 0;
+  $effect(() => {
     const shrank = lineCount < syncedLineCount;
     syncedLineCount = lineCount;
-    if (!shrank) return;
-    await tick();
-    if (!container) return;
-    const maxScrollTop = Math.max(
-      0,
-      container.scrollHeight - container.clientHeight,
-    );
-    if (container.scrollTop > maxScrollTop) container.scrollTop = maxScrollTop;
+    if (!shrank || !container) return;
+    const max = maxScrollTop(container);
+    if (container.scrollTop > max) container.scrollTop = max;
     readContainer();
-  }
+  });
 
-  function cancelFrame() {
-    if (frame != null) {
-      cancelAnimationFrame(frame);
-      frame = undefined;
-    }
-  }
+  /** @type {number | undefined} */
+  let frame;
 
-  // Coalesce scroll bursts into one window recompute per frame.
-  function scheduleRepaint() {
-    if (frame != null) return;
-    frame = requestAnimationFrame(() => {
+  /** @param {Parameters<NonNullable<typeof onscroll>>[0]} event */
+  function handleScroll(event) {
+    // Coalesce scroll bursts into one window recompute per frame.
+    frame ??= requestAnimationFrame(() => {
       frame = undefined;
       if (container) scrollTop = container.scrollTop;
     });
-  }
-
-  function onScroll() {
-    scheduleRepaint();
-  }
-
-  function measureLineHeight() {
-    return watchLineHeight(
-      () => probe,
-      () => lineHeight,
-      (height) => (lineHeight = height),
-      tick,
-    );
-  }
-
-  // Kept separate from the scroll block so scrolling never calls setCode()
-  // (an O(len) prefix check).
-  $: if (hydrated) {
-    void source;
-    void language;
-    void checkpointInterval;
-    ensureDoc();
-    // ensureDoc() always sets `doc`.
-    const ready = /** @type {NonNullable<typeof doc>} */ (doc);
-    ready.setCode(source);
-    lineCount = ready.lineCount();
-    computeWindow();
-    syncFromContainer();
-    scheduleTokenizeAhead();
-  }
-
-  $: if (hydrated) {
-    if (tokenizeAhead) scheduleTokenizeAhead();
-    else cancelTokenizeAhead();
+    onscroll?.(event);
   }
 
   const requestIdle =
@@ -248,47 +140,30 @@
       ? cancelIdleCallback
       : clearTimeout;
 
-  /** @type {any} */
-  let aheadHandle;
-  // Bumped on every (re)schedule so a stale callback stops.
-  let aheadGeneration = 0;
-
-  function cancelTokenizeAhead() {
-    aheadGeneration++;
-    if (aheadHandle !== undefined) cancelIdle(aheadHandle);
-    aheadHandle = undefined;
-  }
-
-  function scheduleTokenizeAhead() {
-    cancelTokenizeAhead();
-    if (!tokenizeAhead || !doc) return;
-    const generation = aheadGeneration;
+  $effect(() => {
+    if (!hydrated || !tokenizeAhead) return;
+    void content;
+    const current = doc;
+    const batch = checkpointInterval;
+    /** @type {any} */
+    let handle;
     /** @param {IdleDeadline} deadline */
     const step = (deadline) => {
-      aheadHandle = undefined;
-      if (generation !== aheadGeneration || !doc) return;
       let done = false;
       // At least one batch per callback, so a busy page still progresses.
       do {
-        done = doc.tokenizeThrough(doc.tokenizedThrough() + checkpointInterval);
+        done = current.tokenizeThrough(current.tokenizedThrough() + batch);
       } while (!done && deadline.timeRemaining() > 2);
-      dispatch("tokenize", {
-        through: done ? doc.lineCount() : doc.tokenizedThrough(),
-        lineCount: doc.lineCount(),
+      // Before the callback, which may unmount the component.
+      if (!done) handle = requestIdle(step);
+      ontokenize?.({
+        through: done ? current.lineCount() : current.tokenizedThrough(),
+        lineCount: current.lineCount(),
       });
-      if (!done) aheadHandle = requestIdle(step);
     };
-    aheadHandle = requestIdle(step);
-  }
-
-  $: if (hydrated) {
-    void overscan;
-    void lineHeight;
-    void scrollTop;
-    void clientHeight;
-    void lineCount;
-    computeWindow();
-  }
+    handle = requestIdle(step);
+    return () => cancelIdle(handle);
+  });
 
   /**
    * Scroll a given line into the rendered window, without animation.
@@ -302,20 +177,26 @@
       options.align === "center"
         ? lineTop - (container.clientHeight - lineHeight) / 2
         : lineTop;
-    const maxScrollTop = Math.max(
+    container.scrollTop = Math.max(
       0,
-      container.scrollHeight - container.clientHeight,
+      Math.min(target, maxScrollTop(container)),
     );
-    container.scrollTop = Math.max(0, Math.min(target, maxScrollTop));
     scrollTop = container.scrollTop;
-    computeWindow();
   }
 
+  // Last, so the effects above run again once the mounted markup is in place.
   onMount(() => {
-    measureLineHeight();
+    watchLineHeight(
+      () => probe,
+      () => lineHeight,
+      (height) => (lineHeight = height),
+      tick,
+    );
     hydrated = true;
     tick().then(readContainer);
 
+    /** @type {ResizeObserver | undefined} */
+    let resizeObserver;
     if (typeof ResizeObserver !== "undefined" && container) {
       resizeObserver = new ResizeObserver(() => {
         if (container) clientHeight = container.clientHeight;
@@ -324,14 +205,13 @@
     }
 
     return () => {
-      cancelFrame();
-      cancelTokenizeAhead();
+      if (frame !== undefined) cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
     };
   });
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <pre
   bind:this={container}
   class:shl-virtual={true}
@@ -339,15 +219,15 @@
   tabindex="0"
   role="region"
   aria-label={label ?? region?.label ?? "Code"}
-  on:scroll={onScroll}
-  {...$$restProps}><code
-    >{#if !hydrated && prerendered}{@html prerendered.head}{prerendered.rest}{:else}<span
+  onscroll={handleScroll}
+  {...rest}><code
+    >{#if prerendered}{@html prerendered.head}{prerendered.rest}{:else}<span
       class="shl-virtual-sizer"
       style="height: {lineCount * lineHeight}px;"
       ><span
         class="shl-virtual-window"
         style="transform: translateY({start * lineHeight}px);"
-        >{#each visibleLines as line, i (start + i)}<span
+        >{#each rendered.lines as line, i (start + i)}<span
           class="shl-virtual-line"
           data-line={start + i}>{@html line}</span
         >{"\n"}{/each}</span

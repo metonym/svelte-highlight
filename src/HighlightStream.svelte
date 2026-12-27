@@ -1,166 +1,143 @@
 <script>
-  /**
-   * Growing code buffer; chunks may split mid-token or mid-line.
-   * @type {string}
-   */
-  export let code = "";
-
-  /** @type {import("./languages").LanguageType<string>} */
-  export let language;
-
-  /**
-   * Stream finished: hides the caret and performs one final full highlight.
-   * @type {boolean}
-   */
-  export let done = false;
-
-  /**
-   * Show a blinking caret at the end of output while `!done`.
-   * @type {boolean}
-   */
-  export let caret = true;
-
-  /**
-   * Stick to the bottom while streaming, unless the user scrolls away.
-   * @type {boolean}
-   */
-  export let autoScroll = false;
-
-  /**
-   * Render only the lines in the viewport (plus `overscan`). Output stays the
-   * streaming parse even once `done`, and `on:highlight` is not dispatched.
-   * @type {boolean}
-   */
-  export let virtualize = false;
-
-  /**
-   * Extra lines rendered above and below the viewport when `virtualize` is set.
-   * @type {number}
-   */
-  export let overscan = 12;
-
-  /**
-   * Lines between engine checkpoints when `virtualize` is set.
-   * @type {number}
-   */
-  export let checkpointInterval = 100;
-
-  /**
-   * Announced by a polite live region once `done`. Set to `""` to disable.
-   * @type {string}
-   */
-  export let doneText = "Code finished streaming";
-
-  /**
-   * Accessible name of the scrollable code region. Inside a CodeWindow, the
-   * window's `title` or `label` is the default.
-   * @type {string | undefined}
-   */
-  export let label = undefined;
-
-  import { createEventDispatcher, getContext, onMount, tick } from "svelte";
+  import { getContext, onMount, tick, untrack } from "svelte";
   import { CODE_REGION } from "./code-region.js";
   import { createStreamView } from "./stream.js";
   import { createStreamHighlighter } from "./stream-highlighter.js";
   import { createTokenizedDocument } from "./tokenized-document.js";
   import { watchLineHeight, windowRange } from "./virtual-window.js";
 
-  const dispatch = createEventDispatcher();
+  /** @type {import("./HighlightStream.svelte.d.ts").HighlightStreamProps} */
+  const {
+    code = "",
+    language,
+    done = false,
+    caret = true,
+    autoScroll = false,
+    virtualize = false,
+    overscan = 12,
+    checkpointInterval = 100,
+    doneText = "Code finished streaming",
+    label,
+    onhighlight,
+    ondone,
+    onwindowchange,
+    onscroll,
+    ...rest
+  } = $props();
 
   /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
   const region = getContext(CODE_REGION);
 
-  /** @type {HTMLElement} */
-  let container;
+  /** @type {HTMLElement | undefined} */
+  let container = $state.raw();
 
-  /** @type {HTMLElement | null} */
-  let codeElement = null;
+  let mounted = $state(false);
+
+  // Server and pre-mount markup only. After mount, `view` owns `<code>`.
+  const firstHtml = $derived.by(() => {
+    if (mounted || virtualize) return "";
+    const highlighter = createStreamHighlighter();
+    return (
+      done
+        ? highlighter.finish(code, language)
+        : highlighter.update(code, language)
+    ).highlighted;
+  });
+
+  /** @type {HTMLElement | undefined} */
+  let codeElement = $state.raw();
 
   /** @type {ReturnType<typeof createStreamView> | undefined} */
   let view;
-  /** @type {HTMLElement | null} */
-  let viewElement = null;
 
-  // Server and pre-mount markup only. After mount, `view` owns `<code>`.
-  /** @type {string} */
-  let highlighted = "";
+  $effect(() => {
+    const element = codeElement;
+    if (!element) return;
+    const current = untrack(() =>
+      createStreamView(element, {
+        code,
+        language,
+        done,
+        caret,
+        autoScroll,
+        onHighlight: (highlighted) => onhighlight?.({ highlighted }),
+        onDone: () => ondone?.(),
+      }),
+    );
+    view = current;
+    return () => {
+      current.destroy();
+      view = undefined;
+    };
+  });
 
-  let mounted = false;
+  $effect(() => {
+    const settings = { code, language, done, caret, autoScroll };
+    // `done` highlights in this call, and `onhighlight` may read state.
+    untrack(() => view?.update(settings));
+  });
 
-  // Reset when `done` goes false so a restarted stream fires `done` again.
-  let doneDispatched = false;
+  // The rest of the script is for `virtualize`.
+
+  /** @type {HTMLElement | undefined} */
+  let probe = $state.raw();
+  let lineHeight = $state(16);
+  let scrollTop = $state(0);
+  let clientHeight = $state(0);
 
   let stickToBottom = true;
-
-  /** @type {HTMLElement} */
-  let probe;
-  let vLineHeight = 16;
-  let vScrollTop = 0;
-  let vClientHeight = 0;
-  /** @type {ReturnType<typeof requestAnimationFrame> | undefined} */
-  let vFrame;
-  /** @type {ReturnType<typeof requestAnimationFrame> | undefined} */
-  let vSyncFrame;
-  // Line count at the last sync, to tell a shrink from growth.
-  let vSyncedLineCount = 0;
   // scrollTop right after the last pin to the bottom.
   /** @type {number | undefined} */
   let pinnedScrollTop;
-  /** @type {ResizeObserver | undefined} */
-  let resizeObserver;
-  /** @type {ReturnType<typeof createTokenizedDocument> | undefined} */
-  let vdoc;
-  let vdocLanguageName = "";
-  /** @type {number | undefined} */
-  let vdocCheckpointInterval;
-  let vLineCount = 0;
-  let vStart = 0;
-  let vEnd = 0;
-  /** @type {string[]} */
-  let vVisibleLines = [];
-  // Last `windowchange` detail, to skip re-dispatching an unchanged window.
-  /** @type {number | undefined} */
-  let dispatchedWindowStart;
-  /** @type {number | undefined} */
-  let dispatchedWindowEnd;
-  /** @type {number | undefined} */
-  let dispatchedWindowLineCount;
 
-  /** @type {ReturnType<typeof createStreamHighlighter> | undefined} */
-  let serverHighlighter = createStreamHighlighter();
+  const doc = $derived(
+    virtualize && mounted
+      ? createTokenizedDocument({ language, checkpointInterval })
+      : undefined,
+  );
 
-  function renderBeforeMount() {
-    if (!serverHighlighter) return;
-    const state = done
-      ? serverHighlighter.finish(code, language)
-      : serverHighlighter.update(code, language);
-    highlighted = state.highlighted;
-    dispatch("highlight", { highlighted });
-  }
+  // `doc` changes in place, so this is a new object for each `code`. It is
+  // separate from `rendered` so that scrolling never calls setCode().
+  const content = $derived.by(() => {
+    doc?.setCode(code);
+    return { lineCount: doc?.lineCount() ?? 0 };
+  });
+  const lineCount = $derived(content.lineCount);
 
-  /** @param {HTMLElement | null} element */
-  function attachView(element) {
-    if (element === viewElement) return;
-    view?.destroy();
-    view = undefined;
-    viewElement = element;
-    if (!element) return;
-    // The view has its own state from here on.
-    serverHighlighter = undefined;
-    highlighted = "";
-    view = createStreamView(element, {
-      code,
-      language,
-      done,
-      caret,
-      autoScroll,
-      onHighlight: (html) => dispatch("highlight", { highlighted: html }),
-      onDone: () => dispatch("done"),
+  const rendered = $derived.by(() => {
+    const { start, end } = windowRange({
+      scrollTop,
+      clientHeight,
+      lineHeight,
+      overscan,
+      total: content.lineCount,
     });
-  }
+    return { start, end, lines: doc?.lineRange(start, end) ?? [] };
+  });
+  const start = $derived(rendered.start);
+  const end = $derived(rendered.end);
 
-  function onScroll() {
-    if (!container || !virtualize) return;
+  // An effect, so the new rows are in the DOM.
+  $effect(() => {
+    if (!doc) return;
+    const detail = { start, end, lineCount };
+    untrack(() => onwindowchange?.(detail));
+  });
+
+  // Derived, so `done={a || b}` counts as a change only when its value does.
+  const virtualDone = $derived(virtualize && done);
+  $effect(() => {
+    if (virtualDone) untrack(() => ondone?.());
+  });
+
+  /** @type {number | undefined} */
+  let scrollFrame;
+  /** @type {number | undefined} */
+  let syncFrame;
+
+  /** @param {Parameters<NonNullable<typeof onscroll>>[0]} event */
+  function handleScroll(event) {
+    if (!container) return;
     const top = container.scrollTop;
     // The document may have grown since the last pin, and the next frame pins
     // again, so only a scroll up from the pin unsticks.
@@ -168,48 +145,73 @@
       (pinnedScrollTop !== undefined && top >= pinnedScrollTop - 4) ||
       container.scrollHeight - top - container.clientHeight <= 4;
     if (!stickToBottom) pinnedScrollTop = undefined;
-    scheduleVirtualRepaint();
+    // Coalesce scroll bursts into one window recompute per frame.
+    scrollFrame ??= requestAnimationFrame(() => {
+      scrollFrame = undefined;
+      if (container) scrollTop = container.scrollTop;
+    });
+    onscroll?.(event);
   }
 
-  function ensureVirtualDoc() {
-    if (
-      vdoc &&
-      vdocLanguageName === language.name &&
-      vdocCheckpointInterval === checkpointInterval
-    ) {
-      return;
+  /** @param {HTMLElement} element */
+  function maxScrollTop(element) {
+    return Math.max(0, element.scrollHeight - element.clientHeight);
+  }
+
+  function readContainer() {
+    if (!container) return;
+    scrollTop = container.scrollTop;
+    clientHeight = container.clientHeight;
+  }
+
+  // Each sync forces a layout, and a stream can push several chunks a frame.
+  $effect(() => {
+    if (!doc) return;
+    void content;
+    syncFrame ??= requestAnimationFrame(() => {
+      syncFrame = undefined;
+      syncScroll();
+    });
+  });
+
+  // Line count at the last sync, to tell a shrink from growth.
+  let syncedLineCount = 0;
+
+  // Stick to the growing bottom, or clamp scrollTop if the document shrank.
+  function syncScroll() {
+    if (!container) return;
+    const shrank = lineCount < syncedLineCount;
+    syncedLineCount = lineCount;
+    if (autoScroll && stickToBottom) {
+      container.scrollTop = container.scrollHeight;
+      pinnedScrollTop = container.scrollTop;
+    } else {
+      pinnedScrollTop = undefined;
+      // Growth can't push scrollTop past the end, so skip the layout read.
+      if (!shrank) return;
+      const max = maxScrollTop(container);
+      if (container.scrollTop > max) container.scrollTop = max;
     }
-    vdoc = createTokenizedDocument({ language, checkpointInterval });
-    vdocLanguageName = language.name;
-    vdocCheckpointInterval = checkpointInterval;
+    readContainer();
   }
 
-  function computeVirtualWindow() {
-    if (!vdoc) return;
-    const total = vdoc.lineCount();
-    vLineCount = total;
-    ({ start: vStart, end: vEnd } = windowRange({
-      scrollTop: vScrollTop,
-      clientHeight: vClientHeight,
-      lineHeight: vLineHeight,
-      overscan,
-      total,
-    }));
-    vVisibleLines = vdoc.lineRange(vStart, vEnd);
-
-    if (
-      vStart !== dispatchedWindowStart ||
-      vEnd !== dispatchedWindowEnd ||
-      vLineCount !== dispatchedWindowLineCount
-    ) {
-      dispatchedWindowStart = vStart;
-      dispatchedWindowEnd = vEnd;
-      dispatchedWindowLineCount = vLineCount;
-      // Dispatch once the new rows are in the DOM.
-      const detail = { start: vStart, end: vEnd, lineCount: vLineCount };
-      tick().then(() => dispatch("windowchange", detail));
-    }
-  }
+  $effect(() => {
+    const element = container;
+    if (!virtualize || !element) return;
+    watchLineHeight(
+      () => probe,
+      () => lineHeight,
+      (height) => (lineHeight = height),
+      tick,
+    );
+    tick().then(readContainer);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      clientHeight = element.clientHeight;
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
 
   /**
    * Scroll a given line into the rendered window.
@@ -218,14 +220,9 @@
   export function scrollToLine(line) {
     if (!container) return;
     if (virtualize) {
-      const target = Math.max(0, Math.min(line, vLineCount)) * vLineHeight;
-      const maxScrollTop = Math.max(
-        0,
-        container.scrollHeight - container.clientHeight,
-      );
-      container.scrollTop = Math.max(0, Math.min(target, maxScrollTop));
-      vScrollTop = container.scrollTop;
-      computeVirtualWindow();
+      const target = Math.max(0, Math.min(line, lineCount)) * lineHeight;
+      container.scrollTop = Math.min(target, maxScrollTop(container));
+      scrollTop = container.scrollTop;
     } else {
       container
         .querySelector(`[data-line="${line}"]`)
@@ -233,143 +230,18 @@
     }
   }
 
-  function readVirtualContainer() {
-    if (!container) return;
-    vScrollTop = container.scrollTop;
-    vClientHeight = container.clientHeight;
-  }
-
-  // Each sync forces a layout, and a stream can push several chunks a frame.
-  function scheduleVirtualSync() {
-    if (vSyncFrame != null) return;
-    vSyncFrame = requestAnimationFrame(() => {
-      vSyncFrame = undefined;
-      syncVirtualFromContainer();
-    });
-  }
-
-  // Stick to the growing bottom, or clamp scrollTop if the document shrank.
-  function syncVirtualFromContainer() {
-    if (!container) return;
-    const shrank = vLineCount < vSyncedLineCount;
-    vSyncedLineCount = vLineCount;
-    if (autoScroll && stickToBottom) {
-      container.scrollTop = container.scrollHeight;
-      pinnedScrollTop = container.scrollTop;
-    } else {
-      pinnedScrollTop = undefined;
-      // Growth can't push scrollTop past the end, so skip the layout read.
-      if (!shrank) return;
-      const maxScrollTop = Math.max(
-        0,
-        container.scrollHeight - container.clientHeight,
-      );
-      if (container.scrollTop > maxScrollTop) {
-        container.scrollTop = maxScrollTop;
-      }
-    }
-    readVirtualContainer();
-  }
-
-  function cancelVirtualFrame() {
-    if (vFrame != null) {
-      cancelAnimationFrame(vFrame);
-      vFrame = undefined;
-    }
-    if (vSyncFrame != null) {
-      cancelAnimationFrame(vSyncFrame);
-      vSyncFrame = undefined;
-    }
-  }
-
-  // Coalesce scroll bursts into one window recompute per frame.
-  function scheduleVirtualRepaint() {
-    if (vFrame != null) return;
-    vFrame = requestAnimationFrame(() => {
-      vFrame = undefined;
-      if (container) vScrollTop = container.scrollTop;
-    });
-  }
-
-  function measureVirtualLineHeight() {
-    return watchLineHeight(
-      () => probe,
-      () => vLineHeight,
-      (height) => (vLineHeight = height),
-      tick,
-    );
-  }
-
-  // SSR and pre-mount: one synchronous pass for the initial markup.
-  $: if (!virtualize && !mounted) {
-    void code;
-    void language;
-    void done;
-    renderBeforeMount();
-  }
-
-  $: attachView(virtualize ? null : codeElement);
-  $: view?.update({ code, language, done, caret, autoScroll });
-
-  // Virtual rendering is handled by the blocks below; only dispatch `done`.
-  $: if (virtualize) {
-    if (mounted && done) {
-      if (!doneDispatched) {
-        doneDispatched = true;
-        dispatch("done");
-      }
-    } else {
-      doneDispatched = false;
-    }
-  }
-
-  // Kept separate from the scroll block so scrolling never calls setCode().
-  $: if (virtualize && mounted) {
-    void code;
-    void language;
-    void checkpointInterval;
-    ensureVirtualDoc();
-    // ensureVirtualDoc() always sets `vdoc`.
-    const doc = /** @type {NonNullable<typeof vdoc>} */ (vdoc);
-    doc.setCode(code);
-    vLineCount = doc.lineCount();
-    computeVirtualWindow();
-    scheduleVirtualSync();
-  }
-
-  $: if (virtualize && mounted) {
-    void overscan;
-    void vLineHeight;
-    void vScrollTop;
-    void vClientHeight;
-    void vLineCount;
-    computeVirtualWindow();
-  }
-
-  $: showCaret = mounted && !done && caret;
-
+  // Last, so the effects above run again once the mounted markup is in place.
   onMount(() => {
     mounted = true;
-    if (virtualize) {
-      measureVirtualLineHeight();
-      tick().then(readVirtualContainer);
-      if (typeof ResizeObserver !== "undefined" && container) {
-        resizeObserver = new ResizeObserver(() => {
-          if (container) vClientHeight = container.clientHeight;
-        });
-        resizeObserver.observe(container);
-      }
-    }
     return () => {
-      view?.destroy();
-      cancelVirtualFrame();
-      resizeObserver?.disconnect();
+      if (scrollFrame !== undefined) cancelAnimationFrame(scrollFrame);
+      if (syncFrame !== undefined) cancelAnimationFrame(syncFrame);
     };
   });
 </script>
 
 {#if virtualize}
-  <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <pre
     bind:this={container}
     class:hljs={true}
@@ -378,18 +250,18 @@
     role="region"
     aria-label={label ?? region?.label ?? "Code"}
     aria-busy={!done}
-    on:scroll={onScroll}
-    {...$$restProps}><code
+    onscroll={handleScroll}
+    {...rest}><code
       >{#if !mounted}{code}{:else}<span
         class="shl-virtual-sizer"
-        style="height: {vLineCount * vLineHeight}px;"
+        style="height: {lineCount * lineHeight}px;"
         ><span
           class="shl-virtual-window"
-          style="transform: translateY({vStart * vLineHeight}px);"
-          >{#each vVisibleLines as line, i (vStart + i)}<span
+          style="transform: translateY({start * lineHeight}px);"
+          >{#each rendered.lines as line, i (start + i)}<span
             class="highlight-stream-line"
-            data-line={vStart + i}>{@html line}</span
-          >{#if showCaret && vEnd === vLineCount && i === vVisibleLines.length - 1}<span
+            data-line={start + i}>{@html line}</span
+          >{#if caret && !done && start + i === lineCount - 1}<span
             class="highlight-stream-caret"
             aria-hidden="true"></span>{/if}{"\n"}{/each}</span
         ></span
@@ -400,12 +272,12 @@
       aria-hidden="true">&nbsp;</span
     ></pre>
 {:else}
-  <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <pre
     bind:this={container}
     aria-busy={!done}
-    on:scroll={onScroll}
-    {...$$restProps}>{#if mounted}<code
+    {onscroll}
+    {...rest}>{#if mounted}<code
       bind:this={codeElement}
       class="hljs"
       tabindex="0"
@@ -414,7 +286,7 @@
       class:hljs={true}
       tabindex="0"
       role="region"
-      aria-label={label ?? region?.label ?? "Code"}>{@html highlighted}</code
+      aria-label={label ?? region?.label ?? "Code"}>{@html firstHtml}</code
     >{/if}</pre>
 {/if}
 

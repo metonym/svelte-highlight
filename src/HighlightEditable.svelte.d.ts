@@ -1,11 +1,15 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
+import type { EditorHistorySnapshot } from "./editable.d.ts";
 import type { LanguageType } from "./languages";
 import type { ThemePalette } from "./theme.d.ts";
 
-export type HighlightEditableProps = HTMLAttributes<HTMLPreElement> & {
+export type HighlightEditableProps = Omit<
+  HTMLAttributes<HTMLPreElement>,
+  "children" | "onblur" | "onchange"
+> & {
   /** Editable code (`bind:code`). */
-  code?: string;
+  code?: string | undefined;
 
   /**
    * Language module from `svelte-highlight/languages/*`.
@@ -61,6 +65,15 @@ export type HighlightEditableProps = HTMLAttributes<HTMLPreElement> & {
    */
   label?: string;
 
+  /** Called on each edit with the current code. */
+  onchange?: ((detail: { code: string }) => void) | undefined;
+
+  /** Called on blur with the current code. */
+  onblur?: ((detail: { code: string }) => void) | undefined;
+
+  /** Called when the undo history changes. */
+  onhistory?: ((snapshot: EditorHistorySnapshot) => void) | undefined;
+
   /**
    * Color of the focus outline.
    * @default "#4589ff"
@@ -80,67 +93,50 @@ export type HighlightEditableProps = HTMLAttributes<HTMLPreElement> & {
   "--outline-offset"?: string | number;
 };
 
-export type HighlightEditableEvents = {
-  /** Fired on each edit with the current code. */
-  change: CustomEvent<{ code: string }>;
-
-  /** Fired on blur with the current code. */
-  blur: CustomEvent<{ code: string }>;
-
-  /** Undo/redo history. `entries` is oldest→newest; `index` is current. */
-  history: CustomEvent<{
-    entries: { size: number }[];
-    index: number;
-    canUndo: boolean;
-    canRedo: boolean;
-  }>;
-};
-
-export default class HighlightEditable extends SvelteComponentTyped<
+declare const HighlightEditable: Component<
   HighlightEditableProps,
-  HighlightEditableEvents,
-  Record<string, never>
-> {
-  /** Undo to the previous history snapshot. */
-  undo(): void;
+  {
+    /** Undo to the previous history snapshot. */
+    undo(): void;
 
-  /** Redo the last undone history snapshot. */
-  redo(): void;
+    /** Redo the last undone history snapshot. */
+    redo(): void;
 
-  /** Focus the editor. */
-  focus(): void;
+    /** Focus the editor. */
+    focus(): void;
 
-  /** Select the entire document. */
-  selectAll(): void;
+    /** Select the entire document. */
+    selectAll(): void;
 
-  /** Insert text at the caret (replacing any selection). */
-  insert(text: string): void;
+    /** Insert text at the caret (replacing any selection). */
+    insert(text: string): void;
 
-  /** Indent the selected lines (or insert one indent at the caret). */
-  indent(): void;
+    /** Indent the selected lines (or insert one indent at the caret). */
+    indent(): void;
 
-  /** Dedent the selected lines. */
-  outdent(): void;
+    /** Dedent the selected lines. */
+    outdent(): void;
 
-  /** Replace the entire document, recording it as an undo step. */
-  setCode(value: string): void;
+    /** Replace the entire document, recording it as an undo step. */
+    setCode(value: string): void;
 
-  /** Empty the document. */
-  clear(): void;
+    /** Empty the document. */
+    clear(): void;
 
-  /** Read the current code. */
-  getCode(): string;
+    /** Whether an undo step is available. */
+    canUndo(): boolean;
 
-  /** Whether an undo step is available. */
-  canUndo(): boolean;
+    /** Whether a redo step is available. */
+    canRedo(): boolean;
 
-  /** Whether a redo step is available. */
-  canRedo(): boolean;
-
-  /**
-   * The engine on screen. `"css-highlights"` once it paints. `"dom"`
-   * before mount, where `CSS.highlights` is missing, while the color
-   * resolver loads, and while that load has failed.
-   */
-  resolvedEngine(): "dom" | "css-highlights";
-}
+    /**
+     * The engine on screen. `"css-highlights"` once it paints. `"dom"`
+     * before mount, where `CSS.highlights` is missing, while the color
+     * resolver loads, and while that load has failed.
+     */
+    resolvedEngine(): "dom" | "css-highlights";
+  },
+  "code"
+>;
+type HighlightEditable = ReturnType<typeof HighlightEditable>;
+export default HighlightEditable;

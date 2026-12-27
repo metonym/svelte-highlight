@@ -84,8 +84,8 @@
   {text}
   {done}
   data-testid="markdown-stream"
-  on:fence={() => (fenceCount += 1)}
-  on:done={() => (doneCount += 1)}
+  onfence={() => (fenceCount += 1)}
+  ondone={() => (doneCount += 1)}
 />
 
 <span data-testid="fence-count">{fenceCount}</span>

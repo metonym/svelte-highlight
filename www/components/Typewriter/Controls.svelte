@@ -48,10 +48,7 @@
   let easingName = "linear";
   let granularity = "char";
   let skippedSpeed;
-  let revealed = 0;
-  let total = 0;
-
-  $: percent = total > 0 ? Math.round((revealed / total) * 100) : 0;
+  let percent = 0;
 
   $: easing = EASINGS[easingName];
 
@@ -66,6 +63,7 @@
       skippedSpeed = undefined;
     }
     done = false;
+    percent = 0;
     play = true;
     runId += 1;
   }
@@ -84,9 +82,9 @@
           class={THEME_MODULE_NAME}
           --caret-color="#2996cf"
           --caret-width="2px"
-          bind:revealed
-          bind:total
-          on:done={() => (done = true)}
+          onprogress={({ revealed, total }) =>
+            (percent = Math.round((revealed / total) * 100))}
+          ondone={() => (done = true)}
         />
       {/snippet}
     </Highlight>

@@ -152,9 +152,9 @@ const greet = (user: User): string => {
         theme={engine === "css-highlights" ? githubDark : undefined}
         --outline-color={outlineColor}
         --outline-width={`${outlineWidth}px`}
-        on:change={(e) => (lastEvent = `change: ${e.detail.code.length} chars`)}
-        on:blur={(e) => (lastEvent = `blur: ${e.detail.code.length} chars`)}
-        on:history={(e) => (historyState = e.detail)}
+        onchange={(e) => (lastEvent = `change: ${e.code.length} chars`)}
+        onblur={(e) => (lastEvent = `blur: ${e.code.length} chars`)}
+        onhistory={(e) => (historyState = e)}
       />
     </HighlightStyle>
 

@@ -78,6 +78,6 @@
     {code}
     class={THEME_MODULE_NAME}
     style="height: 320px"
-    on:windowchange={repaint}
+    onwindowchange={repaint}
   />
 </div>
