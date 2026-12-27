@@ -4,17 +4,12 @@ import { createMarkdown } from "./utils/create-markdown.ts";
 import { fillSimilarityGaps } from "./utils/fill-similarity-gaps.ts";
 import { inlineCssUrls } from "./utils/inline-css-urls.ts";
 import { preprocessStyles, stripComments } from "./utils/preprocess-styles.ts";
-import {
-  BACKTICK,
-  DEFAULT_STRING,
-  NON_MINIFIED_CSS,
-  STARTS_WITH_DIGIT,
-} from "./utils/regexes.ts";
+import { BACKTICK, NON_MINIFIED_CSS } from "./utils/regexes.ts";
 import { previewThemes } from "../www/preview/preview-themes.ts";
 import { scopeStylesheet } from "./utils/scope-stylesheet.ts";
 import { buildGapFillProposals } from "./utils/similarity-map.ts";
 import { colorSchemeFor } from "./utils/theme-ir.ts";
-import { toCamelCase } from "./utils/to-camel-case.ts";
+import { toModuleName } from "./utils/to-camel-case.ts";
 import { writeTo } from "./utils/write-to.ts";
 
 export type ModuleNames = Array<{ name: string; moduleName: string }>;
@@ -30,14 +25,6 @@ type StyleEntry = {
 const HLJS_BASE_RULE = /\n\.hljs\s*\{([^}]*)\}/;
 const BACKGROUND_DECLARATION = /background(?:-color)?:\s*([^;\n]+)/;
 const DESCRIPTION_COMMENT = /Description:\s*(.+)/;
-
-/** camelCase, prefixed with `_` when it can't be a bare identifier (`1c`, `default`). */
-function toStyleModuleName(name: string) {
-  const moduleName = toCamelCase(name);
-  return STARTS_WITH_DIGIT.test(moduleName) || DEFAULT_STRING.test(moduleName)
-    ? `_${moduleName}`
-    : moduleName;
-}
 
 export type ThemeInput = {
   name: string;
@@ -69,11 +56,11 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
     const absPath = path.resolve("node_modules/highlight.js/styles", file);
     if (NON_MINIFIED_CSS.test(file)) {
       let { name, dir } = path.parse(file);
-      let moduleName = toStyleModuleName(name);
+      let moduleName = toModuleName(name);
 
       if (seenNames.has(name)) {
         name = `${dir}-${name}`;
-        moduleName = toCamelCase(name);
+        moduleName = toModuleName(name);
       }
 
       seenNames.add(name);
@@ -87,7 +74,7 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
 
     const absPath = path.resolve(customStylesDir, file);
     const { name } = path.parse(file);
-    const moduleName = toStyleModuleName(name);
+    const moduleName = toModuleName(name);
 
     if (seenNames.has(name)) {
       throw new Error(

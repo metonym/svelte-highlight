@@ -1,7 +1,5 @@
 export const STARTS_WITH_DIGIT = /^[0-9]/;
-export const CONTAINS_DASH = /-/;
 export const NON_MINIFIED_CSS = /(?<!\.min)\.(css)$/;
-export const DEFAULT_STRING = /^default$/;
 export const BACKTICK = /`/g;
 export const DASH_OR_PERIOD = /-|\./g;
 export const LICENSE_OR_AUTHOR = /(License|Author)/i;
