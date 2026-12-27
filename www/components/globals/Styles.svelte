@@ -1,11 +1,11 @@
 <script>
-  import CodeSnippet from "@components/CodeSnippet.svelte";
   import ListSearch from "@components/ListSearch.svelte";
   import ScopedStyle from "@components/ScopedStyle.svelte";
   import { renderInBatches } from "@components/render-in-batches.js";
   import scopedStylesUrl from "@www/data/scoped-styles.css" with { type: "file" };
   import styles from "@www/data/styles.json";
   import {
+    CodeSnippet,
     Column,
     Row,
     StructuredList,

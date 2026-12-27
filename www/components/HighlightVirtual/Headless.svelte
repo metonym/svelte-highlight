@@ -17,9 +17,7 @@
   let checkpointCount = doc.checkpointCount();
 
   function run() {
-    const clampedStart = Math.max(0, Math.min(start ?? 0, LINE_COUNT));
-    const clampedEnd = Math.max(clampedStart, Math.min(end ?? 0, LINE_COUNT));
-    lines = doc.lineRange(clampedStart, clampedEnd);
+    lines = doc.lineRange(start ?? 0, end ?? 0);
     tokenizedThrough = doc.tokenizedThrough();
     checkpointCount = doc.checkpointCount();
   }
