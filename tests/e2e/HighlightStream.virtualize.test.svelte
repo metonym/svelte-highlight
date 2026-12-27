@@ -3,7 +3,6 @@
   import javascript from "svelte-highlight/languages/javascript";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
-  export let overscan = 5;
   export let autoScroll = false;
 
   /** @type {import("../../src/HighlightStream.svelte").default} */
@@ -11,9 +10,11 @@
   let code = "";
   let done = false;
   let doneCount = 0;
-  let scrolls = 0;
   let windowChangeCount = 0;
   let lastWindow = { start: 0, end: 0, lineCount: 0 };
+
+  // A caller's `onscroll` must not replace the component's own.
+  const onscroll = () => {};
 
   function appendLines(n) {
     let extra = "";
@@ -54,11 +55,11 @@
   {done}
   {autoScroll}
   virtualize
-  {overscan}
+  overscan={5}
   data-testid="stream"
   style="height: 300px; width: 600px;"
   ondone={() => (doneCount += 1)}
-  onscroll={() => (scrolls += 1)}
+  {onscroll}
   onwindowchange={(e) => {
     windowChangeCount += 1;
     lastWindow = e;

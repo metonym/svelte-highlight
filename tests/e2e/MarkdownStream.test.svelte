@@ -28,10 +28,6 @@
     text = text.replace('print("hi")', 'print("hello, world")');
   }
 
-  function finish() {
-    done = true;
-  }
-
   function startUnknownLanguage() {
     text = "```nope\ncustom text\n```\n";
     done = false;
@@ -64,7 +60,6 @@
 <button type="button" data-testid="regenerate" on:click={regenerateLastFence}>
   Regenerate last fence
 </button>
-<button type="button" data-testid="finish" on:click={finish}>Finish</button>
 <button
   type="button"
   data-testid="start-unknown"

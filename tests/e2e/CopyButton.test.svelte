@@ -10,5 +10,5 @@
 
 <div style="position: relative">
   <Highlight language={typescript} {code} />
-  <CopyButton {code} timeout={1000} />
+  <CopyButton {code} timeout={1000} {...$$restProps} />
 </div>

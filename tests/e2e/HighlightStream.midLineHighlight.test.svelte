@@ -3,15 +3,13 @@
   import json from "svelte-highlight/languages/json";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
-  // No embedded newlines until finish: mid-stream `on:highlight` must still
+  // No embedded newlines until finish: mid-stream `onhighlight` must still
   // carry a growing `highlighted` payload (not a stale empty string).
   const CHUNKS = ['{"a":1,', '"b":2,', '"c":3,', '"d":4}'];
 
   let code = "";
   let done = false;
   let chunksSent = 0;
-  /** @type {number[]} */
-  let lengths = [];
   let lastHighlighted = "";
 
   function appendChunk() {
@@ -39,11 +37,9 @@
   data-testid="stream"
   onhighlight={(e) => {
     lastHighlighted = e.highlighted;
-    lengths = [...lengths, lastHighlighted.length];
   }}
 />
 
-<span data-testid="payload-lengths">{JSON.stringify(lengths)}</span>
 <span data-testid="highlighted-snapshot">{lastHighlighted}</span>
 
 {#if done}

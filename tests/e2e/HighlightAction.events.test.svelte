@@ -1,23 +1,10 @@
 <script lang="ts">
   import { highlight } from "svelte-highlight";
   import typescript from "svelte-highlight/languages/typescript";
+  import { broken } from "./broken-grammar.js";
 
   let language: any = typescript;
   let lastEvent = "";
-
-  const broken = {
-    name: "broken-grammar",
-    register: {
-      name: "broken-grammar",
-      caseInsensitive: false,
-      unicode: false,
-      disableAutodetect: false,
-      states: [
-        { relevance: 1, rules: [1] },
-        { relevance: 1, rules: [], scope: "broken", begin: "(" },
-      ],
-    },
-  };
 </script>
 
 <button type="button" on:click={() => (language = broken)}>Break</button>

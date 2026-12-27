@@ -12,7 +12,6 @@
   }
 
   export let code = generateCode(LINE_COUNT);
-  export let overscan = 5;
 
   /** @type {import("../../src/HighlightVirtual.svelte").default} */
   let ref;
@@ -23,7 +22,7 @@
   let rowsReady = true;
 
   // A caller's `onscroll` must not replace the component's own.
-  let scrolls = 0;
+  const onscroll = () => {};
 
   function onWindowChange(detail) {
     win = detail;
@@ -40,11 +39,11 @@
   bind:this={ref}
   language={javascript}
   {code}
-  {overscan}
+  overscan={5}
   data-testid="virtual"
   style="height: 300px; width: 600px;"
   onwindowchange={onWindowChange}
-  onscroll={() => (scrolls += 1)}
+  {onscroll}
   ontokenize={(e) => (tokenized = e)}
   {...$$restProps}
 />
