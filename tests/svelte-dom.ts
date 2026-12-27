@@ -280,7 +280,6 @@ class FakeStyle {
 
 class FakeElement extends FakeNode {
   localName: string;
-  // DOM API name.
   namespaceURI: string;
   _attributes = new Map<string, string>();
   style = new FakeStyle();
@@ -318,18 +317,15 @@ class FakeElement extends FakeNode {
     this.setAttribute("class", value);
   }
 
-  // DOM API name.
   get innerHTML() {
     return this._serialize();
   }
 
-  // DOM API name.
   set innerHTML(html: string) {
     this.textContent = "";
     if (html !== "") this.appendChild(new FakeRawHtml(html));
   }
 
-  // DOM API name.
   get outerHTML() {
     return this._serialize();
   }
@@ -395,7 +391,6 @@ class FakeDocument extends FakeNode {
     return createElement(localName);
   }
 
-  // DOM API name.
   createElementNS(namespaceUri: string, localName: string) {
     return createElement(localName, namespaceUri);
   }

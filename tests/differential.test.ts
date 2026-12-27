@@ -7,9 +7,6 @@
  * hljs-mode `register(hljs)` source, not the converted IR, as the baseline)
  * plus a couple of real files. A divergence is a failure; run a reviewed
  * exception through `it.failing`, with the reason in a comment.
- *
- * This promotes prototypes/engine/report.ts (a manual drift report) into a
- * hard assertion wired into `bun run test:unit`.
  */
 import coreFactory from "highlight.js/lib/core";
 import { HLJS_PATCHES } from "../scripts/build-languages.ts";
@@ -385,8 +382,7 @@ for (const mod of patchModules) {
   hljs.registerLanguage(lang.name, lang.register as any);
 }
 
-// --- baseline: flat ranges via hljs's `__emitter` hook (mirrors the retired
-// src/token-ranges.js, kept local since it's test-only now) ---
+// --- baseline: flat ranges via hljs's `__emitter` hook ---
 
 interface HljsRange {
   start: number;

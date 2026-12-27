@@ -28,7 +28,7 @@ const y = 2;
 Done.
 `;
 
-/** Ground truth: one full render + split, exactly what today's HighlightStream did before this. */
+/** Ground truth: one full render, then split. */
 function fullSplit(events: ReturnType<typeof registry.tokenize>["events"]) {
   return splitLines(renderHtml(events));
 }

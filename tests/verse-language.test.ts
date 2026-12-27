@@ -16,7 +16,7 @@ test("verse highlights the := definition operator", () => {
   expect(result).toContain('<span class="hljs-keyword">class</span>');
 });
 
-test("verse highlights the decides and suspends specifiers", () => {
+test("verse highlights the decides and public specifiers", () => {
   const result = highlight("GetCount<public>()<decides><transacts> : int =");
 
   expect(result).toContain('<span class="hljs-meta">&lt;decides&gt;</span>');

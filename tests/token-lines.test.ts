@@ -35,8 +35,7 @@ const JS_TEMPLATE_LITERAL = "const x = `foo ${bar} baz`;\nconsole.log(x);\n";
 
 const HTML_EMBEDDED_JS = "<script>\nconst x = 1;\n<\\/script>\n";
 
-// Custom-grammar snippets from the differential corpus give broad,
-// feature-dense coverage across ~40 languages for free.
+// One feature-dense snippet per custom grammar.
 const CORPUS: Record<string, string> = {
   javascript: JS_TEMPLATE_LITERAL,
   html: HTML_EMBEDDED_JS,

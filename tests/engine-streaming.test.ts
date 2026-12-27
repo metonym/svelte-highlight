@@ -1,8 +1,6 @@
 /**
  * Hard assertions on the properties the engine architecture is *for*:
- * serializable IR, streaming, and checkpoint/resume. Promotes the
- * equivalent checks in prototypes/engine/engine.test.ts onto the shipped
- * src/engine.js + generated src/languages/* modules.
+ * serializable IR, streaming, and checkpoint/resume.
  */
 import { createRegistry } from "../src/engine.js";
 import javascript from "../src/languages/javascript.js";
