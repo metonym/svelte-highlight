@@ -8,7 +8,7 @@
   "dependencies": {
     "@opentui/core": "^0.9.18",
     "svelte": "^5.61.1",
-    "svelte-highlight": "^7.28.0"
+    "svelte-highlight": "^8.0.0"
   },
   "devDependencies": {
     "svelte-bun": "^0.11.2"

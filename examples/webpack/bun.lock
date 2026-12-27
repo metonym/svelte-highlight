@@ -4,7 +4,7 @@
   "workspaces": {
     "": {
       "dependencies": {
-        "svelte-highlight": "^7.28.0",
+        "svelte-highlight": "^8.0.0",
       },
       "devDependencies": {
         "@tsconfig/svelte": "latest",
@@ -516,7 +516,7 @@
 
     "svelte-dev-helper": ["svelte-dev-helper@1.1.9", "", {}, "sha512-oU+Xv7Dl4kRU2kdFjsoPLfJfnt5hUhsFUZtuzI3Ku/f2iAFZqBoEuXOqK3N9ngD4dxQOmN4OKWPHVi3NeAeAfQ=="],
 
-    "svelte-highlight": ["svelte-highlight@7.28.0", "", {}, "sha512-Mkx8A8cAo40t2Yvt3l4iNIGSd1n6HR6HyAfMEIxw5r7Cgpx8mc3MWN6NO1tCVgCIDjqC0IAqCJseICEzeQvD+A=="],
+    "svelte-highlight": ["svelte-highlight@8.0.0", "", { "peerDependencies": { "svelte": "^5.26.0" }, "optionalPeers": ["svelte"] }, "sha512-cCRwnIx4Q08sIMdbVZH8citQHorJ51IlnADR/xcWJyjP+ppqhWX0Br7g/+gNQZVRX380UnVUlVIILS58xVbbMQ=="],
 
     "svelte-hmr": ["svelte-hmr@0.14.12", "", { "peerDependencies": { "svelte": ">=3.19.0" } }, "sha512-4QSW/VvXuqVcFZ+RhxiR8/newmwOCTlbYIezvkeN6302YFRE8cXy0naamHcjz8Y9Ce3ITTZtrHrIL0AGfyo61w=="],
 
