@@ -1,19 +1,6 @@
-/** @param {string} word */
-function ci(word) {
-  return word
-    .split("")
-    .map((/** @type {string} */ ch) => {
-      const upper = ch.toUpperCase();
-      const lower = ch.toLowerCase();
-      return upper === lower ? ch : `[${upper}${lower}]`;
-    })
-    .join("");
-}
-
 /** @param {string[]} words */
-function ciAlt(words) {
-  return words.map(ci).join("|");
-}
+const ciAlt = (words) =>
+  words.join("|").replace(/[A-Z]/g, (c) => `[${c}${c.toLowerCase()}]`);
 
 /** @type {import("highlight.js").LanguageFn} */
 function register() {

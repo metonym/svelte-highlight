@@ -1,12 +1,6 @@
 const NICKEL_KEYWORDS =
   "let in if then else fun match import default doc optional priority force not_exported rec forall not";
 
-// Words that RECORD_FIELD must leave to the keyword table even when an `=`
-// follows: metadata keywords (`| default = "web"`) and type names in an
-// annotated field (`port : Number = 8080`).
-const NICKEL_NOT_A_FIELD =
-  /(?!(?:default|doc|optional|priority|force|not_exported|Number|String|Bool|Array|Dyn)\b)/;
-
 const NICKEL_TYPES = "Number String Bool Array Dyn";
 
 const NICKEL_LITERALS = "true false null";
@@ -68,15 +62,13 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // The `=` must not be the start of `==` or of a `=>` arrow, or every
-  // `fun p =>` parameter and `match` arm pattern would become a field.
+  // The `=` must not start `==` or `=>`, or every `fun p =>` parameter and
+  // `match` arm pattern would become a field. The excluded words stay with the
+  // keyword table (`| default = "web"`, `port : Number = 8080`); the `\b` keeps
+  // them from matching one character in (`d` + `efault`).
   const RECORD_FIELD = {
     begin: [
-      // The `\b` keeps the excluded words from matching one character in
-      // (`d` + `efault`).
-      new RegExp(
-        String.raw`\b` + NICKEL_NOT_A_FIELD.source + /[A-Za-z_][\w-]*/.source,
-      ),
+      /\b(?!(?:default|doc|optional|priority|force|not_exported|Number|String|Bool|Array|Dyn)\b)[A-Za-z_][\w-]*/,
       /\s*/,
       /=(?![=>])/,
     ],
