@@ -2,12 +2,12 @@
   import { onMount } from "svelte";
   import { createWorkerHighlighter } from "svelte-highlight/worker";
 
-  // 14,000 lines joins to just over 1,000,000 characters.
-  const LINE_COUNT = 14000;
+  // 14,000 functions come to just over 1,000,000 characters.
+  const FUNCTION_COUNT = 14000;
 
   function makeCode(): string {
     return Array.from(
-      { length: LINE_COUNT },
+      { length: FUNCTION_COUNT },
       (_, i) =>
         `function fn${i}(a: number, b: number): number {\n  return a + b + ${i};\n}\n`,
     ).join("\n");
