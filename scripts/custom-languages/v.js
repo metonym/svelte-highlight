@@ -6,8 +6,8 @@ const V_TYPES =
 
 const V_LITERALS = "true false none";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineV(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -131,11 +131,6 @@ function defineV(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineV(hljs);
 }
 
 export const v = { name: "v", register };

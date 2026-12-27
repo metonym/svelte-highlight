@@ -1,8 +1,8 @@
 const OPENFGA_KEYWORDS =
   "model schema type relations define module extend condition from and or self";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineOpenfga(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `type document` -- the strongest structural anchor in the DSL.
   const TYPE_DECLARATION = {
     begin: [/\btype\b/, /\s+/, /[a-zA-Z_][\w-]*/],
@@ -65,11 +65,6 @@ function defineOpenfga(hljs) {
       SCHEMA_VERSION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineOpenfga(hljs);
 }
 
 export const openfga = { name: "openfga", register };

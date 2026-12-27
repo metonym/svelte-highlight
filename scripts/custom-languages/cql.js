@@ -9,8 +9,8 @@ const CQL_LITERALS = "true false null";
 const CQL_FUNCTIONS =
   "count writetime now dateof unixtimestampof totimestamp mintimeuuid maxtimeuuid tounixtimestamp toDate toTimestamp blobasint intasblob similarity_cosine similarity_dot_product similarity_euclidean";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /'/,
@@ -74,11 +74,6 @@ function defineCql(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCql(hljs);
 }
 
 export const cql = { name: "cql", register };

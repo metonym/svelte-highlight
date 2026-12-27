@@ -84,8 +84,8 @@ const OTHER_TYPES = [
   "simdgroup_half8x8",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMetal(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `cpp(hljs)` builds fresh keyword arrays and modes on every call, so
   // changing them here never reaches the C++ grammar.
   const lang = /** @type {any} */ (cppRegister(hljs));
@@ -143,11 +143,6 @@ function defineMetal(hljs) {
     // auto-detection would split between the two.
     disableAutodetect: true,
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineMetal(hljs);
 }
 
 export const metal = { name: "metal", register };

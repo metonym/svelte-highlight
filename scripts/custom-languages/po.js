@@ -8,8 +8,8 @@ const HEADER_FIELDS =
   "PO-Revision-Date|Last-Translator|Language-Team|Language|MIME-Version|" +
   "Content-Type|Content-Transfer-Encoding|Plural-Forms|X-[A-Za-z][\\w-]*";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePo(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const ESCAPE = {
     className: "char.escape",
     begin: /\\(?:[\\"'?abfnrtv]|[0-7]{1,3}|x[0-9A-Fa-f]+)/,
@@ -96,11 +96,6 @@ function definePo(hljs) {
       STRING,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePo(hljs);
 }
 
 export const po = { name: "po", register };

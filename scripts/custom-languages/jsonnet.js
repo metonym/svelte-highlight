@@ -8,8 +8,8 @@ const JSONNET_LITERALS = "true false null self super";
 // function's name (`type: 'ClusterIP'`, `format: 'json'`) stays plain.
 const JSONNET_BUILTINS = "std";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineJsonnet(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/,
@@ -81,11 +81,6 @@ function defineJsonnet(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineJsonnet(hljs);
 }
 
 export const jsonnet = { name: "jsonnet", register };

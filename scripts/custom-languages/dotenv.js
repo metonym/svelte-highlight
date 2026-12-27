@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDotenv(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const VARIABLE = {
     className: "variable",
     variants: [
@@ -40,11 +40,6 @@ function defineDotenv(hljs) {
       { className: "number", begin: /\b\d+(?:\.\d+)?\b/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDotenv(hljs);
 }
 
 export const dotenv = { name: "dotenv", register };

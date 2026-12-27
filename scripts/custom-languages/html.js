@@ -1,8 +1,11 @@
 import cssRegister from "highlight.js/lib/languages/css";
 import javascriptRegister from "highlight.js/lib/languages/javascript";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHtml(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("css", cssRegister);
+  hljs.registerLanguage("javascript", javascriptRegister);
+
   const regex = hljs.regex;
   const TagNameRe = regex.concat(
     /[\p{L}_]/u,
@@ -155,13 +158,6 @@ function defineHtml(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("css", cssRegister);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  return defineHtml(hljs);
 }
 
 export const html = { name: "html", register };

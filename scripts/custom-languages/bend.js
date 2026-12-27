@@ -28,8 +28,8 @@ const BEND_KEYWORDS = [
   "checked",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBend(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -103,11 +103,6 @@ function defineBend(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBend(hljs);
 }
 
 export const bend = { name: "bend", register };

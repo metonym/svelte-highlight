@@ -1,7 +1,7 @@
 const TOML_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineToml(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -65,11 +65,6 @@ function defineToml(hljs) {
     keywords: { literal: TOML_LITERALS },
     contains: [hljs.HASH_COMMENT_MODE, TABLE, ATTR, STRING, DATE, TIME, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineToml(hljs);
 }
 
 export const toml = { name: "toml", register };

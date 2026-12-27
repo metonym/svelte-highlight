@@ -11,8 +11,8 @@ const NU_BUILTINS =
 
 const NU_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineNushell(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const VARIABLE = {
     className: "variable",
     begin: /\$[A-Za-z_][\w]*/,
@@ -117,11 +117,6 @@ function defineNushell(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineNushell(hljs);
 }
 
 export const nushell = { name: "nushell", register };

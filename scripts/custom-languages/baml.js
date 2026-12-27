@@ -27,8 +27,10 @@ const BAML_KEYWORDS = [
 
 const BAML_LITERALS = "null true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBaml(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("jinja", jinja.register);
+
   const STRING = {
     className: "string",
     begin: /"/,
@@ -84,12 +86,6 @@ function defineBaml(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("jinja", jinja.register);
-  return defineBaml(hljs);
 }
 
 export const baml = { name: "baml", register };

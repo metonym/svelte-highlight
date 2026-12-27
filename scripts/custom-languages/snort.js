@@ -169,8 +169,8 @@ const SNORT_OPTION_KEYS = [
   "app-layer-event",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSnort(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const HEX_BYTES = {
     className: "number",
     begin: /\|[0-9a-fA-F\s]*\|/,
@@ -256,11 +256,6 @@ function defineSnort(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSnort(hljs);
 }
 
 export const snort = { name: "snort", register };

@@ -3,8 +3,8 @@ const BLOCKDIAG_STRUCTURAL = "group network lane rack node";
 const BLOCKDIAG_ATTRS =
   "label color style shape numbered description address background textcolor";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBlockdiag(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -51,11 +51,6 @@ function defineBlockdiag(hljs) {
       { className: "number", begin: /\b\d+(?:\.\d+)?\b/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBlockdiag(hljs);
 }
 
 export const blockdiag = { name: "blockdiag", register };

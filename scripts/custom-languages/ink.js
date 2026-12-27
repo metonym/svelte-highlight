@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineInk(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const KNOT = {
     className: "section",
     begin: /^\s*={2,}\s*[\w.]+\s*=*\s*$/,
@@ -125,11 +125,6 @@ function defineInk(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineInk(hljs);
 }
 
 export const ink = { name: "ink", register };

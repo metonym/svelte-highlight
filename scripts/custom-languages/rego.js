@@ -24,8 +24,8 @@ const REGO_BUILTINS =
   "net.cidr_contains net.cidr_intersects net.lookup_ip_addr " +
   "walk print";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRego(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin: /-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/,
@@ -94,11 +94,6 @@ function defineRego(hljs) {
       VARIABLE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRego(hljs);
 }
 
 export const rego = { name: "rego", register };

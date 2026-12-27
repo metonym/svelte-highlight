@@ -4,8 +4,8 @@ const GOTMPL_KEYWORDS =
 const GOTMPL_BUILT_INS =
   "and or not len index print printf println eq ne lt le gt ge html js urlquery slice call";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineGotmpl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -76,11 +76,6 @@ function defineGotmpl(hljs) {
     aliases: ["gotemplate", "go-template", "tmpl"],
     contains: [COMMENT, ACTION],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineGotmpl(hljs);
 }
 
 export const gotmpl = { name: "gotmpl", register };

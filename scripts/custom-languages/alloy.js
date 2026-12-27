@@ -10,8 +10,8 @@ const ALLOY_KEYWORDS =
 
 const IDENT_RE = /[A-Za-z_][A-Za-z0-9_']*/;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineAlloy(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -72,11 +72,6 @@ function defineAlloy(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineAlloy(hljs);
 }
 
 export const alloy = { name: "alloy", register };

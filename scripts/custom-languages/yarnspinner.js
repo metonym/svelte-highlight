@@ -5,8 +5,8 @@ const YARN_LITERALS = "true false null number string bool";
 
 const YARN_BUILTINS = "visited random dice round floor ceil visited_count";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineYarnSpinner(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -103,11 +103,6 @@ function defineYarnSpinner(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineYarnSpinner(hljs);
 }
 
 export const yarnspinner = { name: "yarnspinner", register };

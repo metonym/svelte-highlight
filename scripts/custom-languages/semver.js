@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} _hljs */
-function defineSemver(_hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   const BUILD_METADATA = {
     className: "meta",
     begin: /\+[0-9A-Za-z][0-9A-Za-z.-]*/,
@@ -58,11 +58,6 @@ function defineSemver(_hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSemver(hljs);
 }
 
 export const semver = { name: "semver", register };

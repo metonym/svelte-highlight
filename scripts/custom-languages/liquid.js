@@ -17,8 +17,11 @@ const LIQUID_KEYWORDS = {
 
 const LIQUID_LITERALS = { literal: LIQUID_KEYWORDS.literal };
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineLiquid(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("xml", xmlRegister);
+  hljs.registerLanguage("json", jsonRegister);
+
   const STRING = {
     className: "string",
     variants: [
@@ -85,13 +88,6 @@ function defineLiquid(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("xml", xmlRegister);
-  hljs.registerLanguage("json", jsonRegister);
-  return defineLiquid(hljs);
 }
 
 export const liquid = { name: "liquid", register };

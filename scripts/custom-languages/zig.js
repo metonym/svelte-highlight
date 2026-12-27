@@ -13,8 +13,8 @@ const ZIG_TYPES =
   "isize usize c_char c_short c_ushort c_int c_uint c_long c_ulong " +
   "c_longlong c_ulonglong c_longdouble f16 f32 f64 f80 f128";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineZig(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INT_TYPE = {
     className: "type",
     begin: /\b[iu]\d+\b/,
@@ -116,11 +116,6 @@ function defineZig(hljs) {
       { className: "title class_", begin: /\b[A-Z]\w*/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineZig(hljs);
 }
 
 export const zig = { name: "zig", register };

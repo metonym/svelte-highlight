@@ -29,8 +29,10 @@ const LEX_BUILT_INS = [
   "YY_BREAK",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineLex(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("c", cRegister);
+
   const BUILT_IN = {
     scope: "built_in",
     begin: new RegExp(`\\b(?:${LEX_BUILT_INS.join("|")})\\b`),
@@ -252,12 +254,6 @@ function defineLex(hljs) {
       DEFINITION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("c", cRegister);
-  return defineLex(hljs);
 }
 
 export const lex = { name: "lex", register };

@@ -6,8 +6,10 @@ const LOOKML_BLOCK_KEYWORDS =
 const LOOKML_LITERALS =
   "yes no string number sum count count_distinct average max min time date datetime many_to_one one_to_many one_to_one many_to_many left_outer inner full_outer cross";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineLookml(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("sql", sqlRegister);
+
   const STRING = {
     className: "string",
     begin: /"/,
@@ -68,12 +70,6 @@ function defineLookml(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("sql", sqlRegister);
-  return defineLookml(hljs);
 }
 
 export const lookml = { name: "lookml", register };

@@ -5,8 +5,8 @@ const POLAR_KEYWORDS =
 
 const POLAR_LITERALS = "true false nil";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePolar(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -41,11 +41,6 @@ function definePolar(hljs) {
     },
     contains: [COMMENT, STRING, TYPE_NAME, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePolar(hljs);
 }
 
 export const polar = { name: "polar", register };

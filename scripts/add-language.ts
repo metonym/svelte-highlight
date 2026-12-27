@@ -93,17 +93,12 @@ await Bun.write(
   `// TODO: model this grammar on an existing one -- e.g. zig.js for a
 // keyword-heavy language, or csv.js for a keyword-less, contains-only one.
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function define${pascalName}(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   return {
     name: "${name}",
     contains: [hljs.HASH_COMMENT_MODE],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return define${pascalName}(hljs);
 }
 
 export const ${camelName} = { name: "${name}", register };

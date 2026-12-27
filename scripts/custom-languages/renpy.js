@@ -8,8 +8,10 @@ const RENPY_SCREEN_ACTIONS =
 
 const RENPY_LITERALS = "True False None";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRenpy(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("python", pythonRegister);
+
   const LABEL_DECL = {
     begin: [/\blabel\b/, /\s+/, /[\w.]+/],
     beginScope: { 1: "keyword", 3: "title.function" },
@@ -68,12 +70,6 @@ function defineRenpy(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("python", pythonRegister);
-  return defineRenpy(hljs);
 }
 
 export const renpy = { name: "renpy", register };

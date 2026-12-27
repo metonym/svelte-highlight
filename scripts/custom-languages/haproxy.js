@@ -208,8 +208,8 @@ const HAPROXY_SERVER_ATTRS =
   "downinter fastinter slowstart port addr ca-file crl-file sni check-ssl check-sni observe on-error on-marked-down agent-check agent-port " +
   "init-addr resolve-prefer maxqueue minconn pool-max-conn send-proxy-v2 proxy-v2-options tfo track no-check error-limit ws proto";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHaproxy(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -296,11 +296,6 @@ function defineHaproxy(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineHaproxy(hljs);
 }
 
 export const haproxy = { name: "haproxy", register };

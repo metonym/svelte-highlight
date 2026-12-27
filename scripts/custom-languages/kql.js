@@ -25,8 +25,8 @@ const KQL_FUNCTIONS =
 
 const KQL_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineKql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -141,11 +141,6 @@ function defineKql(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineKql(hljs);
 }
 
 export const kql = { name: "kql", register };

@@ -21,8 +21,16 @@ const STYLE_STYLUS_BEGIN = /<style(?=[^>]*\slang=["']stylus["'])[^>]*>/gm;
 const STYLE_CSS_BEGIN =
   /<style(?![^>]*\slang=["'](?:scss|sass|less|stylus)["'])[^>]*>/gm;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineVue(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("typescript", typescriptRegister);
+  hljs.registerLanguage("javascript", javascriptRegister);
+  hljs.registerLanguage("css", cssRegister);
+  hljs.registerLanguage("scss", scssRegister);
+  hljs.registerLanguage("less", lessRegister);
+  hljs.registerLanguage("stylus", stylusRegister);
+
   // Match any `v-*` directive, not just the built-in list, so custom
   // user-registered directives (e.g. `v-focus`, `v-tooltip`) are recognized
   // too.
@@ -119,18 +127,6 @@ function defineVue(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("typescript", typescriptRegister);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  hljs.registerLanguage("css", cssRegister);
-  hljs.registerLanguage("scss", scssRegister);
-  hljs.registerLanguage("less", lessRegister);
-  hljs.registerLanguage("stylus", stylusRegister);
-  return defineVue(hljs);
 }
 
 export const vue = { name: "vue", register };

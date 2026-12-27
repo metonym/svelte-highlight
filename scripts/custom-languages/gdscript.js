@@ -8,8 +8,8 @@ const GDSCRIPT_LITERALS = "true false null";
 
 const GDSCRIPT_BUILT_IN_CONSTANTS = "PI TAU INF NAN";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineGDScript(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -86,11 +86,6 @@ function defineGDScript(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineGDScript(hljs);
 }
 
 export const gdscript = { name: "gdscript", register };

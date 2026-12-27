@@ -10,8 +10,8 @@ const ASYMPTOTE_TYPES =
 const ASYMPTOTE_BUILT_INS =
   "draw fill clip label dot arrow shipout size unitsize add erase write";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineAsymptote(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -49,11 +49,6 @@ function defineAsymptote(hljs) {
       OPERATOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineAsymptote(hljs);
 }
 
 export const asymptote = { name: "asymptote", register };

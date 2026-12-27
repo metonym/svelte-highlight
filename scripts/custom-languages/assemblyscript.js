@@ -15,8 +15,10 @@ const AS_GENERIC_BUILTINS =
 const AS_BUILTINS =
   "changetype|unchecked|idof|load|store|unreachable|abort|assert|trace";
 
-/** @param {import("highlight.js").HLJSApi} _hljs */
-function defineAssemblyscript(_hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("typescript", typescriptRegister);
+
   const wasmType = {
     className: "type",
     begin: new RegExp(String.raw`\b(?:${AS_TYPES})\b`),
@@ -70,12 +72,6 @@ function defineAssemblyscript(_hljs) {
       wasmType,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("typescript", typescriptRegister);
-  return defineAssemblyscript(hljs);
 }
 
 export const assemblyscript = { name: "assemblyscript", register };

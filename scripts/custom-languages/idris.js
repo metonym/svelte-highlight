@@ -3,8 +3,8 @@ const IDRIS_KEYWORDS =
 
 const IDRIS_LITERALS = "True False";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineIdris(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Nested `{- -}` comments recurse via "self" - hljs.COMMENT alone does not
   // nest.
   const NESTED_COMMENT = {
@@ -96,11 +96,6 @@ function defineIdris(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineIdris(hljs);
 }
 
 export const idris = { name: "idris", register };

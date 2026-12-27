@@ -1,7 +1,7 @@
 const KDL_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineKdl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     // KDL 2.0 forms first (longest opener wins): `#"""..."""#` and
@@ -81,11 +81,6 @@ function defineKdl(hljs) {
       NODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineKdl(hljs);
 }
 
 export const kdl = { name: "kdl", register };

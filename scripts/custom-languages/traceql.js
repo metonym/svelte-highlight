@@ -17,8 +17,8 @@ const TRACEQL_INTRINSICS =
 const TRACEQL_LITERALS =
   "true false nil error unset ok server client producer consumer internal";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineTraceql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -78,11 +78,6 @@ function defineTraceql(hljs) {
     },
     contains: [COMMENT, STRING, DURATION, SPANSET_OP, PIPE, ATTR, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineTraceql(hljs);
 }
 
 export const traceql = { name: "traceql", register };

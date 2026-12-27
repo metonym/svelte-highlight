@@ -48,7 +48,8 @@ function sectionHeader(names) {
 // A cell ends at two or more spaces, a tab, or the end of the line.
 const CELL_END = /(?= {2,}|\t| ?$)/.source;
 
-function defineRobotframework() {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   // `#` starts a comment only at the start of a cell, after two or more
   // spaces or a tab. `issue #42` stays one plain cell.
   const COMMENT = {
@@ -205,11 +206,6 @@ function defineRobotframework() {
       VARIABLE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(_hljs) {
-  return defineRobotframework();
 }
 
 export const robotframework = { name: "robotframework", register };

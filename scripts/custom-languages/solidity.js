@@ -42,8 +42,8 @@ const SOLIDITY_TYPE = {
   relevance: 0,
 };
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSolidity(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NATSPEC = {
     className: "doctag",
     begin:
@@ -162,11 +162,6 @@ function defineSolidity(hljs) {
       { className: "title class_", begin: /\b[A-Z]\w*/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSolidity(hljs);
 }
 
 export const solidity = { name: "solidity", register };

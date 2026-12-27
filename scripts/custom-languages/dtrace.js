@@ -4,8 +4,8 @@ const DTRACE_BUILT_INS =
 const DTRACE_VARS =
   "execname pid tid uid timestamp vtimestamp walltimestamp probefunc probename probemod probeprov args curthread curpsinfo errno self this";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDtrace(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -95,11 +95,6 @@ function defineDtrace(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDtrace(hljs);
 }
 
 export const dtrace = { name: "dtrace", register };

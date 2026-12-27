@@ -12,8 +12,8 @@ const HCL_KEYWORDS =
 
 const HCL_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHcl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin: /\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b/,
@@ -98,11 +98,6 @@ function defineHcl(hljs) {
       { className: "built_in", begin: /\b[a-z_][\w-]*(?=\()/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineHcl(hljs);
 }
 
 export const hcl = { name: "hcl", register };

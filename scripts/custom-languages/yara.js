@@ -39,8 +39,8 @@ const YARA_TYPES =
 
 const YARA_LITERALS = "true false none";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineYara(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -127,11 +127,6 @@ function defineYara(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineYara(hljs);
 }
 
 export const yara = { name: "yara", register };

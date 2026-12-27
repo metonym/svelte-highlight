@@ -2,8 +2,8 @@ const JMESPATH_BUILT_INS =
   "abs avg ceil contains ends_with floor join keys length map max max_by merge min min_by not_null " +
   "reverse sort sort_by starts_with sum to_array to_number to_string type values";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineJmespath(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Raw strings: 'text', escaping only `\'` and `\\`.
   const RAW_STRING = {
     className: "string",
@@ -111,11 +111,6 @@ function defineJmespath(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineJmespath(hljs);
 }
 
 export const jmespath = { name: "jmespath", register };

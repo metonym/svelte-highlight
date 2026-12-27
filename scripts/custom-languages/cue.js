@@ -6,8 +6,8 @@ const CUE_TYPES =
 
 const CUE_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCue(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -105,11 +105,6 @@ function defineCue(hljs) {
       OPERATOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCue(hljs);
 }
 
 export const cue = { name: "cue", register };

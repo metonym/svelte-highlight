@@ -13,8 +13,8 @@ const LITERALS =
   "yes|no|ask|confirm|auto|autoask|none|any|always|never|force|accept-new|" +
   "off|prohibit-password|forced-commands-only|without-password";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineSshconfig(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `%h`, `%p`, `%r`, `%%` in ProxyCommand, ControlPath, IdentityFile, ...
   const TOKEN = { className: "template-variable", begin: /%[%A-Za-z]/ };
 
@@ -95,11 +95,6 @@ function defineSshconfig(hljs) {
     disableAutodetect: true,
     contains: [COMMENT, HOST, MATCH, INCLUDE, DIRECTIVE],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineSshconfig(hljs);
 }
 
 export const sshconfig = { name: "sshconfig", register };

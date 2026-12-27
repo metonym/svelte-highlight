@@ -32,8 +32,8 @@ const ROC_KEYWORDS = [
 
 const ROC_BUILT_INS = "dbg expect";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRoc(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     variants: [
@@ -101,11 +101,6 @@ function defineRoc(hljs) {
     },
     contains: [COMMENT, APP_HEADER, STRING, EFFECTFUL, TAG, OPERATOR, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRoc(hljs);
 }
 
 export const roc = { name: "roc", register };

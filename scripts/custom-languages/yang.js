@@ -71,8 +71,8 @@ const YANG_TYPES =
 
 const YANG_LITERALS = "true false current deprecated obsolete";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineYang(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -103,11 +103,6 @@ function defineYang(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineYang(hljs);
 }
 
 export const yang = { name: "yang", register };

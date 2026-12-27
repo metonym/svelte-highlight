@@ -7,8 +7,10 @@ const HELM_BUILT_INS =
 const HELM_ROOTS =
   /\.(?:Values|Release|Chart|Capabilities|Files|Template)\b(?:\.[A-Za-z_][\w.]*)?/;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHelm(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("yaml", yamlRegister);
+
   const base = /** @type {any} */ (gotmpl.register(hljs));
   const [comment, action] = base.contains;
 
@@ -33,12 +35,6 @@ function defineHelm(hljs) {
     subLanguage: "yaml",
     contains: [comment, helmAction],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("yaml", yamlRegister);
-  return defineHelm(hljs);
 }
 
 export const helm = { name: "helm", register };

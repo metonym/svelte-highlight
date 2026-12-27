@@ -12,8 +12,8 @@ const ESQL_FUNCTIONS =
 
 const ESQL_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineEsql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -64,11 +64,6 @@ function defineEsql(hljs) {
     },
     contains: [COMMENT, STRING, PIPE, CAST, FIELD, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineEsql(hljs);
 }
 
 export const esql = { name: "esql", register };

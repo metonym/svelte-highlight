@@ -84,8 +84,8 @@ const RAKU_KEYWORDS = [
 const RAKU_LITERALS =
   "True False Nil Any Mu Int Str Num Rat Bool Array Hash List Positional Associative Callable";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRaku(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /\{/,
@@ -229,11 +229,6 @@ function defineRaku(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRaku(hljs);
 }
 
 export const raku = { name: "raku", register };

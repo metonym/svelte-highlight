@@ -10,8 +10,8 @@ const PKL_TYPES =
 
 const PKL_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePkl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -115,11 +115,6 @@ function definePkl(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePkl(hljs);
 }
 
 export const pkl = { name: "pkl", register };

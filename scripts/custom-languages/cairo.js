@@ -6,8 +6,8 @@ const CAIRO_TYPES =
 
 const CAIRO_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCairo(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -86,11 +86,6 @@ function defineCairo(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCairo(hljs);
 }
 
 export const cairo = { name: "cairo", register };

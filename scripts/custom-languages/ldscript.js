@@ -68,8 +68,8 @@ const LDSCRIPT_KEYWORDS = [
   "CREATE_OBJECT_SYMBOLS",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineLdscript(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -123,11 +123,6 @@ function defineLdscript(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineLdscript(hljs);
 }
 
 export const ldscript = { name: "ldscript", register };

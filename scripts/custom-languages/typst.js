@@ -4,8 +4,8 @@ const TYPST_KEYWORDS =
 
 const TYPST_LITERALS = "true false none auto";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineTypst(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin:
@@ -182,11 +182,6 @@ function defineTypst(hljs) {
       CODE_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineTypst(hljs);
 }
 
 export const typst = { name: "typst", register };

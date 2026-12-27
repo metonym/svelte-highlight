@@ -4,8 +4,8 @@ const UIUA_ASCII_PRIMITIVES =
 
 const UIUA_CONSTANTS = "η π τ ∞";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineUiua(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -119,11 +119,6 @@ function defineUiua(hljs) {
       STACK_GLYPH,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineUiua(hljs);
 }
 
 export const uiua = { name: "uiua", register };

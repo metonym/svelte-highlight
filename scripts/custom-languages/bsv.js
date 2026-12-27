@@ -5,8 +5,8 @@ const BSV_KEYWORDS =
   "module|0 interface|0 endmodule|0 endinterface|0 if|0 else|0 for|0 case|0 endcase|0 begin|0 end|0 " +
   "package import export method endmethod rule endrule rules action endaction actionvalue endactionvalue function endfunction typeclass endtypeclass instance endinstance deriving provisos return let while";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBsv(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `Reg#(Bit#(8))`-style parameterized types; recurses on `self` for
   // nested generics.
   const TYPE_PARAM = {
@@ -65,11 +65,6 @@ function defineBsv(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBsv(hljs);
 }
 
 export const bsv = { name: "bsv", register };

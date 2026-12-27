@@ -18,8 +18,8 @@ const CLARITY_TYPES =
 
 const CLARITY_LITERALS = "true false none";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineClarity(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -82,11 +82,6 @@ function defineClarity(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineClarity(hljs);
 }
 
 export const clarity = { name: "clarity", register };

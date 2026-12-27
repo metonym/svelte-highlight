@@ -8,8 +8,8 @@ const MOVE_TYPES = "u8 u16 u32 u64 u128 u256 bool address vector signer";
 
 const MOVE_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMove(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -91,11 +91,6 @@ function defineMove(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineMove(hljs);
 }
 
 export const move = { name: "move", register };

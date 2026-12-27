@@ -6,8 +6,8 @@ const FLUX_LITERALS = "true false";
 const FLUX_FUNCTIONS =
   "from range filter group mean sum count map reduce yield window aggregateWindow pivot join union sort limit first last unique distinct drop keep rename set to duplicate fill shift derivative difference increase cumulativeSum movingAverage stddev spread skew quantile histogram covariance pearsonr linearRegression holtWinters tail top bottom sample shift timeShift truncateTimeColumn integral elapsed histogramQuantile stateTracking stateDuration stateCount findColumn findRecord getColumn getRecord columns tableFind";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineFlux(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /\$\{/,
@@ -103,11 +103,6 @@ function defineFlux(hljs) {
       IDENTIFIER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineFlux(hljs);
 }
 
 export const flux = { name: "flux", register };

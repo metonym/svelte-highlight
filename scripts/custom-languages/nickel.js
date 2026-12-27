@@ -11,8 +11,8 @@ const NICKEL_TYPES = "Number String Bool Array Dyn";
 
 const NICKEL_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineNickel(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/,
@@ -115,11 +115,6 @@ function defineNickel(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineNickel(hljs);
 }
 
 export const nickel = { name: "nickel", register };

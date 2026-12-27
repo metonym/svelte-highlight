@@ -3,8 +3,8 @@ const PIKCHR_KEYWORDS =
   "fit rad wid ht fill color at from to then with same behind bold italic dashed dotted solid invis chop close " +
   "right left up down";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePikchr(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -28,11 +28,6 @@ function definePikchr(hljs) {
     },
     contains: [hljs.HASH_COMMENT_MODE, STRING, NUMBER],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePikchr(hljs);
 }
 
 export const pikchr = { name: "pikchr", register };

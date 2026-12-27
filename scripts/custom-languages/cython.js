@@ -65,8 +65,8 @@ const CYTHON_BUILT_INS = ["sizeof", "typeof"];
 
 const IDENT = /[A-Za-z_]\w*/;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCython(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `python(hljs)` builds fresh keyword arrays on every call, so changing
   // them here never reaches the stock Python grammar.
   const lang = /** @type {any} */ (pythonRegister(hljs));
@@ -184,11 +184,6 @@ function defineCython(hljs) {
     // auto-detection would split between the two.
     disableAutodetect: true,
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCython(hljs);
 }
 
 export const cython = { name: "cython", register };

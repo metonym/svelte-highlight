@@ -6,8 +6,8 @@
 
 const IDENTIFIER = /[a-zA-Z][\w-]*/.source;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineFluent(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `" "`, `"{"`: string literals only live inside placeables.
   const STRING = {
     className: "string",
@@ -95,11 +95,6 @@ function defineFluent(hljs) {
     aliases: ["ftl"],
     contains: [COMMENT, ENTRY, ATTRIBUTE, PLACEABLE],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineFluent(hljs);
 }
 
 export const fluent = { name: "fluent", register };

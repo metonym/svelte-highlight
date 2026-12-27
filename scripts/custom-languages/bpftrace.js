@@ -20,8 +20,8 @@ const BPFTRACE_BUILT_INS =
 const BPFTRACE_BUILT_IN_VARS =
   "pid tid uid gid nsecs elapsed cpu comm kstack ustack args retval func probe curtask rand cgroup leader_tid leader_comm";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBpftrace(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -93,11 +93,6 @@ function defineBpftrace(hljs) {
       hljs.C_NUMBER_MODE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineBpftrace(hljs);
 }
 
 export const bpftrace = { name: "bpftrace", register };

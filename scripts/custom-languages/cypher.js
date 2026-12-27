@@ -11,8 +11,8 @@ const CYPHER_OPERATORS = "AND OR XOR NOT IN STARTS ENDS CONTAINS IS";
 
 const CYPHER_LITERALS = "true false null TRUE FALSE NULL";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCypher(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // Decimal, plus the `0x` hex and `0o` octal forms (Cypher 4.x+).
   const NUMBER = {
     className: "number",
@@ -118,11 +118,6 @@ function defineCypher(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCypher(hljs);
 }
 
 export const cypher = { name: "cypher", register };

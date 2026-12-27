@@ -3,8 +3,11 @@ import yamlRegister from "highlight.js/lib/languages/yaml";
 
 const MARKDOC_FUNCTIONS = "equals and or not if default debug";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMarkdoc(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("markdown", markdownRegister);
+  hljs.registerLanguage("yaml", yamlRegister);
+
   const STRING = {
     className: "string",
     begin: /"/,
@@ -109,13 +112,6 @@ function defineMarkdoc(hljs) {
     subLanguage: "markdown",
     contains: [FRONTMATTER, FRONTMATTER_CLOSE, COMMENT, TAG],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("markdown", markdownRegister);
-  hljs.registerLanguage("yaml", yamlRegister);
-  return defineMarkdoc(hljs);
 }
 
 export const markdoc = { name: "markdoc", register };

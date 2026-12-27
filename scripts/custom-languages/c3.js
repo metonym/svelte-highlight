@@ -54,8 +54,8 @@ const C3_LITERALS = "true false null";
 const C3_INT_SUFFIX = "(?:[iu](?:8|16|32|64|128)?|ul?|l)?";
 const C3_FLOAT_SUFFIX = "(?:[iu](?:8|16|32|64|128)?|ul?|l|f(?:16|32|64|128)?)?";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineC3(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // C3 numbers take `_` separators and 0x/0o/0b prefixes; the fraction
   // requires a digit after the `.` so a range `1..2` stays two numbers.
   const NUMBER = {
@@ -179,11 +179,6 @@ function defineC3(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineC3(hljs);
 }
 
 export const c3 = { name: "c3", register };

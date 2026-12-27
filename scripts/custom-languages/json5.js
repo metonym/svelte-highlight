@@ -1,5 +1,5 @@
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineJson5(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const LITERALS = "true false null Infinity NaN";
 
   const NUMBER = {
@@ -47,11 +47,6 @@ function defineJson5(hljs) {
       { match: /[{}[\],:]/, className: "punctuation", relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineJson5(hljs);
 }
 
 export const json5 = { name: "json5", register };

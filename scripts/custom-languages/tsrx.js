@@ -93,8 +93,12 @@ function createInterpolation() {
   };
 }
 
-/** @param {import("highlight.js").HLJSApi} _hljs */
-function defineTsrx(_hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("typescript", typescriptRegister);
+  hljs.registerLanguage("css", cssRegister);
+  hljs.registerLanguage("xml", xmlRegister);
+
   // `@{` opens a statement container. Consume both characters so the token
   // is distinctive for auto-detect versus plain TypeScript/JSX.
   const statementContainer = {
@@ -155,14 +159,6 @@ function defineTsrx(_hljs) {
       jsxElement,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("typescript", typescriptRegister);
-  hljs.registerLanguage("css", cssRegister);
-  hljs.registerLanguage("xml", xmlRegister);
-  return defineTsrx(hljs);
 }
 
 export const tsrx = { name: "tsrx", register };

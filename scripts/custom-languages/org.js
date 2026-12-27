@@ -4,7 +4,8 @@ const ORG_TODO_WORDS = "TODO|DONE|NEXT|WAITING|CANCELLED";
 // with the `m` flag, so `^\s*` also matches from the end of the previous
 // (blank) line, which let a bullet or block start one line early and beat
 // the headline rule for `* TODO ...` after an empty line.
-function defineOrg() {
+/** @type {import("highlight.js").LanguageFn} */
+function register() {
   const PRIORITY = {
     className: "meta",
     begin: /\[#[A-Z]\]/,
@@ -219,11 +220,6 @@ function defineOrg() {
       STRIKE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(_hljs) {
-  return defineOrg();
 }
 
 export const org = { name: "org", register };

@@ -11,8 +11,8 @@ const MERMAID_KEYWORDS =
 
 const MERMAID_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMermaid(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -78,11 +78,6 @@ function defineMermaid(hljs) {
       { className: "number", begin: /\b\d+(?:\.\d+)?\b/, relevance: 0 },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineMermaid(hljs);
 }
 
 export const mermaid = { name: "mermaid", register };

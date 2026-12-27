@@ -14,13 +14,9 @@ A bundled custom grammar touches 8 files across `scripts/`, `tests/`, and `www/`
 1. Write `scripts/custom-languages/<name>.js`: a plain hljs-mode module —
 
    ```js
-   function define<Name>(hljs) {
-     return { name: "<name>", /* keywords, contains, aliases, case_insensitive */ };
-   }
-
    /** @type {import("highlight.js").LanguageFn} */
    function register(hljs) {
-     return define<Name>(hljs);
+     return { name: "<name>", /* keywords, contains, aliases, case_insensitive */ };
    }
 
    export const <name> = { name: "<name>", register };

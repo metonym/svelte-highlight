@@ -23,8 +23,10 @@ const JINJA_EXPRESSION_KEYWORDS = {
   literal: JINJA_LITERALS,
 };
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineJinja(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+
   const STRING = {
     className: "string",
     variants: [
@@ -79,12 +81,6 @@ function defineJinja(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  return defineJinja(hljs);
 }
 
 export const jinja = { name: "jinja", register };

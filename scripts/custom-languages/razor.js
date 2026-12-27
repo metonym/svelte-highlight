@@ -4,8 +4,8 @@ const RAZOR_DIRECTIVES =
 const RAZOR_CSHARP_KEYWORDS =
   "if else for foreach in while do switch case default try catch finally return await async var new using lock";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineRazor(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `{expr}` interpolation hole inside an interpolated string
   const INTERPOLATION = {
     className: "subst",
@@ -163,11 +163,6 @@ function defineRazor(hljs) {
       TAG,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineRazor(hljs);
 }
 
 export const razor = { name: "razor", register };

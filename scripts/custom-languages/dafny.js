@@ -19,8 +19,8 @@ const DAFNY_BUILT_INS =
 
 const IDENT_RE = /[A-Za-z_][A-Za-z0-9_']*/;
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDafny(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -78,11 +78,6 @@ function defineDafny(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDafny(hljs);
 }
 
 export const dafny = { name: "dafny", register };

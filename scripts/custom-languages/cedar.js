@@ -4,8 +4,8 @@ const CEDAR_KEYWORDS =
 
 const CEDAR_LITERALS = "true false";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCedar(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     begin: /"/,
@@ -77,11 +77,6 @@ function defineCedar(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCedar(hljs);
 }
 
 export const cedar = { name: "cedar", register };

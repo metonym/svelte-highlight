@@ -18,8 +18,8 @@ const DAX_FUNCTIONS =
   "NETWORKDAYS AVERAGEA MINA MAXA COUNTAX ERROR EVALUATEANDLOG TOCSV TOJSON " +
   "BITAND BITOR BITXOR BITLSHIFT BITRSHIFT LINEST LINESTX ADDMISSINGITEMS";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDax(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [{ begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/ }],
@@ -92,11 +92,6 @@ function defineDax(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDax(hljs);
 }
 
 export const dax = { name: "dax", register };

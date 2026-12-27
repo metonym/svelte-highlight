@@ -9,8 +9,8 @@ const VRL_BUILT_INS =
   "encode_base64 get_env_var uuid_v4 ip_cidr_contains array object string float integer boolean " +
   "timestamp assert";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineVrl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -94,11 +94,6 @@ function defineVrl(hljs) {
       NEGATION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineVrl(hljs);
 }
 
 export const vrl = { name: "vrl", register };

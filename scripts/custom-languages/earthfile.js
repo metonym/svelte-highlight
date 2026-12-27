@@ -1,8 +1,11 @@
 import bashRegister from "highlight.js/lib/languages/bash";
 import dockerfileRegister from "highlight.js/lib/languages/dockerfile";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineEarthfile(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("bash", bashRegister);
+  hljs.registerLanguage("dockerfile", dockerfileRegister);
+
   // Multi-word Earthly commands first so `SAVE` is not left as leftover text.
   const EARTHLY_COMMAND = {
     className: "keyword",
@@ -23,13 +26,6 @@ function defineEarthfile(hljs) {
     subLanguage: "dockerfile",
     contains: [hljs.HASH_COMMENT_MODE, EARTHLY_COMMAND, TARGET],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("bash", bashRegister);
-  hljs.registerLanguage("dockerfile", dockerfileRegister);
-  return defineEarthfile(hljs);
 }
 
 export const earthfile = { name: "earthfile", register };

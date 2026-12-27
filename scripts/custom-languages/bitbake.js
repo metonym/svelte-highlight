@@ -37,8 +37,11 @@ const BITBAKE_BUILT_IN_NAMES = [
   "FILES",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineBitbake(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("bash", bashRegister);
+  hljs.registerLanguage("python", pythonRegister);
+
   const PY_EXPANSION = {
     className: "subst",
     begin: /\$\{@/,
@@ -130,13 +133,6 @@ function defineBitbake(hljs) {
       SHELL_FUNCTION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("bash", bashRegister);
-  hljs.registerLanguage("python", pythonRegister);
-  return defineBitbake(hljs);
 }
 
 export const bitbake = { name: "bitbake", register };

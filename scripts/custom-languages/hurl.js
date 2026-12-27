@@ -7,8 +7,8 @@ const HURL_PREDICATES =
   "ip exists contains startsWith endsWith matches isBoolean isCollection " +
   "isDate isEmpty isFloat isInteger isIsoDate isNumber isString not";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHurl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -76,11 +76,6 @@ function defineHurl(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineHurl(hljs);
 }
 
 export const hurl = { name: "hurl", register };

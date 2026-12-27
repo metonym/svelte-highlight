@@ -17,8 +17,8 @@ const VYPER_TYPES =
 
 const VYPER_LITERALS = "True False self msg block tx chain empty";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineVyper(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -76,11 +76,6 @@ function defineVyper(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineVyper(hljs);
 }
 
 export const vyper = { name: "vyper", register };

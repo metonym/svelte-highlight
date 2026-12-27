@@ -26,8 +26,8 @@ const KCL_KEYWORDS = [
 const KCL_LITERALS = "True False None Undefined";
 const KCL_TYPES = "str int float bool any";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineKcl(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const INTERPOLATION = {
     className: "subst",
     begin: /\$\{/,
@@ -88,11 +88,6 @@ function defineKcl(hljs) {
       },
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineKcl(hljs);
 }
 
 export const kcl = { name: "kcl", register };

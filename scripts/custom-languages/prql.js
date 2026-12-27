@@ -6,8 +6,8 @@ const PRQL_LITERALS = "true false null";
 const PRQL_FUNCTIONS =
   "count sum average min max stddev every any all concat_array lag lead first last rank rank_dense row_number round math abs floor ceil";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function definePrql(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -92,11 +92,6 @@ function definePrql(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return definePrql(hljs);
 }
 
 export const prql = { name: "prql", register };

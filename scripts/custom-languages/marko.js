@@ -21,8 +21,13 @@ const MARKO_CONCISE_TAG_BEGIN = new RegExp(
   "m",
 );
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineMarko(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("typescript", typescriptRegister);
+  hljs.registerLanguage("javascript", javascriptRegister);
+  hljs.registerLanguage("css", cssRegister);
+
   const markoControlFlow = {
     // Marko's tag is `else-if` (hyphen), not `else if` (space). This must be
     // tried before the bare `else` alternative below it, or `else-if(...)`
@@ -232,15 +237,6 @@ function defineMarko(hljs) {
       markoConciseTag,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("typescript", typescriptRegister);
-  hljs.registerLanguage("javascript", javascriptRegister);
-  hljs.registerLanguage("css", cssRegister);
-  return defineMarko(hljs);
 }
 
 export const marko = { name: "marko", register };

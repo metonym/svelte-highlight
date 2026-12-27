@@ -13,8 +13,8 @@ const ODIN_BUILT_INS =
   "assert panic unreachable swizzle complex quaternion real imag jmag kmag " +
   "conj expand_values soa_zip soa_unzip";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineOdin(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -97,11 +97,6 @@ function defineOdin(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineOdin(hljs);
 }
 
 export const odin = { name: "odin", register };

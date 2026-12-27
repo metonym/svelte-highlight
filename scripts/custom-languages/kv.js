@@ -5,8 +5,10 @@ const KV_STYLE_KEYS =
 
 const KV_LITERALS = "root self app True False None";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineKv(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("python", pythonRegister);
+
   const DIRECTIVE = {
     className: "meta",
     begin: /^#:\w+/,
@@ -63,12 +65,6 @@ function defineKv(hljs) {
       PROPERTY_VALUE,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("python", pythonRegister);
-  return defineKv(hljs);
 }
 
 export const kv = { name: "kv", register };

@@ -10,8 +10,8 @@ const DHALL_LITERALS = "True False NaN Infinity";
 const DHALL_BUILTINS =
   "Natural/fold Natural/build Natural/isZero Natural/even Natural/odd Natural/toInteger Natural/show Natural/subtract List/build List/fold List/length List/head List/last List/indexed List/reverse Text/show Text/replace Optional/fold Optional/build Integer/show Integer/toDouble Integer/negate Integer/clamp Double/show Date/show Time/show TimeZone/show";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineDhall(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
@@ -93,11 +93,6 @@ function defineDhall(hljs) {
       OPERATOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineDhall(hljs);
 }
 
 export const dhall = { name: "dhall", register };

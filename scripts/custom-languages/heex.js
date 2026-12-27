@@ -1,8 +1,11 @@
 import elixirRegister from "highlight.js/lib/languages/elixir";
 import html from "./html.js";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineHeex(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
+  hljs.registerLanguage("html", html.register);
+  hljs.registerLanguage("elixir", elixirRegister);
+
   // Balances a bare `{...}` nested inside an already-open interpolation
   // (e.g. a `%{...}` map literal inside `{@value}` or `attr={...}`).
   // `subLanguage` must be repeated here: a nested `contains` mode does not
@@ -132,13 +135,6 @@ function defineHeex(hljs) {
       CURLY_INTERPOLATION,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  hljs.registerLanguage("html", html.register);
-  hljs.registerLanguage("elixir", elixirRegister);
-  return defineHeex(hljs);
 }
 
 export const heex = { name: "heex", register };

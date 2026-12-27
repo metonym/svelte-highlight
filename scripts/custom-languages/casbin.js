@@ -14,8 +14,8 @@ const CASBIN_SECTIONS = [
   "constraint_definition",
 ];
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineCasbin(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   // `[matchers]`, `[role_definition]`, and numbered variants like `[p2]`'s
   // sibling `[matchers2]` -- a closed allowlist, same shape as systemd.js's
   // SECTION mode, so a generic INI `[general]` header doesn't match.
@@ -62,11 +62,6 @@ function defineCasbin(hljs) {
       OPERATOR,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineCasbin(hljs);
 }
 
 export const casbin = { name: "casbin", register };

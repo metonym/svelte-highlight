@@ -2,8 +2,8 @@ const GROQ_KEYWORDS = "in match asc desc";
 
 const GROQ_LITERALS = "true false null";
 
-/** @param {import("highlight.js").HLJSApi} hljs */
-function defineGroq(hljs) {
+/** @type {import("highlight.js").LanguageFn} */
+function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
@@ -82,11 +82,6 @@ function defineGroq(hljs) {
       NUMBER,
     ],
   };
-}
-
-/** @type {import("highlight.js").LanguageFn} */
-function register(hljs) {
-  return defineGroq(hljs);
 }
 
 export const groq = { name: "groq", register };
