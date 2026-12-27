@@ -26,15 +26,10 @@ const GIT_HEADER_RE = /^diff --git a\/(.+) b\/(.+)$/;
 const HUNK_HEADER_RE = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@ ?(.*)$/;
 
 /**
- * @typedef {{
- *   search: string,
- *   replace: string,
- *   path?: string | undefined,
- *   searchComplete: boolean,
- *   complete: boolean,
- * }} Edit
- *
- * @typedef {"search-replace" | "unified-diff" | "str-replace" | "apply-patch" | "whole-file" | "unknown"} EditFormat
+ * @typedef {import("./diff-edits.d.ts").Edit} Edit
+ * @typedef {import("./diff-edits.d.ts").EditFormat} EditFormat
+ * @typedef {import("./diff-edits.d.ts").EditResult} EditResult
+ * @typedef {import("./diff-edits.d.ts").FilePatch} FilePatch
  */
 
 /**
@@ -369,18 +364,6 @@ function parseWholeFile(text) {
 }
 
 /**
- * @typedef {{
- *   edit: Edit,
- *   status: "applied" | "failed",
- *   strategy?: "exact" | "trailing-whitespace" | "indentation" | "fuzzy" | "whole-file" | "append",
- *   score?: number,
- *   start?: number,
- *   end?: number,
- *   reason?: string,
- * }} EditResult
- */
-
-/**
  * Bigram set of a trimmed line, for Dice similarity.
  * @param {string} line
  */
@@ -531,7 +514,7 @@ export function applyEdits(source, edits) {
   for (const edit of edits) {
     if (!edit.complete) continue;
     const replaceLines = splitText(edit.replace).lines;
-    if (/** @type {any} */ (edit).whole) {
+    if (edit.whole) {
       return {
         text: edit.replace,
         results: [
@@ -658,21 +641,6 @@ export function streamEditPrefix(source, partialOutput, { done = false } = {}) {
   after += tail;
   return { after, format, edits, done: finished };
 }
-
-/**
- * @typedef {{
- *   oldPath: string,
- *   newPath: string,
- *   status: "modified" | "added" | "deleted" | "renamed" | "binary",
- *   hunks: Array<{
- *     oldStart: number, oldLines: number, newStart: number, newLines: number,
- *     section: string,
- *     lines: Array<{ type: " " | "-" | "+", text: string }>,
- *   }>,
- *   additions: number,
- *   deletions: number,
- * }} FilePatch
- */
 
 /**
  * Parses a (possibly multi-file) git or unified patch.

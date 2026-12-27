@@ -1,11 +1,8 @@
 const TAG_NAME = /^<\/?\s*([a-zA-Z0-9-]+)/;
 
 /**
- * @typedef {Object} TypewriterUnit
- * @property {string} raw
- * @property {0 | 1} visible
- * @property {"open" | "close" | "self"} [kind]
- * @property {string} [name]
+ * @typedef {import("./typewriter-units.d.ts").TypewriterUnit} TypewriterUnit
+ * @typedef {import("./typewriter-units.d.ts").TypewriterSplitter} TypewriterSplitter
  */
 
 /**
@@ -122,11 +119,6 @@ export function buildUnitMarkup(units) {
   }
   return html;
 }
-
-/**
- * @typedef {Object} TypewriterSplitter
- * @property {(count: number) => { head: string; tail: string }} splitAt
- */
 
 /**
  * Units exactly partition `html`, so `head` is a single slice up to

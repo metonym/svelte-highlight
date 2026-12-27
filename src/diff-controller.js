@@ -16,35 +16,11 @@ import { escapeText, overlayRanges } from "./diff-html.js";
 import { createTokenizedDocument } from "./tokenized-document.js";
 
 /**
- * @typedef {{ side: "old" | "new", line: number, body: string, author?: string, tone?: "info" | "warning" | "error" | "suggestion" }} Annotation
- *
- * @typedef {import("./diff.js").Row & { note?: Annotation }} ViewRow
- *
- * @typedef {{
- *   language?: import("./languages").LanguageType<string>,
- *   view: "unified" | "split",
- *   context: number,
- *   wordDiff: boolean,
- *   ignoreWhitespace: boolean,
- *   detectMoves: boolean,
- *   annotations: Annotation[],
- *   tabSize: number,
- * }} DiffOptions
- *
- * @typedef {{
- *   row: ViewRow,
- *   index: number,
- *   oldHtml: string,
- *   newHtml: string,
- * }} RenderedRow
- *
- * @typedef {{
- *   reveal: { row: number, align: "start" | "center" | "third" },
- *   viewport: { start: number, end: number, count: number },
- *   navigate: { change: number, index: number, count: number },
- *   review: { decisions: Map<number, "accepted" | "rejected">, text: string },
- *   options: DiffOptions,
- * }} DiffEvents
+ * @typedef {import("./diff-controller.d.ts").Annotation} Annotation
+ * @typedef {import("./diff-controller.d.ts").ViewRow} ViewRow
+ * @typedef {import("./diff-controller.d.ts").DiffControllerOptions} DiffOptions
+ * @typedef {import("./diff-controller.d.ts").RenderedRow} RenderedRow
+ * @typedef {import("./diff-controller.d.ts").DiffEvents} DiffEvents
  */
 
 /** @type {DiffOptions} */
@@ -665,8 +641,6 @@ export function createDiffController(initial = {}) {
 
   return api;
 }
-
-/** @typedef {ReturnType<typeof createDiffController>} DiffController */
 
 /**
  * @param {import("./diff.js").Row[]} list
