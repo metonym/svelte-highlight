@@ -144,7 +144,6 @@ export default {
     // Import or read components by path. The graph sees each through
     // `@depends-on` or a literal import.
     "tests/*-ssr.test.ts",
-    "tests/highlight-non-string-code.test.ts",
     "tests/markdown-stream-updates.test.ts",
     "tests/stream-regenerate.test.ts",
     "tests/svelte-dom.ts",
