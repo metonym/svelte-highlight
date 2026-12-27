@@ -3,32 +3,9 @@
 // split views, word-level diffs, moved-block detection, and review helpers.
 
 /**
- * A run of the edit script. `equal` runs cover the same line count on both
- * sides (unless `unknown`, for gaps a patch doesn't include); `change` runs
- * delete `before[a, aEnd)` and insert `after[b, bEnd)`.
- * @typedef {{
- *   type: "equal" | "change",
- *   a: number, aEnd: number,
- *   b: number, bEnd: number,
- *   id?: number,
- *   unknown?: boolean,
- *   header?: string,
- * }} Block
- */
-
-/**
- * @typedef {{
- *   beforeLines: string[],
- *   afterLines: string[],
- *   partial: string | null,
- *   blocks: Block[],
- *   pendingA: number,
- *   streaming: boolean,
- *   beforeNoEol: boolean,
- *   afterNoEol: boolean,
- *   sealedBlocks: number,
- *   version: number,
- * }} DiffState
+ * @typedef {import("./diff.d.ts").Block} Block
+ * @typedef {import("./diff.d.ts").DiffState} DiffState
+ * @typedef {import("./diff.d.ts").Row} Row
  */
 
 // Past this many edits in one region, Myers gives up and replaces the region.
@@ -593,24 +570,6 @@ export function createDiffSession({ ignoreWhitespace = false } = {}) {
 export function diffTexts(before, after, options) {
   return createDiffSession(options).update(before, after);
 }
-
-/**
- * @typedef {{
- *   key: string,
- *   kind: "context" | "del" | "add" | "change" | "fold" | "pending" | "incoming",
- *   old?: number,
- *   new?: number,
- *   change?: number,
- *   pairOld?: number,
- *   pairNew?: number,
- *   moved?: number,
- *   movedTo?: number,
- *   movedFrom?: number,
- *   first?: boolean,
- *   fold?: { a: number, aEnd: number, b: number, bEnd: number, unknown: boolean, header: string },
- *   count?: number,
- * }} Row
- */
 
 /**
  * Unified or split rows, with unchanged runs past `context` folded unless

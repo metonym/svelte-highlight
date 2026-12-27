@@ -9,21 +9,8 @@
 import { createStreamHighlighter } from "./stream-highlighter.js";
 
 /**
- * @typedef {{
- *   language: import("./languages").LanguageType<string>,
- *   code: string,
- *   done: boolean,
- *   caret: boolean,
- *   autoScroll: boolean,
- * }} StreamViewSettings
- */
-
-/**
- * @typedef {Partial<StreamViewSettings> & {
- *   language: import("./languages").LanguageType<string>,
- *   onHighlight?: (highlighted: string) => void,
- *   onDone?: () => void,
- * }} StreamViewOptions
+ * @typedef {import("./stream.d.ts").StreamViewSettings} StreamViewSettings
+ * @typedef {import("./stream.d.ts").StreamViewOptions} StreamViewOptions
  */
 
 /**

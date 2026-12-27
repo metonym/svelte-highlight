@@ -49,26 +49,8 @@ const TRAILING_NEWLINE = /\n$/;
 let instanceCount = 0;
 
 /**
- * @typedef {{
- *   language: import("./languages").LanguageType<string>,
- *   tabSize: number,
- *   historyLimit: number,
- *   readonly: boolean,
- *   engine: import("./css-highlights.js").PaintEngine,
- *   theme: string | import("./theme.d.ts").ThemePalette | undefined,
- * }} EditorSettings
- */
-
-/**
- * @typedef {Partial<EditorSettings> & {
- *   language: import("./languages").LanguageType<string>,
- *   code?: string,
- *   instanceId?: string | number,
- *   onChange?: (code: string) => void,
- *   onHistory?: (snapshot: import("./editable-history.js").HistorySnapshot) => void,
- *   onBlur?: (code: string) => void,
- *   prerendered?: ReturnType<typeof prerenderEditor>,
- * }} EditorOptions
+ * @typedef {import("./editable.d.ts").EditorSettings} EditorSettings
+ * @typedef {import("./editable.d.ts").EditorOptions} EditorOptions
  */
 
 /**
@@ -105,7 +87,10 @@ export function createEditor(element, options) {
 
   const view = createLineView();
   const painter = createEditorPainter({
-    initialParse: options.prerendered?.parse,
+    initialParse:
+      /** @type {import("./incremental-tokenize.js").IncrementalParse | undefined} */ (
+        options.prerendered?.parse
+      ),
     editor: () => element,
     view,
     registry,
