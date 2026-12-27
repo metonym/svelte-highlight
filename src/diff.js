@@ -495,33 +495,14 @@ export function createDiffSession({ ignoreWhitespace = false } = {}) {
       }
     }
 
-    /** @type {Block[]} */
-    const tail = [];
+    const blocks = sealed.slice();
     let pendingA = b4.lines.length;
     if (streaming) {
-      pendingA = diffPrefix(a, sealA, b, sealB, tail);
+      pendingA = diffPrefix(a, sealA, b, sealB, blocks);
     } else {
-      diffRange(a, sealA, a.length, b, sealB, b.length, tail);
+      diffRange(a, sealA, a.length, b, sealB, b.length, blocks);
     }
 
-    const blocks = sealed.slice();
-    for (const block of tail) {
-      const prev = blocks[blocks.length - 1];
-      if (
-        prev &&
-        prev.type === block.type &&
-        prev.aEnd === block.a &&
-        prev.bEnd === block.b
-      ) {
-        blocks[blocks.length - 1] = {
-          ...prev,
-          aEnd: block.aEnd,
-          bEnd: block.bEnd,
-        };
-      } else {
-        blocks.push({ ...block });
-      }
-    }
     // Positional ids, so a change keeps its id across streamed updates.
     let id = 0;
     for (const block of blocks) {
@@ -677,59 +658,35 @@ export function buildRows(
     const foldKey = `f${block.a}:${block.b}`;
     const isFirst = bi === 0;
     const isLast = bi === blocks.length - 1 && state.partial === null;
-    if (block.unknown) {
+    /** @type {(lead: number, trail: number, header: string) => void} */
+    const pushFold = (lead, trail, header) => {
+      const a = block.a + lead;
+      const aEnd = block.aEnd - trail;
+      const b = block.b + lead;
+      const bEnd = block.bEnd - trail;
       rows.push({
         key: foldKey,
         kind: "fold",
-        fold: {
-          a: block.a,
-          aEnd: block.aEnd,
-          b: block.b,
-          bEnd: block.bEnd,
-          unknown: true,
-          header: block.header ?? hunkHeader(blocks, bi + 1),
-        },
-        count: Math.max(n, block.bEnd - block.b),
+        fold: { a, aEnd, b, bEnd, unknown: block.unknown ?? false, header },
+        count: Math.max(aEnd - a, bEnd - b),
       });
+    };
+    if (block.unknown) {
+      pushFold(0, 0, block.header ?? hunkHeader(blocks, bi + 1));
       continue;
     }
     const lead = isFirst ? 0 : context;
     const trail = isLast && !state.streaming ? 0 : context;
     if (!hasChanges || expanded.has(foldKey) || n <= lead + trail + 1) {
       if (!hasChanges && !expanded.has(foldKey) && n > 0) {
-        rows.push({
-          key: foldKey,
-          kind: "fold",
-          fold: {
-            a: block.a,
-            aEnd: block.aEnd,
-            b: block.b,
-            bEnd: block.bEnd,
-            unknown: false,
-            header: "",
-          },
-          count: n,
-        });
+        pushFold(0, 0, "");
         continue;
       }
       for (let i = 0; i < n; i++) pushContext(block.a + i, block.b + i);
       continue;
     }
     for (let i = 0; i < lead; i++) pushContext(block.a + i, block.b + i);
-    const hidden = n - lead - trail;
-    rows.push({
-      key: foldKey,
-      kind: "fold",
-      fold: {
-        a: block.a + lead,
-        aEnd: block.aEnd - trail,
-        b: block.b + lead,
-        bEnd: block.bEnd - trail,
-        unknown: false,
-        header: isLast ? "" : hunkHeader(blocks, bi + 1, context),
-      },
-      count: hidden,
-    });
+    pushFold(lead, trail, isLast ? "" : hunkHeader(blocks, bi + 1, context));
     for (let i = n - trail; i < n; i++) pushContext(block.a + i, block.b + i);
   }
 
@@ -801,8 +758,6 @@ export function detectMoves(state, { minLines = 3 } = {}) {
   const addsByKey = new Map();
   /** @type {Map<number, number>} new index -> change id */
   const addChange = new Map();
-  /** @type {Map<number, number>} old index -> change id */
-  const delChange = new Map();
   const moveKey = (/** @type {string} */ line) => line.trim();
   const trivial = (/** @type {string} */ k) =>
     k.replace(/[\s{}()[\];,]/g, "").length < 3;
@@ -816,9 +771,6 @@ export function detectMoves(state, { minLines = 3 } = {}) {
       const list = addsByKey.get(k);
       if (list) list.push(j);
       else addsByKey.set(k, [j]);
-    }
-    for (let i = block.a; i < block.aEnd; i++) {
-      delChange.set(i, /** @type {number} */ (block.id));
     }
   }
 
