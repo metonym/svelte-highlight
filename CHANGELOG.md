@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.28.2](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.2) - 2026-12-26
+
+**Fixes**
+
+- `HighlightEditable` and `createEditor` keep the editor in sync when you type over all of a one-line document in Chromium, which reversed the typed text and left the old text on the first line after `code` was set from outside ([#700](https://github.com/metonym/svelte-highlight/issues/700))
+
 ## [7.28.1](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.1) - 2026-12-15
 
 **Fixes**
