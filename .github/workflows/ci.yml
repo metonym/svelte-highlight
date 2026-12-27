@@ -114,6 +114,11 @@ jobs:
       - name: Run package typecheck
         run: bun test:package-types
 
+      # Vite builds of the package the step above built.
+      - name: Run static app
+        working-directory: tests/e2e/static-app
+        run: bun install && bun run test
+
       - name: Run perf budgets
         if: needs.plan.outputs.perf != 'none'
         env:
