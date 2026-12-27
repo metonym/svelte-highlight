@@ -398,30 +398,20 @@ export function createAnsiSession() {
           continue;
         }
 
-        if (next === undefined) {
-          if (!atEnd) return input.slice(i);
-          i += 1;
-          continue;
-        }
-
+        if (next === undefined && !atEnd) return input.slice(i);
         i += 2;
         continue;
       }
 
       if (ch === "\r") {
-        if (i + 1 >= input.length) {
-          if (!atEnd) return input.slice(i);
-          resetLine();
-          i += 1;
-          continue;
-        }
+        if (i + 1 >= input.length && !atEnd) return input.slice(i);
         if (input[i + 1] === "\n") {
           buffer += "\n";
           i += 2;
-          continue;
+        } else {
+          resetLine();
+          i += 1;
         }
-        resetLine();
-        i += 1;
         continue;
       }
 
