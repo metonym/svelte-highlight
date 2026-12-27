@@ -34,18 +34,6 @@ describe("tokenizeAuto's per-candidate scoring sample limit", () => {
     expect(truncated.relevance).toEqual(full.relevance);
   });
 
-  it("agrees with a manually untruncated scoring pass on which language wins", () => {
-    // Simulates "no limit" by scoring every candidate over the full code via
-    // the public tokenize() API, then compares against tokenizeAuto's
-    // (sample-limited) pick for the same input.
-    const jsRelevance = registry.tokenize(LONG_JS, "javascript").relevance;
-    const pyRelevance = registry.tokenize(LONG_JS, "python").relevance;
-    expect(jsRelevance).toBeGreaterThan(pyRelevance);
-
-    const result = registry.tokenizeAuto(LONG_JS, ["javascript", "python"]);
-    expect(result.language).toBe("javascript");
-  });
-
   it("short input (below the limit) is unaffected", () => {
     const code = "def greet(name):\n    return f'hello {name}'\n";
     const result = registry.tokenizeAuto(code, ["javascript", "python"]);

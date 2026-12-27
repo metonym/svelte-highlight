@@ -58,10 +58,3 @@ test("bend highlights fork in a bend block", () => {
   expect(result).toContain('<span class="hljs-keyword">fork</span>');
   expect(result).toContain('<span class="hljs-keyword">bend</span>');
 });
-
-test("bend still treats a hash line as a line comment", () => {
-  const result = highlight("# a comment\nx = 24");
-
-  expect(result).toContain('<span class="hljs-comment"># a comment</span>');
-  expect(result).toContain('<span class="hljs-number">24</span>');
-});

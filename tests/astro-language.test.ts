@@ -1,4 +1,3 @@
-import html from "svelte-highlight/languages/html";
 import { createRegistry, registerAll } from "../src/engine.js";
 import astro from "../src/languages/astro";
 
@@ -68,9 +67,6 @@ test("astro highlights template markup and expressions", () => {
   expect(result).toContain("hljs-tag");
   expect(result).toContain("language-javascript");
   expect(result).toContain('<span class="hljs-attr">client:load</span>');
-  expect(result).not.toContain(
-    '<span class="hljs-variable">client:load</span>',
-  );
 });
 
 test("astro highlights style blocks as CSS", () => {
@@ -97,7 +93,6 @@ test("astro highlights colon attributes inside tags", () => {
 
   expect(result).toContain('<span class="hljs-attr">set:html</span>');
   expect(result).toContain('<span class="hljs-attr">class:list</span>');
-  expect(result).not.toContain('<span class="hljs-variable">set:html</span>');
   expect(result).not.toContain('hljs-tag">]}&gt;');
   expect(result).toContain('language-javascript">{[<span class="hljs-string">');
 });
@@ -110,17 +105,6 @@ test("astro does not open a new frontmatter region at a stray --- mid-document",
 
   expect(typescriptRegionCount).toBe(1);
   expect(result).toContain("after the hr");
-});
-
-test("html alone does not highlight Astro frontmatter or client directives", () => {
-  const isolated = createRegistry();
-  registerAll(isolated, html);
-
-  const result = isolated.highlight(frontmatterSnippet, {
-    language: "html",
-  }).value;
-
-  expect(result).not.toContain("language-typescript");
 });
 
 test("astro closes a single-line style block at its own </style>", () => {

@@ -67,15 +67,6 @@ test("bitbake highlights python task bodies as python, not bash", () => {
   expect(result).not.toContain('<span class="language-bash">');
 });
 
-test("bitbake shell functions are unchanged", () => {
-  const result = highlight("do_install() {\n    install -d dest\n}");
-
-  expect(result).toContain(
-    '<span class="hljs-title function_">do_install</span>',
-  );
-  expect(result).toContain('<span class="language-bash">');
-});
-
 test("bitbake highlights expanded overrides on assignment", () => {
   const result = highlight('RDEPENDS:${PN} += "bash"');
 

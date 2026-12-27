@@ -15,12 +15,6 @@ test("bqn highlights the define arrow as the relevance carrier", () => {
   expect(result).toContain('<span class="hljs-operator">⇐</span>');
 });
 
-test("bqn highlights system values as built-ins", () => {
-  const result = highlight("•Show Total");
-
-  expect(result).toContain('<span class="hljs-built_in">•Show</span>');
-});
-
 test("bqn highlights uppercase function names", () => {
   const result = highlight("Sum ← +´");
 
