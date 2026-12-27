@@ -296,20 +296,13 @@ export function createSearch(source) {
       }
 
       if (newLineCount > lastScannedLineCount) {
-        const { pattern, error } = compilePattern(text, normalized);
-        if (pattern === null) {
-          matches = [];
-          currentIndex = undefined;
-          errorMessage = error;
-          lastScannedLineCount = newLineCount;
-          notify();
-          return;
+        const { pattern } = compilePattern(text, normalized);
+        if (pattern !== null) {
+          matches = [
+            ...matches,
+            ...scanRange(lastScannedLineCount, newLineCount, pattern),
+          ];
         }
-        matches = [
-          ...matches,
-          ...scanRange(lastScannedLineCount, newLineCount, pattern),
-        ];
-        errorMessage = undefined;
         lastScannedLineCount = newLineCount;
         notify();
         return;
@@ -531,57 +524,6 @@ function wrapInMark(node, localStart, localEnd, isCurrent) {
   return mark;
 }
 
-/**
- * Re-walks `scope.container` per call, so callers must go in descending
- * `start` order within a scope. Fallback for when `wrapSpansInMarks` can't be used.
- * @param {LineScope} scope
- * @param {number} start
- * @param {number} end
- * @param {boolean} isCurrent
- * @returns {HTMLElement[]}
- */
-function wrapMatchInMarks(scope, start, end, isCurrent) {
-  const globalStart = scope.baseOffset + start;
-  const globalEnd = scope.baseOffset + end;
-
-  const walker = document.createTreeWalker(
-    scope.container,
-    NodeFilter.SHOW_TEXT,
-  );
-  /** @type {Text[]} */
-  const textNodes = [];
-  let node = /** @type {Text | null} */ (walker.nextNode());
-  while (node !== null) {
-    textNodes.push(node);
-    node = /** @type {Text | null} */ (walker.nextNode());
-  }
-
-  /** @type {HTMLElement[]} */
-  const marks = [];
-  let consumed = 0;
-  for (const textNode of textNodes) {
-    const length = textNode.data.length;
-    const nodeStart = consumed;
-    const nodeEnd = consumed + length;
-    consumed = nodeEnd;
-
-    const overlapStart = Math.max(globalStart, nodeStart);
-    const overlapEnd = Math.min(globalEnd, nodeEnd);
-    if (overlapStart >= overlapEnd) continue;
-
-    marks.push(
-      wrapInMark(
-        textNode,
-        overlapStart - nodeStart,
-        overlapEnd - nodeStart,
-        isCurrent,
-      ),
-    );
-  }
-
-  return marks;
-}
-
 /** @typedef {{ start: number; end: number; isCurrent: boolean }} MarkSpan */
 
 /**
@@ -793,9 +735,12 @@ export function highlightMatches(
       if (!scope) continue;
       const descending = [...lineMatches].sort((a, b) => b.start - a.start);
       for (const { start, end, index } of descending) {
-        createdMarks.push(
-          ...wrapMatchInMarks(scope, start, end, index === current),
-        );
+        const span = {
+          start: scope.baseOffset + start,
+          end: scope.baseOffset + end,
+          isCurrent: index === current,
+        };
+        wrapSpansInMarks(scope.container, [span], createdMarks);
       }
     }
   }
