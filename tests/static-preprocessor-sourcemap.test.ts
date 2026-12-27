@@ -74,22 +74,6 @@ describe("highlightStatic sourcemap", () => {
     expect(code.endsWith("</pre>")).toBe(true);
   });
 
-  it("produces a well-formed, non-empty sourcemap", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-</script>
-
-<Highlight language={javascript} code="const x = 1;" />
-`;
-    const { map } = await run(source);
-    const decoded = map as { sources: unknown; mappings: string };
-
-    expect(map).toMatchObject({ version: 3 });
-    expect(Array.isArray(decoded.sources)).toBe(true);
-    expect(decoded.mappings.length).toBeGreaterThan(0);
-  });
-
   it("maps unedited lines 1:1 and resyncs original line numbers after multi-line replacements", async () => {
     const source = `<script>
   import Highlight from "../src/Highlight.svelte";
@@ -107,6 +91,7 @@ const c = 3;" />
 `;
 
     const { code, map } = await run(source);
+    expect(map).toMatchObject({ version: 3 });
     const tracer = new TraceMap(
       map as ConstructorParameters<typeof TraceMap>[0],
     );

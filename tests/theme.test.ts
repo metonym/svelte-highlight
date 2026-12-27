@@ -1,7 +1,6 @@
 // @depends-on scripts/build-themes.ts scripts/build-styles.ts scripts/custom-styles/**
 import fs from "node:fs";
 import path from "node:path";
-import postcss from "postcss";
 import type { ThemeDefinition, ThemePalette } from "../src/theme.d.ts";
 import {
   defineTheme,
@@ -230,34 +229,6 @@ describe("paletteToCss", () => {
       "utf8",
     );
     expect(paletteToCss(atomOneDark)).toBe(generatedCss);
-  });
-
-  it("output parses via PostCSS into declarations equal to the generated CSS", async () => {
-    const { default: atomOneDark } =
-      (await import("../src/themes/atom-one-dark.js")) as {
-        default: ThemePalette;
-      };
-    const generatedCss = fs.readFileSync(
-      path.join(import.meta.dir, "../src/themes/atom-one-dark.css"),
-      "utf8",
-    );
-
-    function declMap(css: string) {
-      const root = postcss.parse(css);
-      const map = new Map<string, Map<string, string>>();
-      root.walkRules((rule) => {
-        for (const selector of rule.selectors) {
-          const decls = map.get(selector) ?? new Map<string, string>();
-          rule.walkDecls((decl) => {
-            decls.set(decl.prop, decl.value);
-          });
-          map.set(selector, decls);
-        }
-      });
-      return map;
-    }
-
-    expect(declMap(paletteToCss(atomOneDark))).toEqual(declMap(generatedCss));
   });
 
   it("root defaults to true and selector defaults to [data-shl-theme=name]", () => {

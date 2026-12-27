@@ -229,6 +229,7 @@ describe("TokenizedDocument: behavior", () => {
     const doc = createTokenizedDocument({ language: javascript });
     doc.setCode(generateLargeJsDocument(500));
     expect(doc.lineCount()).toBeGreaterThan(0);
+    expect(doc.checkpointCount()).toBe(1);
     expect(doc.tokenizedThrough()).toBe(0);
   });
 
@@ -289,13 +290,6 @@ describe("TokenizedDocument: behavior", () => {
     ] as const) {
       expect(ahead.lineRange(start, end)).toEqual(lazy.lineRange(start, end));
     }
-  });
-
-  it("checkpointCount starts at 1 before anything is tokenized", () => {
-    const doc = createTokenizedDocument({ language: javascript });
-    doc.setCode(generateLargeJsDocument(500));
-    expect(doc.checkpointCount()).toBe(1);
-    expect(doc.tokenizedThrough()).toBe(0);
   });
 
   it("checkpointCount grows as more of the document is tokenized", () => {

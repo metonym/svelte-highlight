@@ -10,11 +10,6 @@ describe("splitLines", () => {
       '<span class="hljs-comment">line2</span>',
       '<span class="hljs-comment">line3 */</span>',
     ]);
-
-    for (const line of lines) {
-      expect(line.startsWith('<span class="hljs-comment">')).toBe(true);
-      expect(line.endsWith("</span>")).toBe(true);
-    }
   });
 
   it("re-opens the full nested stack, in order, on the next line", () => {

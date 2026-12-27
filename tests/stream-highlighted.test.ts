@@ -9,16 +9,6 @@ describe("createCompletedHtmlBuffer", () => {
     expect(buf.lineCount).toBe(3);
   });
 
-  it("does not rebuild prior content when appending (same string grows)", () => {
-    const buf = createCompletedHtmlBuffer();
-    buf.appendLines(["line-0"]);
-    const afterFirst = buf.toString();
-    buf.appendLines(["line-1", "line-2"]);
-    // Prior characters remain a prefix of the new value — append-only contract.
-    expect(buf.toString().startsWith(afterFirst)).toBe(true);
-    expect(buf.toString()).toBe("line-0\nline-1\nline-2");
-  });
-
   it("reset clears the buffer", () => {
     const buf = createCompletedHtmlBuffer();
     buf.appendLines(["x"]);

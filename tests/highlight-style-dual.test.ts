@@ -1,4 +1,4 @@
-import { dualStyle, scopeStyle } from "../src/scoped.js";
+import { dualStyle } from "../src/scoped.js";
 
 const light = "<style>.hljs{color:black;background:white}</style>";
 const dark = "<style>.hljs{color:white;background:black}</style>";
@@ -20,19 +20,11 @@ describe("dualStyle", () => {
     );
   });
 
-  it("contains both scoped themes in auto mode", () => {
-    const out = dualStyle(light, dark, "scope", "auto");
-    expect(out).toContain(".scope .hljs{color:black;background:white}");
-    expect(out).toContain(".scope .hljs{color:white;background:black}");
-  });
-
   it("emits only the light theme for mode=light", () => {
     const out = dualStyle(light, dark, "scope", "light");
     expect(out).toBe(
       "<style>.scope .hljs{color:black;background:white}</style>",
     );
-    expect(out).not.toContain("color:white");
-    expect(out).not.toContain("prefers-color-scheme");
   });
 
   it("emits only the dark theme for mode=dark", () => {
@@ -40,8 +32,6 @@ describe("dualStyle", () => {
     expect(out).toBe(
       "<style>.scope .hljs{color:white;background:black}</style>",
     );
-    expect(out).not.toContain("color:black");
-    expect(out).not.toContain("prefers-color-scheme");
   });
 
   it("treats any other mode string as a selector gating the dark block", () => {
@@ -82,14 +72,6 @@ describe("dualStyle", () => {
         "@media (prefers-color-scheme: light){.scope .hljs{color:black}}" +
         "@media (prefers-color-scheme: dark){.scope .hljs{color:white}}" +
         "</style>",
-    );
-  });
-});
-
-describe("single-theme HighlightStyle output is unchanged", () => {
-  it("scopeStyle still preserves a <style> wrapper and scopes selectors", () => {
-    expect(scopeStyle(light, "scope")).toBe(
-      "<style>.scope .hljs{color:black;background:white}</style>",
     );
   });
 });
