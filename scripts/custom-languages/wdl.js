@@ -17,17 +17,10 @@ function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
-      {
-        begin: /'/,
-        end: /'/,
-        contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
-      },
-      {
-        begin: /"/,
-        end: /"/,
-        contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
-      },
+      { begin: /'/, end: /'/ },
+      { begin: /"/, end: /"/ },
     ],
+    contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
   };
 
   // The `command <<< >>>` heredoc body is a shell script; only its

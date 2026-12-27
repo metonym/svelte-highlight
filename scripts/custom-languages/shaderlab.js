@@ -139,18 +139,11 @@ function register(hljs) {
     relevance: 0,
   };
 
-  const CG_BLOCK = {
-    begin: /\b(?:CGPROGRAM|CGINCLUDE)\b/,
-    end: /\bENDCG\b/,
-    beginScope: "meta",
-    endScope: "meta",
-    subLanguage: "hlsl",
-    relevance: 10,
-  };
-
-  const HLSL_BLOCK = {
-    begin: /\b(?:HLSLPROGRAM|HLSLINCLUDE)\b/,
-    end: /\bENDHLSL\b/,
+  const PROGRAM_BLOCK = {
+    variants: [
+      { begin: /\b(?:CGPROGRAM|CGINCLUDE)\b/, end: /\bENDCG\b/ },
+      { begin: /\b(?:HLSLPROGRAM|HLSLINCLUDE)\b/, end: /\bENDHLSL\b/ },
+    ],
     beginScope: "meta",
     endScope: "meta",
     subLanguage: "hlsl",
@@ -168,8 +161,7 @@ function register(hljs) {
     contains: [
       hljs.C_LINE_COMMENT_MODE,
       hljs.C_BLOCK_COMMENT_MODE,
-      CG_BLOCK,
-      HLSL_BLOCK,
+      PROGRAM_BLOCK,
       SHADER_HEADER,
       STRING,
       ATTRIBUTE,

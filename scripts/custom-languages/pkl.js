@@ -47,15 +47,7 @@ function register(hljs) {
 
   // In a `#"..."#` string the escape prefix is `\#`, so `\(x)` is literal
   // text and `\#(x)` is the interpolation.
-  const POUND_INTERPOLATION = {
-    className: "subst",
-    begin: /\\#\(/,
-    end: /\)/,
-    keywords: { keyword: PKL_KEYWORDS, literal: PKL_LITERALS },
-    contains: /** @type {(import("highlight.js").Mode | "self")[]} */ ([
-      NESTED_PARENS,
-    ]),
-  };
+  const POUND_INTERPOLATION = { ...INTERPOLATION, begin: /\\#\(/ };
 
   const STRING = {
     className: "string",

@@ -28,28 +28,13 @@ function register(hljs) {
 
   const STRING = {
     className: "string",
+    contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
     variants: [
-      {
-        begin: /"""/,
-        end: /"""/,
-        contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
-      },
-      {
-        begin: /'''/,
-        end: /'''/,
-        contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
-      },
-      {
-        begin: /"/,
-        end: /"/,
-        contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
-      },
-      {
-        begin: /'/,
-        end: /'/,
-        contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
-      },
-      { begin: /#"/, end: /"#/ },
+      { begin: /"""/, end: /"""/ },
+      { begin: /'''/, end: /'''/ },
+      { begin: /"/, end: /"/ },
+      { begin: /'/, end: /'/ },
+      { begin: /#"/, end: /"#/, contains: [] },
     ],
   };
 

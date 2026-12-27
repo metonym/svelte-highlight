@@ -47,32 +47,17 @@ function register(hljs) {
     starts: COMMAND,
     relevance: 0,
   };
-  const field4 = {
+  const field = (/** @type {import("highlight.js").Mode} */ starts) => ({
     end: /\s+/,
     contains: fieldContains(0),
-    starts: field5,
+    starts,
     relevance: 0,
-  };
-  const field3 = {
-    end: /\s+/,
-    contains: fieldContains(0),
-    starts: field4,
-    relevance: 0,
-  };
-  const field2 = {
-    end: /\s+/,
-    contains: fieldContains(0),
-    starts: field3,
-    relevance: 0,
-  };
+  });
   // crontab(5) ignores leading blanks, so an indented (column-aligned)
   // entry is still a schedule line.
   const field1 = {
     begin: /^[ \t]*(?=[*\d~A-Za-z])/,
-    end: /\s+/,
-    contains: fieldContains(0),
-    starts: field2,
-    relevance: 0,
+    ...field(field(field(field(field5)))),
   };
 
   const NICKNAME = {
