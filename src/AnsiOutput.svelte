@@ -1,13 +1,13 @@
 <script>
   import { getContext } from "svelte";
   import { createAnsiOutput } from "./ansi-output.js";
-  import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+  import { CODE_REGION } from "./code-region.js";
 
   /** @type {import("./AnsiOutput.svelte.d.ts").AnsiOutputProps} */
   const { text, autoContrast = true, wrap = false, label, ...rest } = $props();
 
-  /** @type {import("svelte/store").Readable<string | undefined>} */
-  const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
+  /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
+  const region = getContext(CODE_REGION);
 
   const output = createAnsiOutput();
   // `update` patches and returns one array, so copy it: `$derived` skips
@@ -21,7 +21,7 @@
   class:wrap
   tabindex="0"
   role="region"
-  aria-label={label ?? $windowLabel ?? "Terminal output"}
+  aria-label={label ?? region?.label ?? "Terminal output"}
   {...rest}><code
     >{#each segments as segment}{#if segment.link}<a
       href={segment.link}

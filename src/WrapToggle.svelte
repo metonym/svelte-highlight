@@ -1,20 +1,31 @@
 <script>
-  /** @type {boolean} */
-  export let wrap = false;
-
-  /** @type {string} */
-  export let text = "Wrap";
-
   import ToolbarButton from "./ToolbarButton.svelte";
+
+  /** @type {import("./WrapToggle.svelte.d.ts").WrapToggleProps} */
+  let {
+    wrap = $bindable(),
+    label = "Wrap",
+    onclick,
+    children,
+    ...rest
+  } = $props();
+
+  // Not a `$bindable` fallback: that throws on `bind:wrap={undefined}`.
+  const pressed = $derived(wrap ?? false);
 </script>
 
 <ToolbarButton
-  label={text}
-  pressed={wrap}
-  on:click={() => (wrap = !wrap)}
-  {...$$restProps}
+  {label}
+  {pressed}
+  onclick={(event) => {
+    wrap = !pressed;
+    onclick?.(event);
+  }}
+  {...rest}
 >
-  <slot {wrap}>
+  {#if children}
+    {@render children({ wrap: pressed })}
+  {:else}
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 32 32"
@@ -30,5 +41,5 @@
       ></path>
       <path d="M4 22h7v2H4z"></path>
     </svg>
-  </slot>
+  {/if}
 </ToolbarButton>

@@ -1,6 +1,6 @@
 <script>
   import { getContext } from "svelte";
-  import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+  import { CODE_REGION } from "./code-region.js";
   import { splitLines } from "./split-lines.js";
 
   /** @type {import("./LineNumbers.svelte.d.ts").LineNumbersProps} */
@@ -17,8 +17,8 @@
     ...rest
   } = $props();
 
-  /** @type {import("svelte/store").Readable<string | undefined>} */
-  const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
+  /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
+  const region = getContext(CODE_REGION);
 
   const MIN_DIGITS = 2;
   const HIGHLIGHTED_BACKGROUND = "rgba(254, 241, 96, 0.2)";
@@ -58,7 +58,7 @@
   style:max-width="var(--max-width, none)"
   tabindex="0"
   role="region"
-  aria-label={label ?? $windowLabel ?? "Code with line numbers"}
+  aria-label={label ?? region?.label ?? "Code with line numbers"}
   {...rest}
 >
   <table role="presentation">

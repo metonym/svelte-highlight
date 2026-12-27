@@ -16,7 +16,7 @@
   export let label = undefined;
 
   import { createEventDispatcher, getContext, onMount } from "svelte";
-  import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+  import { CODE_REGION } from "./code-region.js";
   import { linear } from "./typewriter-easing.js";
   import {
     buildUnitMarkup,
@@ -26,8 +26,8 @@
     unitText,
   } from "./typewriter-units.js";
 
-  /** @type {import("svelte/store").Readable<string | undefined>} */
-  const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
+  /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
+  const region = getContext(CODE_REGION);
 
   /** @type {(t: number) => number} */
   export let easing = linear;
@@ -243,7 +243,7 @@
     class:hljs={true}
     tabindex="0"
     role="region"
-    aria-label={label ?? $windowLabel ?? "Code"}
+    aria-label={label ?? region?.label ?? "Code"}
     ><span class="typewriter-visually-hidden">{text}</span><span
       aria-hidden="true"
       ><span

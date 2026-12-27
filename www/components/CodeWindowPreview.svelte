@@ -150,7 +150,7 @@ $ npm run build`;
 </HighlightStyle>
 
 <p class="mb-5 mt-5">
-  Fill the <code class="code">titlebar</code> slot to add custom toolbar
+  Fill the <code class="code">titlebar</code> snippet to add custom toolbar
   content, like a <code class="code">FileTabs</code> strip, to the mirrored trailing
   region of the title bar:
 </p>
@@ -158,11 +158,9 @@ $ npm run build`;
 <div class="mb-5">
   <HighlightStyle theme={atomOneDark}>
     <CodeWindow variant="macos">
-      <FileTabs
-        files={titlebarFiles}
-        bind:active={titlebarActive}
-        slot="titlebar"
-      />
+      {#snippet titlebar()}
+        <FileTabs files={titlebarFiles} bind:active={titlebarActive} />
+      {/snippet}
       <Highlight
         language={titlebarSources[titlebarActive].language}
         code={titlebarSources[titlebarActive].code}

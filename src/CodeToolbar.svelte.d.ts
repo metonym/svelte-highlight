@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
 export type CodeToolbarProps = HTMLAttributes<HTMLDivElement> & {
@@ -25,6 +25,12 @@ export type CodeToolbarProps = HTMLAttributes<HTMLDivElement> & {
    * Accessible name for the `role="toolbar"` root. Omitted when unset.
    */
   label?: string;
+
+  /** Content after the badge, such as a status or a branch name. */
+  start?: Snippet | undefined;
+
+  /** Buttons at the end of the bar. */
+  children?: Snippet | undefined;
 
   /**
    * Tint painted over the theme background.
@@ -111,15 +117,6 @@ export type CodeToolbarProps = HTMLAttributes<HTMLDivElement> & {
   "--langtag-font-size"?: string;
 };
 
-export type CodeToolbarEvents = {};
-
-export type CodeToolbarSlots = {
-  start: {};
-  default: {};
-};
-
-export default class CodeToolbar extends SvelteComponentTyped<
-  CodeToolbarProps,
-  CodeToolbarEvents,
-  CodeToolbarSlots
-> {}
+declare const CodeToolbar: Component<CodeToolbarProps>;
+type CodeToolbar = ReturnType<typeof CodeToolbar>;
+export default CodeToolbar;

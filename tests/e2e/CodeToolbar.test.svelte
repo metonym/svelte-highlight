@@ -24,7 +24,7 @@
   <Highlight language={typescript} {code} {wrap}>
     {#snippet children({ highlighted, languageName })}
       <CodeToolbar {languageName} title="app.ts">
-        <ToolbarButton label="Download" on:click={() => downloads++}>
+        <ToolbarButton label="Download" onclick={() => downloads++}>
           <span data-testid="downloads">{downloads}</span>
         </ToolbarButton>
         <ToolbarButton label="Docs" href="#docs">D</ToolbarButton>

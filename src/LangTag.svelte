@@ -1,6 +1,6 @@
 <script>
   import { getContext } from "svelte";
-  import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+  import { CODE_REGION } from "./code-region.js";
 
   /** @type {import("./LangTag.svelte.d.ts").LangTagProps} */
   let {
@@ -14,8 +14,8 @@
     ...rest
   } = $props();
 
-  /** @type {import("svelte/store").Readable<string | undefined>} */
-  const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
+  /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
+  const region = getContext(CODE_REGION);
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -33,7 +33,7 @@
     class:hljs={true}
     tabindex="0"
     role="region"
-    aria-label={label ?? $windowLabel ?? "Code"}
+    aria-label={label ?? region?.label ?? "Code"}
     >{#if highlighted}{@html highlighted}{:else}{code}{/if}</code
   ></pre>
 

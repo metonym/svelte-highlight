@@ -1,7 +1,8 @@
-import type { Readable } from "svelte/store";
+/** What a `CodeWindow` shares with the code block inside it. */
+export interface CodeRegion {
+  /** The window's `title` or `label`. */
+  readonly label: string | undefined;
+}
 
-/** Context key for the store that holds the CodeWindow label. */
+/** Context key for the `CodeWindow`'s `CodeRegion`. */
 export declare const CODE_REGION: unique symbol;
-
-/** Store for code blocks outside a CodeWindow. It always holds `undefined`. */
-export declare const NO_REGION_LABEL: Readable<string | undefined>;

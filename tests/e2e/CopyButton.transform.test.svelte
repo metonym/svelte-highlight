@@ -5,13 +5,13 @@
 
   let detail = "";
 
-  function onCopy(e: CustomEvent<{ code: string }>) {
-    detail = e.detail.code;
+  function onCopy(copied: { code: string }) {
+    detail = copied.code;
   }
 </script>
 
 <div style="position: relative">
-  <CopyButton {code} transform={stripPrompts} timeout={1000} on:copy={onCopy} />
+  <CopyButton {code} transform={stripPrompts} timeout={1000} oncopy={onCopy} />
 </div>
 
 <output data-testid="detail">{detail}</output>

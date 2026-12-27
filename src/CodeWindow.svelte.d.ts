@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
 export type CodeWindowProps = HTMLAttributes<HTMLDivElement> & {
@@ -14,6 +14,12 @@ export type CodeWindowProps = HTMLAttributes<HTMLDivElement> & {
    * ...) takes it as its default `label`.
    */
   label?: string;
+
+  /** Content for the trailing end of the title bar. */
+  titlebar?: Snippet | undefined;
+
+  /** The code block to frame. */
+  children?: Snippet | undefined;
 
   /** Window body background. @default "#1e1e1e" */
   "--window-background"?: string;
@@ -73,17 +79,6 @@ export type CodeWindowProps = HTMLAttributes<HTMLDivElement> & {
   "--prompt-color"?: string;
 };
 
-export type CodeWindowEvents = {};
-
-export type CodeWindowSlots = {
-  default: {};
-
-  /** Content for the trailing end of the title bar. */
-  titlebar: {};
-};
-
-export default class CodeWindow extends SvelteComponentTyped<
-  CodeWindowProps,
-  CodeWindowEvents,
-  CodeWindowSlots
-> {}
+declare const CodeWindow: Component<CodeWindowProps>;
+type CodeWindow = ReturnType<typeof CodeWindow>;
+export default CodeWindow;

@@ -5,16 +5,8 @@
 // This module imports nothing, so components call `getContext` and
 // `setContext` themselves with the key.
 
-/** Context key for the store that holds the CodeWindow label. */
-export const CODE_REGION = Symbol("svelte-highlight:code-region");
-
 /**
- * Store for code blocks outside a CodeWindow. It always holds `undefined`.
- * @type {import("svelte/store").Readable<string | undefined>}
+ * Context key for the CodeWindow's `CodeRegion`. Its `label` is a getter, so
+ * blocks follow the window's current props.
  */
-export const NO_REGION_LABEL = {
-  subscribe(run) {
-    run(undefined);
-    return () => {};
-  },
-};
+export const CODE_REGION = Symbol("svelte-highlight:code-region");

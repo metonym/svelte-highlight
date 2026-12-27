@@ -17,23 +17,23 @@
 
 <div style="position: relative">
   <Highlight language={typescript} {code} />
-  <CopyButton {code} let:copied --copy-right="2em">
-    {#if copied}
-      Copied!
-    {:else}
-      Copy
-    {/if}
+  <CopyButton {code} --copy-right="2em">
+    {#snippet children({ copied })}
+      {copied ? "Copied!" : "Copy"}
+    {/snippet}
   </CopyButton>
 </div>`;
 </script>
 
 <div style="position: relative">
   <Highlight language={svelte} {code} class={THEME_MODULE_NAME} />
-  <CopyButton {code} let:copied --copy-right="2em">
-    {#if copied}
-      Copied!
-    {:else}
-      Copy
-    {/if}
+  <CopyButton {code} --copy-right="2em">
+    {#snippet children({ copied })}
+      {#if copied}
+        Copied!
+      {:else}
+        Copy
+      {/if}
+    {/snippet}
   </CopyButton>
 </div>

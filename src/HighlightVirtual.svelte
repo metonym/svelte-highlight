@@ -35,14 +35,14 @@
   export let label = undefined;
 
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
-  import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+  import { CODE_REGION } from "./code-region.js";
   import { createTokenizedDocument } from "./tokenized-document.js";
   import { watchLineHeight, windowRange } from "./virtual-window.js";
 
   const dispatch = createEventDispatcher();
 
-  /** @type {import("svelte/store").Readable<string | undefined>} */
-  const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
+  /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
+  const region = getContext(CODE_REGION);
 
   /** @type {HTMLElement} */
   let container;
@@ -338,7 +338,7 @@
   class:hljs={true}
   tabindex="0"
   role="region"
-  aria-label={label ?? $windowLabel ?? "Code"}
+  aria-label={label ?? region?.label ?? "Code"}
   on:scroll={onScroll}
   {...$$restProps}><code
     >{#if !hydrated && prerendered}{@html prerendered.head}{prerendered.rest}{:else}<span

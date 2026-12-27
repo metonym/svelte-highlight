@@ -596,7 +596,8 @@ export { add, mul };\`,
   >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      Provide custom button content using the default slot. The slot exposes a
+      Provide custom button content with a <code class="code">children</code>
+      snippet. It gets a
       <code class="code">copied</code>
       boolean.
     </p>
@@ -649,8 +650,7 @@ export { add, mul };\`,
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Wrap a code block in the <code class="code">CodeWindow</code> component to frame
-      it with window chrome. It is purely cosmetic—the default slot renders your content
-      unchanged.
+      it with window chrome. It is purely cosmetic—it renders your content unchanged.
     </p>
     <p class="mb-5">
       Use the <code class="code">variant</code> prop to choose the chrome style:
@@ -682,8 +682,9 @@ export { add, mul };\`,
       <code class="code">CodeToolbar</code>
       adds a bar above the code with a file name, a language badge and buttons. Put
       it first in
-      <code class="code">Highlight</code>'s default slot. It takes its colors
-      from your theme, so it matches light and dark themes with no extra CSS.
+      <code class="code">Highlight</code>'s
+      <code class="code">children</code> snippet. It takes its colors from your theme,
+      so it matches light and dark themes with no extra CSS.
     </p>
     <p class="mb-5">
       The toolbar sticks to the top of its scrolling container. Give the wrapper
@@ -710,7 +711,7 @@ export { add, mul };\`,
       <code class="code">pressed</code>
       for a toggle. The
       <code class="code">start</code>
-      slot holds content after the badge.
+      snippet holds content after the badge.
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}
@@ -738,7 +739,8 @@ export { add, mul };\`,
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
       Use <code class="code">Typewriter</code> inside
-      <code class="code">Highlight</code>'s default slot with the
+      <code class="code">Highlight</code>'s
+      <code class="code">children</code> snippet with the
       <code class="code">highlighted</code>
       prop. It prints the code one character at a time, syntax highlighting included.
       A blinking caret marks the end of the typed text and hides when typing stops.
@@ -1180,9 +1182,8 @@ export { add, mul };\`,
   >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      There's no slot for
-      <code class="code">LineNumbers</code>
-      to wrap the editable block directly. Mirror
+      <code class="code">LineNumbers</code> can't wrap the editable block
+      directly. Mirror
       <code class="code">bind:code</code>
       into a second, read-only <code class="code">Highlight</code> instance
       wrapped in <code class="code">LineNumbers</code>, positioned alongside the
@@ -1204,8 +1205,8 @@ export { add, mul };\`,
       groups snippets behind a tab strip. Pass file names as
       <code class="code">files</code>
       and use
-      <code class="code">let:active</code>
-      in the default slot to render the matching
+      <code class="code">active</code>
+      in the <code class="code">children</code> snippet to render the matching
       <code class="code">Highlight</code>
       block.
     </p>
@@ -1266,7 +1267,7 @@ export { add, mul };\`,
       <code class="code">langtag</code>
       and
       <code class="code">languageName</code>
-      from the parent slot (see Line Numbers above).
+      from the parent snippet (see Line Numbers above).
     </p>
     <p class="mb-5">Defaults:</p>
     <UnorderedList class="mb-5">
@@ -1455,9 +1456,8 @@ export { add, mul };\`,
         is a string literal or a template literal with no interpolated expressions.
       </ListItem>
       <ListItem>
-        The element has no default-slot content, no spread props, and no
-        <code class="code">bind:</code>/<code class="code">on:</code>/other
-        directives.
+        The element has no content, no spread props, no event props, and no
+        <code class="code">bind:</code> or other directives.
       </ListItem>
       <ListItem>
         The <code class="code">langtag</code> prop, if set, is a bare flag or a

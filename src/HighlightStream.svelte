@@ -59,7 +59,7 @@
   export let label = undefined;
 
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
-  import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+  import { CODE_REGION } from "./code-region.js";
   import { createStreamView } from "./stream.js";
   import { createStreamHighlighter } from "./stream-highlighter.js";
   import { createTokenizedDocument } from "./tokenized-document.js";
@@ -67,9 +67,8 @@
 
   const dispatch = createEventDispatcher();
 
-  /** @type {import("svelte/store").Readable<string | undefined>} */
-  const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
-  $: regionName = label ?? $windowLabel ?? "Code";
+  /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
+  const region = getContext(CODE_REGION);
 
   /** @type {HTMLElement} */
   let container;
@@ -377,7 +376,7 @@
     class:shl-virtual={true}
     tabindex="0"
     role="region"
-    aria-label={regionName}
+    aria-label={label ?? region?.label ?? "Code"}
     aria-busy={!done}
     on:scroll={onScroll}
     {...$$restProps}><code
@@ -411,11 +410,11 @@
       class="hljs"
       tabindex="0"
       role="region"
-      aria-label={regionName}></code>{:else}<code
+      aria-label={label ?? region?.label ?? "Code"}></code>{:else}<code
       class:hljs={true}
       tabindex="0"
       role="region"
-      aria-label={regionName}>{@html highlighted}</code
+      aria-label={label ?? region?.label ?? "Code"}>{@html highlighted}</code
     >{/if}</pre>
 {/if}
 
