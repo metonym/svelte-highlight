@@ -159,6 +159,16 @@ Components use Svelte 5 runes, but the app that renders them can be in legacy mo
 
 **Svelte version.** The lowest version in `peerDependencies` is one where the components compile and also render on the server. The two differ: 5.20 compiles `Highlight`, then throws when it renders it. CI only runs the latest Svelte, so before you use a newer Svelte feature or change the range, render `Highlight` on the server with the lowest version.
 
+### Breaking changes
+
+Svelte reports almost nothing when an app still uses a removed API. A leftover `on:` listener never runs, a leftover `slot="..."` doesn't render, and a removed prop becomes an attribute on the element. So a pull request that breaks an API also:
+
+- adds the old and new usage to [MIGRATION.md](MIGRATION.md), and says what happens to code that isn't changed;
+- adds the old name to the search commands there;
+- updates the samples and API tables in the README.
+
+Check what the guide says by running it: put the old usage in a component, then run `svelte-check` and the search commands on it.
+
 ## Component styles
 
 Components ship as `.svelte` source, and the app compiles them in whatever mode it uses: CSS injected or external, SSR, or prebundled by vite-plugin-svelte in dev. A `<style>` block has to work in all of them, so it can't rely on the bundler resolving a file.
