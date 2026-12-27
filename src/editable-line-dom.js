@@ -90,9 +90,14 @@ export function renderLines(editor, view, lines, setContent, hooks) {
   }
   // Typing at a selection boundary outside a line's <span> (e.g. Firefox
   // after select-all) adds a stray text node: rebuild when the count drifts.
+  // Replacing all of a one-line document in Chromium can swap its <span> for
+  // a text node, which keeps the count.
   const expectedChildren =
     view.lineEls.length === 0 ? 0 : view.lineEls.length * 2 - 1;
-  if (editor.childNodes.length !== expectedChildren) {
+  if (
+    editor.childNodes.length !== expectedChildren ||
+    editor.firstChild !== (view.lineEls[0] ?? null)
+  ) {
     editor.textContent = "";
     view.lineEls = [];
     view.lineLengths = [];

@@ -2541,6 +2541,22 @@ test("HighlightEditable - setCode and clear replace the document", async ({
   await expect(page.getByTestId("code")).toHaveAttribute("data-value", "");
 });
 
+test("HighlightEditable - typing over a one-line document keeps the editor in sync", async ({
+  mount,
+  page,
+}) => {
+  await mount(HighlightEditable);
+
+  const editor = page.locator("[contenteditable='true']");
+  await editor.focus();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("one");
+  await expect(page.getByTestId("code")).toHaveAttribute("data-value", "one");
+
+  await page.getByTestId("set-code").click();
+  await expect(editor).toHaveText("xyz");
+});
+
 test("HighlightEditable - readonly blocks edits but keeps selection and reads working", async ({
   mount,
   page,
