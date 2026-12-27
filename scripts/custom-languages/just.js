@@ -98,7 +98,6 @@ function register(hljs) {
   return {
     name: "just",
     aliases: ["justfile", "Justfile"],
-    case_insensitive: false,
     keywords: {
       keyword: JUST_KEYWORDS,
       built_in: JUST_BUILT_INS,

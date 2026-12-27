@@ -76,7 +76,6 @@ function register(hljs) {
   return {
     name: "LogQL",
     aliases: ["logql"],
-    case_insensitive: false,
     keywords: {
       keyword: `${LOGQL_KEYWORDS} ${LOGQL_PARSERS} ${LOGQL_LINE_FILTERS}`,
       built_in: `${LOGQL_AGGREGATORS} ${LOGQL_FUNCTIONS}`,

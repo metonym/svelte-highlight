@@ -334,7 +334,6 @@ function register(hljs) {
   return {
     name: "systemd",
     aliases: ["unit", "service"],
-    case_insensitive: false,
     keywords: {
       $pattern: /[\w.-]+/,
       literal: SYSTEMD_LITERALS,
