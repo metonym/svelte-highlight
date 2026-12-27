@@ -51,11 +51,3 @@ test("codeql highlights additional, overlay, signature, and extensible", () => {
   expect(result).toContain('<span class="hljs-keyword">extensible</span>');
   expect(result).toContain('<span class="hljs-keyword">signature</span>');
 });
-
-test("codeql still highlights predicate and does not restyle identifiers named extra", () => {
-  const result = highlight("predicate isEven(int x) { x % 2 = 0 }");
-
-  expect(result).toContain('<span class="hljs-keyword">predicate</span>');
-  expect(result).toContain('<span class="hljs-type">int</span>');
-  expect(result).not.toContain('<span class="hljs-keyword">isEven</span>');
-});

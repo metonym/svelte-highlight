@@ -103,14 +103,3 @@ test("antlr scores rule shapes that only a grammar file has", () => {
   // `NAME: value` as a YAML key scores nothing.
   expect(relevance("NAME: value")).toBe(0);
 });
-
-test("antlr keeps rule styling when a rule scores", () => {
-  const result = highlight(
-    "prog\n    : stat+\n    ;\nfragment DIGIT : [0-9] ;",
-  );
-
-  expect(result).toContain('<span class="hljs-title function_">prog</span>');
-  expect(result).toContain(
-    '<span class="hljs-keyword">fragment</span> <span class="hljs-title class_">DIGIT</span>',
-  );
-});

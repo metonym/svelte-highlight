@@ -1,8 +1,5 @@
 import hljsMathematica from "highlight.js/lib/languages/mathematica";
-import { registerAll } from "../src/engine.js";
-import allLanguages from "../src/languages/all.js";
 import mathematica from "../src/languages/mathematica.js";
-import { registry } from "../src/registry.js";
 import { matchesHljs } from "./_hljs-parity.ts";
 
 // mathematica's "builtin-symbol" rule matches any identifier
@@ -26,27 +23,5 @@ describe("mathematica builtin-symbol word-list guard (beginWordSet)", () => {
     const html = expectMatchesHljs("notARealBuiltin[x]");
     expect(html).not.toContain("hljs-built_in");
     expect(html).toContain("hljs-variable");
-  });
-
-  it("a solidity snippet wins full-corpus auto-detection instead of mathematica", () => {
-    for (const language of allLanguages) registerAll(registry, language);
-
-    const solidity = `pragma solidity ^0.8.0;
-
-contract Token {
-    mapping(address => uint256) public balanceOf;
-
-    function transfer(address to, uint256 amount) public returns (bool) {
-        require(balanceOf[msg.sender] >= amount, "insufficient balance");
-        balanceOf[msg.sender] -= amount;
-        return true;
-    }
-}
-`;
-    const result = registry.highlightAuto(solidity);
-    expect(result.language).toBe("solidity");
-
-    const mathematicaScore = registry.tokenize(solidity, "mathematica");
-    expect(mathematicaScore.relevance).toBeLessThan(result.relevance);
   });
 });

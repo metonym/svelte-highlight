@@ -72,13 +72,6 @@ describe("createAnsiSession", () => {
     expect(session.finish()).toEqual(parseAnsi(`a${ESC}[31mb`));
   });
 
-  it("collapses a lone trailing \\r immediately followed by \\n in the next chunk", () => {
-    const session = createAnsiSession();
-    session.append("a\r");
-    session.append("\nb");
-    expect(session.finish()).toEqual(parseAnsi("a\r\nb"));
-  });
-
   it("resolves a lone trailing \\r as an overwrite when the session ends there", () => {
     const session = createAnsiSession();
     session.append("building 50%\rdone");

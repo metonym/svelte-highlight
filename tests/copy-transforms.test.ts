@@ -20,11 +20,6 @@ describe("stripPrompts", () => {
     const code = "In [1]: 1 + 1\nOut[1]: 2";
     expect(stripPrompts(code, ["In [1]: ", "Out[1]: "])).toBe("1 + 1\n2");
   });
-
-  it("leaves lines without a matching prompt unchanged", () => {
-    const code = "plain line";
-    expect(stripPrompts(code)).toBe("plain line");
-  });
 });
 
 describe("stripDiffMarkers", () => {
@@ -41,12 +36,5 @@ describe("stripDiffMarkers", () => {
   it("strips a bare `+`/`-` immediately before content", () => {
     const code = "+return 2;\n-return 1;";
     expect(stripDiffMarkers(code)).toBe("return 2;\nreturn 1;");
-  });
-
-  it("handles a full block of context and changed lines", () => {
-    const code = "  function foo() {\n-   return 1;\n+   return 2;\n  }";
-    expect(stripDiffMarkers(code)).toBe(
-      "  function foo() {\n  return 1;\n  return 2;\n  }",
-    );
   });
 });

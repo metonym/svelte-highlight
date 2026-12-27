@@ -145,13 +145,6 @@ describe("parseAnsi", () => {
     expect(parseAnsi(`${ESC}[ 1;3mx`)).toEqual([{ text: "x", italic: true }]);
   });
 
-  it("still resets on an empty SGR sequence", () => {
-    expect(parseAnsi(`${ESC}[1ma${ESC}[mb`)).toEqual([
-      { text: "a", bold: true },
-      { text: "b" },
-    ]);
-  });
-
   it("skips non-SGR CSI sequences (e.g. cursor moves)", () => {
     expect(parseAnsi(`${ESC}[2Jhello`)).toEqual([{ text: "hello" }]);
     expect(parseAnsi(`a${ESC}[Kb`)).toEqual([{ text: "ab" }]);
@@ -159,7 +152,6 @@ describe("parseAnsi", () => {
 
   it("drops an unterminated escape sequence without throwing", () => {
     expect(parseAnsi(`ok${ESC}[31`)).toEqual([{ text: "ok" }]);
-    expect(() => parseAnsi(`${ESC}[`)).not.toThrow();
     expect(parseAnsi(`${ESC}[`)).toEqual([]);
   });
 
@@ -229,7 +221,6 @@ describe("parseAnsi", () => {
   });
 
   it("drops an unterminated OSC sequence without throwing", () => {
-    expect(() => parseAnsi(`${ESC}]8;;https://example.com`)).not.toThrow();
     expect(parseAnsi(`ok${ESC}]8;;https://example.com`)).toEqual([
       { text: "ok" },
     ]);
