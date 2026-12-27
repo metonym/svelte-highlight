@@ -20,19 +20,11 @@
     ...rest
   } = $props();
 
-  /**
-   * @param {string | undefined} lang
-   * @returns {Promise<import("./languages").LanguageType<string> | undefined>}
-   */
-  async function defaultResolveLanguage(lang) {
-    if (!lang) return undefined;
-    try {
-      return await loadLanguage(
-        /** @type {import("./languages").LanguageName} */ (lang),
-      );
-    } catch {
-      return undefined;
-    }
+  /** @param {string | undefined} lang */
+  function defaultResolveLanguage(lang) {
+    return lang
+      ? loadLanguage(/** @type {import("./languages").LanguageName} */ (lang))
+      : undefined;
   }
 
   const splitter = createFenceSplitter();
@@ -54,9 +46,7 @@
   const requested = new Set();
 
   /** @param {string | undefined} lang */
-  function cacheKey(lang) {
-    return lang === undefined ? "\0" : lang;
-  }
+  const cacheKey = (lang) => lang ?? "\0";
 
   /** @param {import("./fence.d.ts").FenceSegment} segment */
   function requestLanguage(segment) {
