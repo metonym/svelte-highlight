@@ -3,8 +3,7 @@ import hljs from "highlight.js";
 import type { GrammarIR } from "../src/engine.d.ts";
 import type { ModuleNames } from "./build-styles.ts";
 import { createMarkdown } from "./utils/create-markdown.ts";
-import { CONTAINS_DASH, STARTS_WITH_DIGIT } from "./utils/regexes.ts";
-import { toCamelCase } from "./utils/to-camel-case.ts";
+import { toModuleName } from "./utils/to-camel-case.ts";
 import { writeTo } from "./utils/write-to.ts";
 
 type CustomLanguage = {
@@ -260,15 +259,6 @@ export type LanguageEntry = {
   patchPath?: string;
 };
 
-function getModuleName(name: string) {
-  let moduleName = name;
-
-  if (STARTS_WITH_DIGIT.test(name)) moduleName = `_${name}`;
-  if (CONTAINS_DASH.test(name)) moduleName = toCamelCase(name);
-
-  return moduleName;
-}
-
 /** hljs built-ins not shadowed by a custom grammar, plus customs, sorted by name. */
 export function buildLanguageEntries(): LanguageEntry[] {
   const customNames = new Set(CUSTOM_LANGUAGES.map(({ name }) => name));
@@ -291,14 +281,14 @@ export function buildLanguageEntries(): LanguageEntry[] {
         const patch = patchByName.get(name);
         return {
           name,
-          moduleName: getModuleName(name),
+          moduleName: toModuleName(name),
           kind: "hljs" as const,
           ...(patch ? { patchPath: patch.path } : {}),
         };
       }),
     ...CUSTOM_LANGUAGES.map(({ name, path }) => ({
       name,
-      moduleName: getModuleName(name),
+      moduleName: toModuleName(name),
       kind: "custom" as const,
       customPath: path,
     })),
