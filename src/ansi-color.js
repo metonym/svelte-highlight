@@ -5,10 +5,6 @@
 
 export const FOREGROUND_FALLBACK = "#d4d4d4";
 export const CONTRAST_TARGET = 4.5;
-/** @type {[number, number, number]} */
-const BLACK = [0, 0, 0];
-/** @type {[number, number, number]} */
-const WHITE = [255, 255, 255];
 
 /**
  * xterm defaults, each overridable via `--ansi-<name>`.
@@ -87,10 +83,7 @@ const NAMED_CSS = new Map(
  */
 export function cssColor(color) {
   if ("name" in color) {
-    return (
-      NAMED_CSS.get(color.name) ??
-      `var(--ansi-${color.name}, ${ANSI_COLOR_DEFAULTS[color.name]})`
-    );
+    return /** @type {string} */ (NAMED_CSS.get(color.name));
   }
   if ("rgb" in color) {
     return `rgb(${color.rgb[0]}, ${color.rgb[1]}, ${color.rgb[2]})`;
@@ -109,19 +102,6 @@ export function hexToRgb(hex) {
     Number.parseInt(value.slice(2, 4), 16),
     Number.parseInt(value.slice(4, 6), 16),
   ];
-}
-
-/**
- * Named colors use the default palette (theme overrides aren't known here).
- * @param {AnsiColor} color
- * @returns {[number, number, number]}
- */
-export function colorToRgb(color) {
-  if ("name" in color) {
-    return hexToRgb(ANSI_COLOR_DEFAULTS[color.name] ?? "#000000");
-  }
-  if ("rgb" in color) return color.rgb;
-  return indexedRgb(color.index);
 }
 
 /**
@@ -158,19 +138,11 @@ function luminanceRatio(la, lb) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/**
- * @param {[number, number, number]} a
- * @param {[number, number, number]} b
- * @returns {number}
- */
-export function contrastRatio(a, b) {
-  return luminanceRatio(luminance(a), luminance(b));
-}
-
-const BLACK_LUMINANCE = luminance(BLACK);
-const WHITE_LUMINANCE = luminance(WHITE);
+const BLACK_LUMINANCE = 0;
+const WHITE_LUMINANCE = 1;
 
 /**
+ * Black or white, whichever contrasts more with the background.
  * @param {number} bgLuminance
  * @returns {string}
  */
@@ -181,15 +153,7 @@ function readableForegroundFor(bgLuminance) {
     : "#ffffff";
 }
 
-/**
- * Black or white, whichever contrasts more with `bg`.
- * @param {[number, number, number]} bg
- * @returns {string}
- */
-export function readableForeground(bg) {
-  return readableForegroundFor(luminance(bg));
-}
-
+// Default palette only, since theme overrides aren't known here.
 // Precomputed: re-parsing hex per segment dominated the contrast check.
 /** @type {Map<string, number>} */
 const NAMED_LUMINANCE = new Map(
@@ -205,8 +169,10 @@ const FALLBACK_LUMINANCE = luminance(hexToRgb(FOREGROUND_FALLBACK));
  * @returns {number}
  */
 function colorLuminance(color) {
-  const named = "name" in color ? NAMED_LUMINANCE.get(color.name) : undefined;
-  return named ?? luminance(colorToRgb(color));
+  if ("name" in color) {
+    return /** @type {number} */ (NAMED_LUMINANCE.get(color.name));
+  }
+  return luminance("rgb" in color ? color.rgb : indexedRgb(color.index));
 }
 
 /**
