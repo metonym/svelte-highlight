@@ -1,23 +1,11 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedTypescript from "../scripts/hljs-patches/typescript.js";
-import { createRegistry } from "../src/engine.js";
 import typescript from "../src/languages/typescript.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/typescript.js: type-level keywords `keyof` / `infer`
 // / `asserts`, the `accessor` modifier, and the same runtime globals as the
 // JavaScript patch.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("typescript", patchedTypescript.register);
-
-const registry = createRegistry();
-registry.register(typescript.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "typescript" }).value;
-  const actual = registry.highlight(code, { language: "typescript" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedTypescript.register, typescript);
 
 describe("typescript grammar patch", () => {
   it("styles keyof and infer as keywords", () => {

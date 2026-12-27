@@ -1,22 +1,10 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedSwift from "../scripts/hljs-patches/swift.js";
-import { createRegistry } from "../src/engine.js";
 import swift from "../src/languages/swift.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/swift.js: `sending`, `nonisolated(unsafe)`, and the
 // toolchain macros `#Preview` / `#expect` / `#require`.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("swift", patchedSwift.register);
-
-const registry = createRegistry();
-registry.register(swift.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "swift" }).value;
-  const actual = registry.highlight(code, { language: "swift" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedSwift.register, swift);
 
 describe("swift grammar patch", () => {
   it("styles #Preview, #expect, and #require as keywords", () => {

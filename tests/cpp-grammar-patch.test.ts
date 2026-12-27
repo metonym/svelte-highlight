@@ -1,26 +1,15 @@
 import hljsFactory from "highlight.js/lib/core";
 import stockCpp from "highlight.js/lib/languages/cpp";
 import patchedCpp from "../scripts/hljs-patches/cpp.js";
-import { createRegistry } from "../src/engine.js";
 import { resolveLanguageName } from "../src/fence.js";
 import cpp from "../src/languages/cpp.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/cpp.js: CUDA aliases and qualifiers.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("cpp", patchedCpp.register);
+const expectMatchesHljs = matchesHljs(patchedCpp.register, cpp);
 
 const stock = hljsFactory.newInstance();
 stock.registerLanguage("cpp", stockCpp);
-
-const registry = createRegistry();
-registry.register(cpp.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "cpp" }).value;
-  const actual = registry.highlight(code, { language: "cpp" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
 
 describe("cpp grammar patch", () => {
   it("resolves cuda, cu, and cuh to cpp", () => {

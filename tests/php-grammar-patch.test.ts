@@ -1,21 +1,9 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedPhp from "../scripts/hljs-patches/php.js";
-import { createRegistry } from "../src/engine.js";
 import php from "../src/languages/php.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/php.js: property hooks and asymmetric visibility.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("php", patchedPhp.register);
-
-const registry = createRegistry();
-registry.register(php.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "php" }).value;
-  const actual = registry.highlight(code, { language: "php" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedPhp.register, php);
 
 describe("php grammar patch", () => {
   it("styles get and set property hooks as keywords", () => {

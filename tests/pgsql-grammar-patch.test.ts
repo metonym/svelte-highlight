@@ -1,21 +1,9 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedPgsql from "../scripts/hljs-patches/pgsql.js";
-import { createRegistry } from "../src/engine.js";
 import pgsql from "../src/languages/pgsql.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/pgsql.js: MERGE and SQL/JSON clause keywords.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("pgsql", patchedPgsql.register);
-
-const registry = createRegistry();
-registry.register(pgsql.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "pgsql" }).value;
-  const actual = registry.highlight(code, { language: "pgsql" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedPgsql.register, pgsql);
 
 describe("pgsql grammar patch", () => {
   it("styles a MERGE statement", () => {
