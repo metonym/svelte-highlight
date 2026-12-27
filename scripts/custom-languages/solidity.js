@@ -62,19 +62,11 @@ function register(hljs) {
   const STRING = {
     className: "string",
     variants: [
-      {
-        begin: /(?:hex|unicode)?"/,
-        end: /"/,
-        illegal: /\n/,
-        contains: [hljs.BACKSLASH_ESCAPE],
-      },
-      {
-        begin: /(?:hex|unicode)?'/,
-        end: /'/,
-        illegal: /\n/,
-        contains: [hljs.BACKSLASH_ESCAPE],
-      },
+      { begin: /(?:hex|unicode)?"/, end: /"/ },
+      { begin: /(?:hex|unicode)?'/, end: /'/ },
     ],
+    illegal: /\n/,
+    contains: [hljs.BACKSLASH_ESCAPE],
   };
 
   // `assembly { ... }`: the opening brace is part of `begin`, so the mode
