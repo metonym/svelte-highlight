@@ -34,8 +34,7 @@ import { BASE_CSS } from "./themes/_base-css.js";
  * }} TokenStyle
  * @typedef {{
  *   parent: CascadeNode | null;
- *   element: ElementShape | null;
- *   isToken: boolean;
+ *   element: ElementShape;
  *   color: string | null;
  *   background: string | null;
  *   effectiveBackground: string | null;
@@ -182,9 +181,7 @@ function compoundMatches(compound, element) {
  */
 function matchesAt(selector, index, node) {
   const compound = /** @type {Compound} */ (selector.compounds[index]);
-  if (node.element === null || !compoundMatches(compound, node.element)) {
-    return false;
-  }
+  if (!compoundMatches(compound, node.element)) return false;
   if (index === 0) return true;
   if (selector.combinators[index - 1] === ">") {
     return node.parent !== null && matchesAt(selector, index - 1, node.parent);
@@ -233,17 +230,9 @@ function inheritedValue(winner, lookup, parentValue, initial) {
   if (winner === undefined) return parentValue;
   const value = substituteVars(winner.declaration.value, lookup);
   const lower = keyword(value);
-  if (lower === "initial") return initial;
-  if (
-    value === null ||
-    lower === "inherit" ||
-    lower === "unset" ||
-    lower === "revert" ||
-    lower === "revert-layer"
-  ) {
-    return parentValue;
-  }
-  return lower;
+  const wide = CSS_WIDE.get(lower);
+  if (wide === undefined) return lower;
+  return wide ? parentValue : initial;
 }
 
 /**
@@ -318,7 +307,6 @@ function createResolver(rules, rootCustom, outsideColor, fonts) {
     const node = {
       parent,
       element,
-      isToken,
       color: null,
       background: null,
       effectiveBackground: null,
@@ -419,11 +407,8 @@ function createResolver(rules, rootCustom, outsideColor, fonts) {
       if (lower === "initial") node.color = "CanvasText";
       else if (
         value !== null &&
-        lower !== "inherit" &&
-        lower !== "unset" &&
-        lower !== "revert" &&
-        lower !== "revert-layer" &&
-        lower !== "currentcolor"
+        lower !== "currentcolor" &&
+        !CSS_WIDE.has(lower)
       ) {
         node.color = value.trim();
       }
@@ -442,13 +427,7 @@ function createResolver(rules, rootCustom, outsideColor, fonts) {
         node.background = parent ? parent.background : null;
       } else if (lower === "currentcolor") {
         node.background = node.color;
-      } else if (
-        value !== null &&
-        lower !== "unset" &&
-        lower !== "initial" &&
-        lower !== "revert" &&
-        lower !== "revert-layer"
-      ) {
+      } else if (value !== null && !CSS_WIDE.has(lower)) {
         if (declaration.prop === "background") {
           value = shorthandBackgroundColor(value);
         }
@@ -491,24 +470,8 @@ function createResolver(rules, rootCustom, outsideColor, fonts) {
     return node;
   }
 
-  const outside = /** @type {CascadeNode} */ ({
-    parent: null,
-    element: null,
-    isToken: false,
-    color: null,
-    background: null,
-    effectiveBackground: null,
-    custom: rootCustom,
-    children: new Map(),
-    style: null,
-    fontWeight: null,
-    fontStyle: null,
-    decorations: NO_DECORATIONS,
-    tokenStyle: undefined,
-  });
-  const pre = compute(outside, { tag: "pre", classes: new Set() }, false);
+  const pre = compute(null, { tag: "pre", classes: new Set() }, false);
   const code = compute(pre, { tag: "code", classes: new Set(["hljs"]) }, false);
-  code.style = null;
   let size = 0;
 
   return {
