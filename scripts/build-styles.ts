@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 import { $, Glob } from "bun";
 import { createMarkdown } from "./utils/create-markdown.ts";
@@ -83,23 +82,21 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
   }
 
   const customStylesDir = path.join(import.meta.dir, "custom-styles");
-  if (existsSync(customStylesDir)) {
-    for await (const file of glob.scan(customStylesDir)) {
-      if (!NON_MINIFIED_CSS.test(file)) continue;
+  for await (const file of glob.scan(customStylesDir)) {
+    if (!NON_MINIFIED_CSS.test(file)) continue;
 
-      const absPath = path.resolve(customStylesDir, file);
-      const { name } = path.parse(file);
-      const moduleName = toStyleModuleName(name);
+    const absPath = path.resolve(customStylesDir, file);
+    const { name } = path.parse(file);
+    const moduleName = toStyleModuleName(name);
 
-      if (seenNames.has(name)) {
-        throw new Error(
-          `custom style "${name}" collides with an existing highlight.js style`,
-        );
-      }
-
-      seenNames.add(name);
-      cssFiles.push({ absPath, name, moduleName, custom: true });
+    if (seenNames.has(name)) {
+      throw new Error(
+        `custom style "${name}" collides with an existing highlight.js style`,
+      );
     }
+
+    seenNames.add(name);
+    cssFiles.push({ absPath, name, moduleName, custom: true });
   }
 
   // Gap-fill proposals need every theme's raw CSS up front.
