@@ -7,16 +7,12 @@ const CRON_NICKNAMES =
 // `mon-fri`), but the grammar itself is not, so each letter is spelled as a
 // two-case class.
 const CRON_NAMES =
-  "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC SUN MON TUE WED THU FRI SAT";
+  "JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|SUN|MON|TUE|WED|THU|FRI|SAT";
 
-const CRON_NAME_ALT = `(?:${CRON_NAMES.split(" ")
-  .map((name) =>
-    name
-      .split("")
-      .map((c) => `[${c}${c.toLowerCase()}]`)
-      .join(""),
-  )
-  .join("|")})`;
+const CRON_NAME_ALT = `(?:${CRON_NAMES.replace(
+  /[A-Z]/g,
+  (c) => `[${c}${c.toLowerCase()}]`,
+)})`;
 
 /** @type {import("highlight.js").LanguageFn} */
 function register(hljs) {

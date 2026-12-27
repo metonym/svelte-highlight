@@ -2,14 +2,9 @@
 function register(hljs) {
   // A transition / section-title adornment line: a single repeated
   // punctuation character spanning (most of) the line, e.g. `=====` or `~~~`.
-  const ADORNMENT_CHAR = /[=\-`:'"~^_*+#<>.]/;
-  const ADORNMENT_LINE = new RegExp(
-    `^(${ADORNMENT_CHAR.source})\\1{2,}[ \\t]*$`,
-  );
-
   const SECTION_TITLE = {
     className: "section",
-    begin: ADORNMENT_LINE,
+    begin: /^([=\-`:'"~^_*+#<>.])\1{2,}[ \t]*$/,
     relevance: 10,
   };
 
