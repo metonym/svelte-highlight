@@ -1,14 +1,12 @@
 // Every transform keeps the event-stream invariant: TEXT still concatenates
 // to the source and OPEN/CLOSE stay balanced and properly nested.
 
+import { CLOSE, OPEN, TEXT } from "./engine.js";
+
 /**
  * @typedef {import("./engine.d.ts").ScopeEvent} ScopeEvent
  * @typedef {import("./transformers.d.ts").EventTransform} EventTransform
  */
-
-const TEXT = 0;
-const OPEN = 1;
-const CLOSE = 2;
 
 const NEWLINE_SPLIT_RE = /(\n)/;
 
