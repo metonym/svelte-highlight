@@ -1942,20 +1942,25 @@ test("LangTag - offset recipe combines correctly with CopyButton", async ({
   await expect(pre).toHaveAttribute("data-language", "typescript");
   await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
 
-  const vars = await pre.evaluate((el) => {
-    const cs = getComputedStyle(el);
+  // As ratios, like the recipe's em values: the pixel sizes are fractions.
+  const tag = await pre.evaluate((el) => {
+    const after = getComputedStyle(el, "::after");
+    const ratio = (a: string, b: string) =>
+      Number((Number.parseFloat(a) / Number.parseFloat(b)).toFixed(2));
     return {
-      top: cs.getPropertyValue("--langtag-top").trim(),
-      right: cs.getPropertyValue("--langtag-right").trim(),
-      padding: cs.getPropertyValue("--langtag-padding").trim(),
-      fontSize: cs.getPropertyValue("--langtag-font-size").trim(),
+      top: after.top,
+      right: ratio(after.right, after.fontSize),
+      paddingTop: ratio(after.paddingTop, after.fontSize),
+      paddingLeft: ratio(after.paddingLeft, after.fontSize),
+      fontSize: ratio(after.fontSize, getComputedStyle(el).fontSize),
     };
   });
-  expect(vars).toEqual({
-    top: "0",
-    right: "3em",
-    padding: "0.25em 0.5em",
-    fontSize: "0.75em",
+  expect(tag).toEqual({
+    top: "0px",
+    right: 3,
+    paddingTop: 0.25,
+    paddingLeft: 0.5,
+    fontSize: 0.75,
   });
 });
 
@@ -2690,7 +2695,7 @@ test("Search - shows a match count and highlights occurrences in the rendered wi
   await mount(HighlightSearch);
 
   await page.getByTestId("query").fill("NEEDLE");
-  await expect(page.getByTestId("count")).not.toHaveText("0");
+  await expect(page.getByTestId("count")).toHaveText("100");
 
   const painted = await page.evaluate(() => {
     const highlight = CSS.highlights.get("shl-search");
@@ -2707,7 +2712,7 @@ test("Search - next scrolls the current match into the rendered window", async (
 
   const virtual = page.getByTestId("virtual");
   await page.getByTestId("query").fill("NEEDLE");
-  await expect(page.getByTestId("count")).not.toHaveText("0");
+  await expect(page.getByTestId("count")).toHaveText("100");
 
   const next = page.getByTestId("next");
   // Lines 0-4 form the first match cluster, all inside the initial rendered
@@ -3341,19 +3346,13 @@ test("HighlightVirtual - the scroll container carries the theme background acros
   await expect(virtual).toHaveClass(/hljs/);
 
   // atom-one-dark's `.hljs` background is #282c34.
-  const bgAtTop = await virtual.evaluate(
-    (el) => getComputedStyle(el).backgroundColor,
-  );
-  expect(bgAtTop).toBe("rgb(40, 44, 52)");
+  await expect(virtual).toHaveCSS("background-color", "rgb(40, 44, 52)");
 
   await virtual.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
   await expect(virtual.locator("[data-line='4999']")).toBeVisible();
-  const bgAfterScroll = await virtual.evaluate(
-    (el) => getComputedStyle(el).backgroundColor,
-  );
-  expect(bgAfterScroll).toBe(bgAtTop);
+  await expect(virtual).toHaveCSS("background-color", "rgb(40, 44, 52)");
 });
 
 test("HighlightVirtual - a consumer-provided `class` merges with (not replaces) the component's own scoped styles", async ({
@@ -3374,12 +3373,8 @@ test("HighlightVirtual - a consumer-provided `class` merges with (not replaces) 
   await expect(virtual).toHaveClass(/hljs/);
   await expect(virtual).toHaveClass(/shl-virtual/);
 
-  const { overflow, whiteSpace } = await virtual.evaluate((el) => {
-    const style = getComputedStyle(el);
-    return { overflow: style.overflow, whiteSpace: style.whiteSpace };
-  });
-  expect(overflow).toBe("auto");
-  expect(whiteSpace).toBe("pre");
+  await expect(virtual).toHaveCSS("overflow", "auto");
+  await expect(virtual).toHaveCSS("white-space", "pre");
 });
 
 test("HighlightVirtual - visible lines are separated by real newlines (selection/copy yields line breaks)", async ({
@@ -3470,10 +3465,7 @@ test("HighlightVirtual - white-space: pre survives a consumer style override", a
 
   const virtual = page.getByTestId("virtual");
   await expect(virtual.locator("[data-line='0']")).toBeVisible();
-  const whiteSpace = await virtual.evaluate(
-    (el) => getComputedStyle(el).whiteSpace,
-  );
-  expect(whiteSpace).toBe("pre");
+  await expect(virtual).toHaveCSS("white-space", "pre");
 });
 
 test("HighlightVirtual - calls onwindowchange as the scrolled window moves", async ({
@@ -3682,10 +3674,22 @@ test("Typewriter - swapping `highlighted` mid-animation restarts cleanly", async
   expect(errors).toEqual([]);
 });
 
-test('Typewriter - granularity="word" still completes and settles to the full content', async ({
+test('Typewriter - granularity="word" reveals whole words and settles to the full content', async ({
   mount,
   page,
 }) => {
+  await page.evaluate(() => {
+    const revealed: number[] = [];
+    (window as unknown as { revealed: number[] }).revealed = revealed;
+    new MutationObserver(() => {
+      const progress = document.querySelector('[data-testid="progress"]');
+      if (progress) revealed.push(Number.parseInt(progress.textContent ?? ""));
+    }).observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  });
   await mount(Typewriter, { props: { speed: 10, granularity: "word" } });
 
   const tw = page.getByTestId("tw");
@@ -3697,6 +3701,14 @@ test('Typewriter - granularity="word" still completes and settles to the full co
   await expect(tw).toContainText(
     "const add = (a: number, b: number) => a + b;",
   );
+
+  const revealed = await page.evaluate(
+    () => (window as unknown as { revealed: number[] }).revealed,
+  );
+  expect(revealed).toContain(44);
+  // Where each word of the code starts, and the end.
+  const words = [0, 6, 10, 12, 16, 24, 27, 35, 38, 40, 42, 44];
+  expect(revealed.filter((count) => !words.includes(count))).toEqual([]);
 });
 
 test("Typewriter - calls onprogress as it types", async ({ mount, page }) => {
