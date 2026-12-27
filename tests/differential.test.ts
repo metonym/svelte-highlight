@@ -12,25 +12,6 @@
  * hard assertion wired into `bun run test:unit`.
  */
 import coreFactory from "highlight.js/lib/core";
-import bash from "highlight.js/lib/languages/bash";
-import cpp from "highlight.js/lib/languages/cpp";
-import css from "highlight.js/lib/languages/css";
-import gcode from "highlight.js/lib/languages/gcode";
-import go from "highlight.js/lib/languages/go";
-import java from "highlight.js/lib/languages/java";
-import javascript from "highlight.js/lib/languages/javascript";
-import json from "highlight.js/lib/languages/json";
-import markdown from "highlight.js/lib/languages/markdown";
-import mathematica from "highlight.js/lib/languages/mathematica";
-import php from "highlight.js/lib/languages/php";
-import python from "highlight.js/lib/languages/python";
-import ruby from "highlight.js/lib/languages/ruby";
-import rust from "highlight.js/lib/languages/rust";
-import scss from "highlight.js/lib/languages/scss";
-import sql from "highlight.js/lib/languages/sql";
-import typescript from "highlight.js/lib/languages/typescript";
-import xml from "highlight.js/lib/languages/xml";
-import yaml from "highlight.js/lib/languages/yaml";
 import { HLJS_PATCHES } from "../scripts/build-languages.ts";
 import {
   createRegistry,
@@ -368,31 +349,13 @@ const REAL_FILES: { language: string; path: string }[] = [
 
 // --- baseline: real, pinned hljs ---
 
-const HLJS_BUILTIN_GRAMMARS: Record<string, unknown> = {
-  json,
-  xml,
-  css,
-  scss,
-  javascript,
-  typescript,
-  python,
-  ruby,
-  bash,
-  markdown,
-  rust,
-  go,
-  java,
-  sql,
-  yaml,
-  cpp,
-  php,
-  gcode,
-  mathematica,
-};
-
 const hljs = coreFactory.newInstance();
-for (const [name, fn] of Object.entries(HLJS_BUILTIN_GRAMMARS)) {
-  hljs.registerLanguage(name, fn as any);
+const builtinNames = Object.keys(HLJS_SNIPPETS);
+const builtinModules = await Promise.all(
+  builtinNames.map((name) => import(`highlight.js/lib/languages/${name}`)),
+);
+for (const [i, name] of builtinNames.entries()) {
+  hljs.registerLanguage(name, builtinModules[i].default);
 }
 
 const customNames = [...Object.keys(CUSTOM_SNIPPETS), "astro"];
@@ -435,8 +398,6 @@ class RangeEmitter {
   pos = 0;
   stack: string[] = [];
   ranges: HljsRange[] = [];
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor -- matches hljs's Emitter constructor signature
-  constructor(_options: unknown) {}
   addText(text: string) {
     if (text.length === 0) return;
     const scope = this.stack[this.stack.length - 1];

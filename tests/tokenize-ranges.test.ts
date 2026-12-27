@@ -21,11 +21,11 @@ function scopeToClassAttr(scope: string): string {
 }
 
 describe("tokenizeRanges", () => {
-  it("returns ranges sorted and non-overlapping after flattening", () => {
-    const code =
-      "const value = 42; // done\nfunction greet(name) { return name; }";
-    const ranges = tokenize(code);
+  const code =
+    "const value = 42; // done\nfunction greet(name) { return name; }";
+  const ranges = tokenize(code);
 
+  it("returns ranges sorted and non-overlapping after flattening", () => {
     expect(ranges.length).toBeGreaterThan(0);
     let previousEnd = Number.NEGATIVE_INFINITY;
     for (const range of ranges) {
@@ -35,10 +35,6 @@ describe("tokenizeRanges", () => {
   });
 
   it("keeps token offsets aligned with the source string", () => {
-    const code =
-      "const value = 42; // done\nfunction greet(name) { return name; }";
-    const ranges = tokenize(code);
-
     const keyword = ranges.find(
       (range) => code.slice(range.start, range.end) === "const",
     );
@@ -51,9 +47,6 @@ describe("tokenizeRanges", () => {
   });
 
   it("matches the classes the HTML renderer produces for the same input", () => {
-    const code =
-      "const value = 42; // done\nfunction greet(name) { return name; }";
-    const ranges = tokenize(code);
     const html = registry.highlight(code, { language: "typescript" }).value;
 
     for (const range of ranges) {

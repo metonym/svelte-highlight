@@ -276,9 +276,6 @@ class FakeStyle {
   cssText = "";
   setProperty() {}
   removeProperty() {}
-  getPropertyValue() {
-    return "";
-  }
 }
 
 class FakeElement extends FakeNode {
@@ -297,10 +294,6 @@ class FakeElement extends FakeNode {
     this.namespaceURI = namespaceUri;
   }
 
-  get tagName() {
-    return this.nodeName;
-  }
-
   getAttribute(name: string) {
     return this._attributes.get(name) ?? null;
   }
@@ -315,13 +308,6 @@ class FakeElement extends FakeNode {
 
   hasAttribute(name: string) {
     return this._attributes.has(name);
-  }
-
-  toggleAttribute(name: string, force?: boolean) {
-    const on = force ?? !this.hasAttribute(name);
-    if (on) this.setAttribute(name, "");
-    else this.removeAttribute(name);
-    return on;
   }
 
   get className() {

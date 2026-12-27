@@ -3,16 +3,8 @@ import python from "../src/languages/python.js";
 import { registry } from "../src/registry.js";
 import { createStreamView } from "../src/stream.js";
 import { SEAL_CHUNK_LINES } from "../src/stream-highlighter.js";
+import { stripTags } from "./_strip-tags.ts";
 import { flushFrames } from "./svelte-dom.ts";
-
-const stripTags = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, "")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
 
 // The fake DOM's `innerHTML` getter includes the element's own tag.
 const contents = (element: HTMLElement) =>

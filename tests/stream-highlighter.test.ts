@@ -5,15 +5,7 @@ import {
   createStreamHighlighter,
   SEAL_CHUNK_LINES,
 } from "../src/stream-highlighter.js";
-
-const stripTags = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, "")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
+import { stripTags } from "./_strip-tags.ts";
 
 /** Joins sealed chunks and tail lines the way the component renders them. */
 function rendered(

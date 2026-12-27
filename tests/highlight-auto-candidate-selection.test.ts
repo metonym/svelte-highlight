@@ -1,25 +1,26 @@
 import { createRegistry } from "../src/engine.js";
 
+const grammar = (
+  name: string,
+  keywords: Record<string, [string, number]>,
+  extra: { disableAutodetect?: boolean; supersetOf?: string } = {},
+) => ({
+  name,
+  caseInsensitive: false,
+  unicode: false,
+  disableAutodetect: false,
+  states: [{ rules: [], keywords }],
+  ...extra,
+});
+
 // Synthetic, minimal grammars so these assertions depend only on
 // tokenizeAuto/beats's own candidate-selection logic, not on real grammars'
 // relevance scores (which can shift as grammars are tuned).
 describe("tokenizeAuto/highlightAuto candidate selection", () => {
   describe("secondBest", () => {
     const registry = createRegistry();
-    registry.register({
-      name: "alpha",
-      caseInsensitive: false,
-      unicode: false,
-      disableAutodetect: false,
-      states: [{ rules: [], keywords: { alphakeyword: ["_", 10] } }],
-    });
-    registry.register({
-      name: "beta",
-      caseInsensitive: false,
-      unicode: false,
-      disableAutodetect: false,
-      states: [{ rules: [], keywords: { betakeyword: ["_", 6] } }],
-    });
+    registry.register(grammar("alpha", { alphakeyword: ["_", 10] }));
+    registry.register(grammar("beta", { betakeyword: ["_", 6] }));
 
     it("reports the runner-up language and its relevance", () => {
       const result = registry.highlightAuto("alphakeyword betakeyword");
@@ -38,20 +39,14 @@ describe("tokenizeAuto/highlightAuto candidate selection", () => {
 
   describe("disableAutodetect", () => {
     const registry = createRegistry();
-    registry.register({
-      name: "loud-disabled",
-      caseInsensitive: false,
-      unicode: false,
-      disableAutodetect: true,
-      states: [{ rules: [], keywords: { shout: ["_", 100] } }],
-    });
-    registry.register({
-      name: "quiet",
-      caseInsensitive: false,
-      unicode: false,
-      disableAutodetect: false,
-      states: [{ rules: [], keywords: { whisper: ["_", 1] } }],
-    });
+    registry.register(
+      grammar(
+        "loud-disabled",
+        { shout: ["_", 100] },
+        { disableAutodetect: true },
+      ),
+    );
+    registry.register(grammar("quiet", { whisper: ["_", 1] }));
 
     it("excludes a disableAutodetect grammar even though it would score highest", () => {
       const result = registry.highlightAuto("shout whisper");
@@ -75,21 +70,14 @@ describe("tokenizeAuto/highlightAuto candidate selection", () => {
   describe("supersetOf tie-break", () => {
     function makeRegistry() {
       const registry = createRegistry();
-      registry.register({
-        name: "base-lang",
-        caseInsensitive: false,
-        unicode: false,
-        disableAutodetect: false,
-        states: [{ rules: [], keywords: { shared: ["_", 5] } }],
-      });
-      registry.register({
-        name: "super-lang",
-        caseInsensitive: false,
-        unicode: false,
-        disableAutodetect: false,
-        supersetOf: "base-lang",
-        states: [{ rules: [], keywords: { shared: ["_", 5] } }],
-      });
+      registry.register(grammar("base-lang", { shared: ["_", 5] }));
+      registry.register(
+        grammar(
+          "super-lang",
+          { shared: ["_", 5] },
+          { supersetOf: "base-lang" },
+        ),
+      );
       return registry;
     }
 

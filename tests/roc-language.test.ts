@@ -43,18 +43,15 @@ test("roc highlights keywords and built-ins", () => {
 });
 
 test("roc highlights dollar-brace interpolation and and/or/match", () => {
-  const interp = "$" + "{name}";
   const result = highlight(
-    'match n {\n  _ => "Hello, ' +
-      interp +
-      '!"\n}\nif a and b or c then crash ""\n',
+    'match n {\n  _ => "Hello, ${name}!"\n}\nif a and b or c then crash ""\n',
   );
 
   expect(result).toContain('<span class="hljs-keyword">match</span>');
   expect(result).toContain('<span class="hljs-keyword">and</span>');
   expect(result).toContain('<span class="hljs-keyword">or</span>');
   expect(result).toContain('<span class="hljs-operator">=&gt;</span>');
-  expect(result).toContain('<span class="hljs-subst">$' + "{name}</span>");
+  expect(result).toContain('<span class="hljs-subst">${name}</span>');
 });
 
 test("roc highlights effectful names and the ?? operator", () => {
