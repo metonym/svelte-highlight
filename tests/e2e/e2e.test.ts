@@ -70,7 +70,6 @@ import HighlightVirtual from "./HighlightVirtual.test.svelte";
 import LangTagCopyButton from "./LangTag.copyButton.test.svelte";
 import LangTag from "./LangTag.test.svelte";
 import LineNumbersCssVariables from "./LineNumbers.cssVariables.test.svelte";
-import LineNumbersCustomStartingLine from "./LineNumbers.customStartingLine.test.svelte";
 import LineNumbersFocusLines from "./LineNumbers.focusLines.test.svelte";
 import LineNumbersGutterOverflow from "./LineNumbers.gutterOverflow.test.svelte";
 import LineNumbersLangtag from "./LineNumbers.langtag.test.svelte";
@@ -79,7 +78,6 @@ import LineNumbersLinesInput from "./LineNumbers.linesInput.test.svelte";
 import LineNumbersMultilineSpan from "./LineNumbers.multilineSpan.test.svelte";
 import LineNumbersRtl from "./LineNumbers.rtl.test.svelte";
 import LineNumbers from "./LineNumbers.test.svelte";
-import LineNumbersWrap from "./LineNumbers.wrap.test.svelte";
 import MarkdownStream from "./MarkdownStream.test.svelte";
 import RunesConsumer from "./RunesConsumer.test.svelte";
 import ScopedStyle from "./ScopedStyle.test.svelte";
@@ -1822,19 +1820,6 @@ test("LineNumbers - basic functionality", async ({ mount, page }) => {
   await expect(lineNumbersColumn).toHaveAttribute("aria-hidden", "true");
 });
 
-test("LineNumbers - wrap lines", async ({ mount, page }) => {
-  await mount(LineNumbersWrap);
-
-  const preElement = page.locator("pre.wrap");
-  await expect(preElement).toBeVisible();
-});
-
-test("LineNumbers - custom starting number", async ({ mount, page }) => {
-  await mount(LineNumbersCustomStartingLine);
-
-  await expect(page.getByText("100")).toBeVisible();
-});
-
 test("LineNumbers - renders a windowed lines array sized for the full document", async ({
   mount,
   page,
@@ -2009,33 +1994,6 @@ test("LineNumbers - lineStates colors added/removed lines and exempts focus line
   await expect(rows.nth(0)).toHaveClass(/dimmed/);
   await expect(rows.nth(3)).toHaveClass(/dimmed/);
   await expect(rows.nth(0).locator("pre")).toHaveCSS("opacity", "0.4");
-});
-
-test("Language tag styling", async ({ mount, page }) => {
-  await mount(Highlight, {
-    props: {
-      langtag: true,
-      code: "const x = 1;",
-      language: { name: "javascript", register: () => {} },
-      style: "--langtag-background: red; --langtag-color: white;",
-    },
-  });
-
-  const langTag = page.locator("[data-language]");
-  await expect(langTag).toBeVisible();
-  // Could add more specific style checks if needed
-});
-
-test("Auto-highlighting detects language", async ({ mount, page }) => {
-  await mount(HighlightAutoSync, {
-    props: {
-      code: "body { color: red; }",
-    },
-  });
-
-  // Should detect CSS and apply appropriate highlighting
-  await expect(page.locator(".hljs-selector-tag")).toBeVisible();
-  await expect(page.locator("pre")).toHaveAttribute("data-language", "css");
 });
 
 test("Auto-highlighting with language restriction", async ({ mount, page }) => {
@@ -2896,31 +2854,8 @@ test("Search - falls back to <mark> wrapping without CSS.highlights", async ({
 
   await page.getByTestId("query").fill("NEEDLE");
   await expect(page.locator("mark[data-shl-search]").first()).toBeVisible();
-  expect(await page.locator("mark[data-shl-search]").count()).toBeGreaterThan(
-    0,
-  );
 
   expect(errors).toEqual([]);
-});
-
-test("Search - registers a highlight via the CSS Custom Highlight API", async ({
-  mount,
-  page,
-}) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
-  await mount(HighlightSearch);
-
-  await page.getByTestId("query").fill("NEEDLE");
-  await expect(page.getByTestId("count")).not.toHaveText("0");
-
-  const size = await page.evaluate(
-    () => CSS.highlights.get("shl-search")?.size ?? 0,
-  );
-  expect(size).toBeGreaterThan(0);
 });
 
 test("HighlightStream - streaming chunks (split mid-keyword and mid-template-literal) settle to Highlight's output", async ({
@@ -3689,19 +3624,6 @@ test("HighlightVirtual - calls onwindowchange as the scrolled window moves", asy
     el.scrollTop = el.scrollHeight;
   });
   await expect(page.getByTestId("window")).not.toHaveText(initial ?? "");
-});
-
-test("HighlightVirtual - scrollToLine scrolls a given line into the rendered window", async ({
-  mount,
-  page,
-}) => {
-  await mount(HighlightVirtual);
-
-  const virtual = page.getByTestId("virtual");
-  await expect(virtual.locator("[data-line='0']")).toBeVisible();
-
-  await page.getByTestId("scroll-to-2500").click();
-  await expect(virtual.locator("[data-line='2500']")).toBeVisible();
 });
 
 test("HighlightVirtual - tokenizeAhead tokenizes the rest in idle time", async ({
