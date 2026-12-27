@@ -19,7 +19,7 @@ import {
 } from "./utils/theme-ir.ts";
 import { writeTo } from "./utils/write-to.ts";
 
-/** Emitted once in `base.css`; themes that differ are reported as mismatches. */
+/** Emitted once in `base.css`; a theme that differs keeps its own as extras. */
 const STRUCTURAL_RULES: Array<{ selector: string; declText: string }> = [
   {
     selector: "pre code.hljs",
@@ -52,13 +52,6 @@ type ThemeArtifact = {
   vars: Map<string, string>;
   extrasRaw: string;
   custom?: boolean;
-};
-
-type ThemeReportEntry = {
-  name: string;
-  convertedDeclarations: number;
-  extrasDeclarations: number;
-  excludedSelectors: string[];
 };
 
 function declText(decls: Declaration[]): string {
@@ -134,16 +127,12 @@ function paletteValue(
 function processTheme(
   input: ThemeInput,
   selectorUnion: Map<string, UnionEntry>,
-  structuralMismatches: Array<{ theme: string; selector: string }>,
-): { artifact: ThemeArtifact; report: ThemeReportEntry } {
+): ThemeArtifact {
   const root = postcss.parse(input.css);
   const rootVars = rootCustomProperties(root);
   const vars = new Map<string, string>();
   const extras = new Map<string, Map<string, string>>();
   const rawBlocks: string[] = [];
-  const excludedSelectors = new Set<string>();
-  let convertedDeclarations = 0;
-  let extrasDeclarations = 0;
 
   const addExtra = (selector: string, prop: string, value: string) => {
     let decls = extras.get(selector);
@@ -152,7 +141,6 @@ function processTheme(
       extras.set(selector, decls);
     }
     decls.set(prop, value);
-    extrasDeclarations++;
   };
 
   for (const node of root.nodes) {
@@ -173,10 +161,6 @@ function processTheme(
       const structural = STRUCTURAL_SELECTORS.get(normalized);
       if (structural !== undefined) {
         if (declText(decls) !== structural) {
-          structuralMismatches.push({
-            theme: input.name,
-            selector: normalized,
-          });
           for (const decl of decls) addExtra(normalized, decl.prop, decl.value);
         }
         continue;
@@ -194,7 +178,6 @@ function processTheme(
           prop !== "background-color" || isSimpleColorValue(value);
 
         if (!shapeSupported || !propSupported || !valueSimpleEnough) {
-          excludedSelectors.add(normalized);
           addExtra(normalized, decl.prop, value);
           // An image background still names a color under the image. Keep
           // it as the var too, so a palette without its extras isn't
@@ -211,7 +194,6 @@ function processTheme(
         if (!vn) continue; // unreachable: propSupported already checked
 
         vars.set(vn, value);
-        convertedDeclarations++;
 
         const existing = selectorUnion.get(normalized);
         if (existing) existing.properties.add(prop);
@@ -242,20 +224,12 @@ function processTheme(
     : colorSchemeFor(bg);
 
   return {
-    artifact: {
-      name: input.name,
-      moduleName: input.moduleName,
-      colorScheme,
-      vars,
-      extrasRaw,
-      ...(input.custom ? { custom: true } : {}),
-    },
-    report: {
-      name: input.name,
-      convertedDeclarations,
-      extrasDeclarations,
-      excludedSelectors: [...excludedSelectors].sort(),
-    },
+    name: input.name,
+    moduleName: input.moduleName,
+    colorScheme,
+    vars,
+    extrasRaw,
+    ...(input.custom ? { custom: true } : {}),
   };
 }
 
@@ -376,19 +350,9 @@ export async function buildThemes(themeInputs: ThemeInput[]) {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const selectorUnion = new Map<string, UnionEntry>();
-  const structuralMismatches: Array<{ theme: string; selector: string }> = [];
-  const artifacts: ThemeArtifact[] = [];
-  const reportEntries: ThemeReportEntry[] = [];
-
-  for (const input of sortedInputs) {
-    const { artifact, report } = processTheme(
-      input,
-      selectorUnion,
-      structuralMismatches,
-    );
-    artifacts.push(artifact);
-    reportEntries.push(report);
-  }
+  const artifacts = sortedInputs.map((input) =>
+    processTheme(input, selectorUnion),
+  );
 
   const baseCss = buildBaseCss(selectorUnion);
   const fallbackMap = buildFallbackMap(selectorUnion);
@@ -507,21 +471,7 @@ ${customNote}
       .join("");
   allWrites.push(writeTo("SUPPORTED_THEMES.md", markdown));
 
-  const report = {
-    structuralRules: STRUCTURAL_RULES,
-    structuralMismatches,
-    themes: reportEntries,
-  };
-  allWrites.push(
-    Bun.write(
-      "www/data/themes-report.json",
-      JSON.stringify(report, null, 2),
-    ).then(() => {}),
-  );
-
   await Promise.all(allWrites);
 
   console.timeEnd("build themes");
-
-  return { report };
 }
