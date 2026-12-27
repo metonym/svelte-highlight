@@ -25,12 +25,6 @@ test("hcl highlights attributes", () => {
   expect(result).toContain('<span class="hljs-attr">instance_type</span>');
 });
 
-test("hcl highlights interpolation as subst", () => {
-  const result = highlight(`name = "web-\${count.index}"`);
-
-  expect(result).toContain("hljs-subst");
-});
-
 test("hcl interpolation is self-nesting past inner interpolations", () => {
   const result = highlight(`x = "\${format("\${nested}")}"`);
 

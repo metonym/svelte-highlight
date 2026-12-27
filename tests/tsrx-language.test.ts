@@ -78,6 +78,7 @@ test("tsrx highlights template control-flow directives", () => {
   expect(result).toContain('<span class="hljs-keyword">@if</span>');
   expect(result).toContain('<span class="hljs-keyword">@else</span>');
   expect(result).toContain('<span class="hljs-keyword">@empty</span>');
+  expect(result).toContain('<span class="hljs-name">p</span>');
 });
 
 test("tsrx highlights lazy prop destructure", () => {
@@ -93,15 +94,6 @@ test("tsrx highlights statement-level JSX tags and attributes", () => {
   expect(result).toContain('<span class="hljs-tag">&lt;&gt;</span>');
   expect(result).toContain('<span class="hljs-name">div</span>');
   expect(result).toContain('<span class="hljs-attr">class</span>');
-  expect(result).toContain('<span class="hljs-name">p</span>');
-});
-
-test("tsrx still highlights directives nested inside JSX", () => {
-  const result = highlight(controlFlowSnippet);
-
-  expect(result).toContain('<span class="hljs-keyword">@for</span>');
-  expect(result).toContain('<span class="hljs-keyword">@if</span>');
-  expect(result).toContain('<span class="hljs-name">div</span>');
   expect(result).toContain('<span class="hljs-name">p</span>');
 });
 

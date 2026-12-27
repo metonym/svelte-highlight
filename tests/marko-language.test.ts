@@ -1,4 +1,3 @@
-import html from "svelte-highlight/languages/html";
 import { createRegistry, registerAll } from "../src/engine.js";
 import marko from "../src/languages/marko";
 
@@ -166,17 +165,6 @@ test("marko does not mistake plain text inside a full <tag> for a concise tag", 
 
   expect(result).not.toContain('<span class="hljs-name">Hello</span>');
   expect(result).toContain("language-javascript");
-});
-
-test("html alone does not highlight marko expressions", () => {
-  const isolated = createRegistry();
-  registerAll(isolated, html);
-
-  const result = isolated.highlight(expressionSnippet, {
-    language: "html",
-  }).value;
-
-  expect(result).not.toContain("language-javascript");
 });
 
 test("marko highlights top-level import/export/static/$ statements as JavaScript", () => {

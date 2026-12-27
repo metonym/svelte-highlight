@@ -9,17 +9,12 @@ registry.register(modelfile.register);
 const highlight = (code: string) =>
   registry.highlight(code, { language: "modelfile" }).value;
 
-test("modelfile highlights the FROM instruction", () => {
-  const result = highlight("FROM llama3.2");
-
-  expect(result).toContain('<span class="hljs-keyword">FROM</span>');
-});
-
 test("modelfile highlights parameter names after PARAMETER", () => {
   const result = highlight("PARAMETER temperature 0.7");
 
   expect(result).toContain('<span class="hljs-keyword">PARAMETER</span>');
   expect(result).toContain('<span class="hljs-attr">temperature</span>');
+  expect(result).toContain('<span class="hljs-number">0.7</span>');
 });
 
 test("modelfile highlights roles after MESSAGE", () => {
@@ -49,11 +44,4 @@ test("modelfile highlights FROM model tags without splitting dotted versions", (
   expect(result).toContain('<span class="hljs-keyword">FROM</span>');
   expect(result).toContain('<span class="hljs-string">llama3.2:latest</span>');
   expect(result).not.toContain('<span class="hljs-number">.2</span>');
-});
-
-test("modelfile still highlights numbers on PARAMETER lines", () => {
-  const result = highlight("PARAMETER temperature 0.7");
-
-  expect(result).toContain('<span class="hljs-keyword">PARAMETER</span>');
-  expect(result).toContain('<span class="hljs-number">0.7</span>');
 });

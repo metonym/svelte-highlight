@@ -50,12 +50,6 @@ test("earthfile highlights comments", () => {
   );
 });
 
-test("earthfile highlights FROM via dockerfile", () => {
-  const result = highlight("FROM alpine:3.19\nWORKDIR /app");
-
-  expect(result).toContain("hljs-keyword");
-});
-
 test("earthfile highlights FROM DOCKERFILE as one command", () => {
   const result = highlight(
     "vendor:\n    FROM DOCKERFILE -f Dockerfile.vendor .",

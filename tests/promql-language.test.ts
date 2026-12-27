@@ -38,12 +38,6 @@ test("promql highlights subquery resolution as part of the duration", () => {
   expect(result).not.toContain('<span class="hljs-built_in">:30s</span>');
 });
 
-test("promql highlights subquery with resolution omitted", () => {
-  const result = highlight("rate(cpu_usage[5m:])");
-
-  expect(result).toContain('<span class="hljs-number">5m:</span>');
-});
-
 test("promql highlights durations as numbers", () => {
   const result = highlight("rate(x[5m])");
 

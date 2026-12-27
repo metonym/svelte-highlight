@@ -32,7 +32,9 @@ test("wit highlights package, world, and interface constructs", () => {
   expect(result).toContain('<span class="hljs-keyword">export</span>');
   expect(result).toContain('<span class="hljs-keyword">func</span>');
   expect(result).toContain('<span class="hljs-keyword">record</span>');
+  expect(result).toContain('<span class="hljs-title class_">person</span>');
   expect(result).toContain('<span class="hljs-keyword">variant</span>');
+  expect(result).toContain('<span class="hljs-title class_">error</span>');
   expect(result).toContain('<span class="hljs-type">string</span>');
   expect(result).toContain('<span class="hljs-type">u32</span>');
 });
@@ -44,22 +46,6 @@ test("wit highlights comments and strings", () => {
 
   expect(result).toContain('<span class="hljs-comment">// host world</span>');
   expect(result).toContain('<span class="hljs-keyword">world</span>');
-});
-
-test("wit highlights nested records, variants, and kebab-case ids", () => {
-  const result = highlight(
-    `interface types {
-  record person { name: string, age: u32 }
-  variant error { not-found, other(string) }
-}
-`,
-  );
-
-  expect(result).toContain('<span class="hljs-keyword">record</span>');
-  expect(result).toContain('<span class="hljs-title class_">person</span>');
-  expect(result).toContain('<span class="hljs-keyword">variant</span>');
-  expect(result).toContain('<span class="hljs-title class_">error</span>');
-  expect(result).toContain("not-found");
 });
 
 test("wit highlights list types and package paths", () => {

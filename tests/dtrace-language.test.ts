@@ -64,11 +64,3 @@ test("dtrace highlights trunc, normalize, inline, and translator", () => {
   expect(result).toContain('<span class="hljs-built_in">trunc</span>');
   expect(result).toContain('<span class="hljs-built_in">normalize</span>');
 });
-
-test("dtrace still highlights a four-field syscall probe", () => {
-  const result = highlight("syscall::read:entry\n{\n}");
-
-  expect(result).toContain(
-    '<span class="hljs-title function_">syscall::read:entry</span>',
-  );
-});

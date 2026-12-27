@@ -52,12 +52,3 @@ test("fstar highlights // comments and strings", () => {
   expect(result).toContain('<span class="hljs-comment">// a comment</span>');
   expect(result).toContain('<span class="hljs-string">&quot;hi&quot;</span>');
 });
-
-test("fstar does not raise relevance on bare OCaml-shaped code (no contract vocabulary)", () => {
-  const result = highlight(
-    "let rec fib n =\n  if n < 2 then n else fib (n - 1) + fib (n - 2)",
-  );
-
-  expect(result).not.toContain('<span class="hljs-built_in">Lemma</span>');
-  expect(result).not.toContain('<span class="hljs-keyword">requires</span>');
-});

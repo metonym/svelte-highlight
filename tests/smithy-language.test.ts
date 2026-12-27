@@ -10,10 +10,10 @@ const highlight = (code: string) =>
   registry.highlight(code, { language: "smithy" }).value;
 
 test("smithy highlights the version control statement as the relevance carrier", () => {
-  const result = highlight('$version: "2"');
+  const result = highlight('$version: "2.0"\nnamespace com.example');
 
   expect(result).toContain(
-    '<span class="hljs-meta">$version: &quot;2&quot;</span>',
+    '<span class="hljs-meta">$version: &quot;2.0&quot;</span>',
   );
 });
 
@@ -65,13 +65,4 @@ test("smithy highlights elided members but not member shape IDs", () => {
   expect(result).toContain('<span class="hljs-keyword">apply</span> Foo$count');
   expect(result).not.toContain('Foo<span class="hljs-variable">$count');
   expect(result).toContain('<span class="hljs-keyword">for</span> City');
-});
-
-test("smithy keeps the version control statement as meta", () => {
-  const result = highlight('$version: "2.0"\nnamespace com.example');
-
-  expect(result).toContain(
-    '<span class="hljs-meta">$version: &quot;2.0&quot;</span>',
-  );
-  expect(result).not.toContain('hljs-variable">$version');
 });

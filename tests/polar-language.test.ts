@@ -34,22 +34,6 @@ test("polar highlights comments and strings", () => {
   expect(result).toContain('<span class="hljs-string">&quot;read&quot;</span>');
 });
 
-test("polar highlights nested resource relations", () => {
-  const result = highlight(
-    `resource Repository {
-  relations = { parent: Organization };
-  "read" if "member";
-}
-`,
-  );
-
-  expect(result).toContain('<span class="hljs-keyword">resource</span>');
-  expect(result).toContain('<span class="hljs-keyword">if</span>');
-  expect(result).toContain(
-    '<span class="hljs-title class_">Organization</span>',
-  );
-});
-
 test("polar highlights resource fields and iff tests", () => {
   const result = highlight(
     'resource Repository {\n  permissions = ["read"];\n  roles = ["member"];\n  relations = { parent: Organization };\n}\n\ntest "access" {\n  setup { has_role(User{"a"}, "member", Repository{"r"}); }\n  assert allow(User{"a"}, action: String, Repository{"r"}) iff action in ["read"];\n  assert_not allow(User{"b"}, "push", Repository{"r"});\n}',

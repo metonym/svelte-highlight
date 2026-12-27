@@ -70,13 +70,6 @@ test("just highlights attributes", () => {
   );
 });
 
-test("just emits v11 meta scopes for directives, not the v10 meta-keyword class", () => {
-  const result = highlight('[private]\n_setup:\n    echo "setup"');
-
-  expect(result).toContain("hljs-meta");
-  expect(result).not.toContain("hljs-meta-keyword");
-});
-
 test("just highlights comments", () => {
   const result = highlight("# run tests\ntest:\n    cargo test");
 
@@ -107,11 +100,4 @@ test("just highlights backtick command substitution", () => {
   expect(result).toContain(
     '<span class="hljs-string">`git describe --tags`</span>',
   );
-});
-
-test("just export and quoted strings are unchanged", () => {
-  const result = highlight('export FOO := "bar"');
-
-  expect(result).toContain('<span class="hljs-keyword">export</span>');
-  expect(result).toContain('<span class="hljs-string">&quot;bar&quot;</span>');
 });

@@ -9,12 +9,6 @@ registry.register(org.register);
 const highlight = (code: string) =>
   registry.highlight(code, { language: "org" }).value;
 
-test("org highlights a TODO headline with high relevance", () => {
-  const result = highlight("* TODO Write report");
-
-  expect(result).toContain('<span class="hljs-keyword">TODO</span>');
-});
-
 test("org highlights priorities and tags in a headline", () => {
   const result = highlight("* TODO Write report [#A]           :work:report:");
 

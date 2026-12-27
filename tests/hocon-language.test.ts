@@ -15,12 +15,6 @@ test("hocon highlights dotted keys as attrs", () => {
   expect(result).toContain('<span class="hljs-attr">db.url</span>');
 });
 
-test("hocon highlights the append operator with relevance", () => {
-  const result = highlight("db.retries += 1");
-
-  expect(result).toContain('<span class="hljs-operator">+=</span>');
-});
-
 test("hocon highlights optional substitutions with high relevance", () => {
   const result = highlight("db.url = ${?DATABASE_URL}");
 

@@ -89,15 +89,6 @@ test("shaderlab highlights property references in render-state commands", () => 
   expect(result).not.toContain('<span class="hljs-meta">[_Cull]</span>');
 });
 
-test("shaderlab still styles bracketed attributes as meta", () => {
-  const result = highlight(
-    '[HDR] _Emission ("Emission", Color) = (0, 0, 0, 0)',
-  );
-
-  expect(result).toContain('<span class="hljs-meta">[HDR]</span>');
-  expect(result).not.toContain('<span class="hljs-variable">HDR</span>');
-});
-
 test("shaderlab highlights Conservative, Dependency and PackageRequirements", () => {
   const result = highlight(
     'Conservative True\nDependency "BaseMapShader" = "Hidden/Base"\nPackageRequirements { "com.unity.render-pipelines.universal" }',

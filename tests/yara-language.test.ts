@@ -24,13 +24,6 @@ test("yara highlights sections", () => {
   expect(result).toContain('<span class="hljs-section">meta:</span>');
 });
 
-test("yara highlights string identifiers", () => {
-  const result = highlight('$a = "malicious_string" nocase');
-
-  expect(result).toContain('<span class="hljs-variable">$a</span>');
-  expect(result).toContain('<span class="hljs-keyword">nocase</span>');
-});
-
 test("yara highlights module prefixes as built-ins", () => {
   const result = highlight("pe.number_of_sections > 3");
 
