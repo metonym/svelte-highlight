@@ -8,24 +8,19 @@
     parsePatch,
   } from "svelte-highlight";
   import css from "svelte-highlight/languages/css";
-  import javascript from "svelte-highlight/languages/javascript";
   import json from "svelte-highlight/languages/json";
   import markdown from "svelte-highlight/languages/markdown";
-  import plaintext from "svelte-highlight/languages/plaintext";
-  import python from "svelte-highlight/languages/python";
   import rust from "svelte-highlight/languages/rust";
   import typescript from "svelte-highlight/languages/typescript";
-  import { commits, extToLanguage } from "./samples.js";
+  import { commits } from "./samples.js";
 
   /** @type {Record<string, any>} */
   const languages = {
     css,
-    javascript,
     json,
-    markdown,
-    python,
-    rust,
-    typescript,
+    md: markdown,
+    rs: rust,
+    ts: typescript,
   };
 
   let commitIndex = 0;
@@ -43,10 +38,7 @@
 
   /** @param {string} path */
   function languageFor(path) {
-    const ext = /** @type {keyof typeof extToLanguage} */ (
-      path.split(".").pop() ?? ""
-    );
-    return languages[extToLanguage[ext]] ?? plaintext;
+    return languages[path.split(".").pop() ?? ""];
   }
 
   /** @param {number} i */

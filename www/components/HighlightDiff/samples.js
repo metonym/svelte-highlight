@@ -635,17 +635,6 @@ index 1234567..7654321 100644
   },
 ];
 
-/** Extension -> language module key used by the preview. */
-export const extToLanguage = {
-  rs: "rust",
-  ts: "typescript",
-  js: "javascript",
-  md: "markdown",
-  css: "css",
-  json: "json",
-  py: "python",
-};
-
 /**
  * A large TypeScript-ish file and a copy with edits scattered through it.
  * @param {number} lines

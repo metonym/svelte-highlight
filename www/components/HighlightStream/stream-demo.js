@@ -98,3 +98,22 @@ export function createFenceAwareAppender(onFlush) {
   onChunk.flush = release;
   return onChunk;
 }
+
+/** Markdown with one fence by language name and one by alias. */
+export const fenceSample = `Here's a helper that adds two numbers:
+
+\`\`\`javascript
+function add(a, b) {
+  return a + b;
+}
+\`\`\`
+
+And a typed version, using the \`ts\` alias:
+
+\`\`\`ts
+function add(a: number, b: number): number {
+  return a + b;
+}
+\`\`\`
+
+Let me know if you'd like more examples!`;

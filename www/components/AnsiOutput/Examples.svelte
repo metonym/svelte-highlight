@@ -2,11 +2,7 @@
   import { THEME_MODULE_NAME } from "@www/constants";
   import { Highlight, AnsiOutput, CodeWindow } from "svelte-highlight";
   import svelte from "svelte-highlight/languages/svelte";
-
-  const ESC = "\x1b";
-  /** @param {...(number)} codes */
-  const sgr = (...codes) => `${ESC}[${codes.join(";")}m`;
-  const R = sgr(0);
+  import { ESC, sgr, R, buildLog, gitDiff, testLog } from "./samples.js";
 
   // Joined lines keep formatter indentation (multiline templates don't).
   const snippet = [
@@ -18,39 +14,6 @@
     "<\/script>",
     "",
     "<AnsiOutput {text} />",
-  ].join("\n");
-
-  const vitest = [
-    `${sgr(1)}RUN${R}  ${sgr(2)}v2.1.0 /svelte-highlight${R}`,
-    "",
-    ` ${sgr(42, 30)} PASS ${R} tests/ansi.test.ts ${sgr(2)}(17 tests)${R}`,
-    ` ${sgr(41, 37)} FAIL ${R} tests/parser.test.ts ${sgr(2)}(1 failed)${R}`,
-    `   ${sgr(31)}×${R} malformed input is dropped, not thrown`,
-    "",
-    ` ${sgr(1)}Test Files${R}  ${sgr(32)}1 passed${R} ${sgr(31)}1 failed${R} ${sgr(2)}(2)${R}`,
-    ` ${sgr(1)}     Tests${R}  ${sgr(32)}16 passed${R} ${sgr(31)}1 failed${R} ${sgr(2)}(17)${R}`,
-    ` ${sgr(1)}  Duration${R}  ${sgr(2)}312ms${R}`,
-  ].join("\n");
-
-  const buildLog = [
-    `${sgr(1, 32)}$${R} npm run build`,
-    "",
-    `${sgr(36)}vite v7.3.3${R} ${sgr(2)}building for production...${R}`,
-    `${sgr(32)}✓${R} 42 modules transformed.`,
-    `dist/index.html              ${sgr(2)}0.46 kB${R} ${sgr(33)}│ gzip:  0.30 kB${R}`,
-    `dist/assets/index-a1b2c3.js  ${sgr(2)}143.21 kB${R} ${sgr(33)}│ gzip: 46.12 kB${R}`,
-    `${sgr(1, 32)}✓ built in 2.58s${R}`,
-  ].join("\n");
-
-  const gitDiff = [
-    `${sgr(1)}diff --git a/src/ansi.js b/src/ansi.js${R}`,
-    `${sgr(36)}@@ -1,4 +1,9 @@${R}`,
-    " export function parseAnsi(text) {",
-    `${sgr(32)}+  if (!text) return [];${R}`,
-    `${sgr(32)}+  const segments = [];${R}`,
-    `${sgr(31)}-  // TODO: implement${R}`,
-    "   return segments;",
-    " }",
   ].join("\n");
 
   // Example markup beside each output (`text` = captured terminal output).
@@ -130,13 +93,13 @@
 
   const vitestSnippet = snippetFor(
     "AnsiOutput, CodeWindow",
-    vitest,
+    testLog,
     vitestMarkup,
   );
   const themedSnippet = snippetFor("AnsiOutput", buildLog, themedMarkup);
   const gitSnippet = snippetFor("AnsiOutput", gitDiff, gitMarkup);
   const linksSnippet = snippetFor("AnsiOutput", links, linksMarkup);
-  const lightSnippet = snippetFor("AnsiOutput", vitest, lightMarkup);
+  const lightSnippet = snippetFor("AnsiOutput", testLog, lightMarkup);
   const wrapSnippet = snippetFor("AnsiOutput", longLine, wrapMarkup);
 </script>
 
@@ -150,7 +113,7 @@
 </div>
 <div class="mb-5">
   <CodeWindow variant="terminal" title="vitest">
-    <AnsiOutput text={vitest} />
+    <AnsiOutput text={testLog} />
   </CodeWindow>
 </div>
 
@@ -205,7 +168,7 @@
 </div>
 <div class="mb-5">
   <AnsiOutput
-    text={vitest}
+    text={testLog}
     --ansi-background="#fdf6e3"
     --ansi-foreground="#586e75"
     --ansi-green="#859900"

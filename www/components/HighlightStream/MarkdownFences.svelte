@@ -4,25 +4,7 @@
   import { onDestroy, onMount } from "svelte";
   import { HighlightStream, loadLanguage } from "svelte-highlight";
   import { createFenceSplitter } from "svelte-highlight/fence";
-  import { simulateStream } from "./stream-demo.js";
-
-  const full = `Here's a helper that adds two numbers:
-
-\`\`\`javascript
-function add(a, b) {
-  return a + b;
-}
-\`\`\`
-
-And a typed version, using the \`ts\` alias:
-
-\`\`\`ts
-function add(a: number, b: number): number {
-  return a + b;
-}
-\`\`\`
-
-Let me know if you'd like more examples!`;
+  import { fenceSample, simulateStream } from "./stream-demo.js";
 
   const splitter = createFenceSplitter();
   let segments = splitter.segments();
@@ -32,7 +14,7 @@ Let me know if you'd like more examples!`;
     stop();
     splitter.reset();
     segments = splitter.segments();
-    stop = simulateStream(full, {
+    stop = simulateStream(fenceSample, {
       onChunk: (chunk) => {
         splitter.append(chunk);
         segments = splitter.segments();
