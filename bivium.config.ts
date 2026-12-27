@@ -151,6 +151,7 @@ export default {
     "tests/svelte-dom.ts",
     // Import generated grammars, styles and themes by name. Each names the
     // generator inputs with `@depends-on`.
+    "tests/alias-grammar-patches.test.ts",
     "tests/custom-styles.test.ts",
     "tests/palette-css-parity.test.ts",
     "tests/differential.test.ts",
