@@ -35,7 +35,6 @@ export const preprocessStyles = (
   css: string,
   options?: {
     plugins?: Plugin[];
-    discardComments?: "preserve-license" | "remove-all";
     deadDeclarationStats?: RemoveDeadDeclarationsStats;
   },
 ) => {
@@ -46,17 +45,11 @@ export const preprocessStyles = (
     discardDuplicates(),
     mergeRules(),
     joinSelectors,
-    cssnanoLite(
-      options?.discardComments === "preserve-license"
-        ? {
-            discardComments: {
-              remove: (comment) => !LICENSE_OR_AUTHOR.test(comment),
-            },
-          }
-        : options?.discardComments === "remove-all"
-          ? { discardComments: { removeAll: true } }
-          : {},
-    ),
+    cssnanoLite({
+      discardComments: {
+        remove: (comment) => !LICENSE_OR_AUTHOR.test(comment),
+      },
+    }),
   ]).process(css).css;
 };
 
@@ -64,6 +57,6 @@ const stripCommentsProcessor = postcss([
   cssnanoLite({ discardComments: { removeAll: true } }),
 ]);
 
-/** Same as `preprocessStyles` with `"remove-all"`, for already-processed CSS. */
+/** Drops the license comments too, for already-processed CSS. */
 export const stripComments = (css: string) =>
   stripCommentsProcessor.process(css).css;
