@@ -16,7 +16,7 @@ function register() {
     relevance: 0,
   };
 
-  // Longer arrows first so `->` does not consume the tail of `-->` or `<:--`.
+  // Longer arrows before their prefixes: `-->` before `--`, `<--` before `<-`.
   const ARROW = {
     className: "operator",
     begin: /<->|<:--|--:>|<:-|-->|<--|-:>|\+->|o->|->|<-|--/,

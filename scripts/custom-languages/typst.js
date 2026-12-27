@@ -146,11 +146,9 @@ function register(hljs) {
     ...codeContains(),
   ]);
 
-  // Code mode: activated after `#`, covers keywords, function calls,
-  // strings, numbers, comments, and nested blocks/parens/brackets. Ends
-  // at a blank line, a markup-only boundary character, or end of input.
-  // The lookahead also allows a bare `{`/`(`/`[` (not just an identifier),
-  // since `#{ let x = 5 }`-style code blocks omit a leading keyword/call.
+  // Code mode: activated after `#`, ends at the end of the line or before `;`
+  // or `,`. The lookahead also allows a bare `{`/`(`/`[`, since
+  // `#{ let x = 5 }` has no leading keyword or call.
   const CODE_MODE = {
     begin: /#(?=[a-zA-Z_{([])/,
     end: /$|(?=[;,])/,
