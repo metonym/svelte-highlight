@@ -103,29 +103,6 @@
     }
   }
 
-  /**
-   * Largest value in sorted `boundaries` that is `<= target`, or `0`.
-   * @param {number} target
-   * @param {number[]} boundaries
-   * @returns {number}
-   */
-  function snapToWordBoundary(target, boundaries) {
-    let lo = 0;
-    let hi = boundaries.length - 1;
-    let result = 0;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      const value = /** @type {number} */ (boundaries[mid]);
-      if (value <= target) {
-        result = value;
-        lo = mid + 1;
-      } else {
-        hi = mid - 1;
-      }
-    }
-    return result;
-  }
-
   /** @type {number | undefined} */
   let rafId;
 
@@ -155,7 +132,9 @@
     const duration = Math.max(0, speed) * total;
     const t = duration > 0 ? Math.min(1, elapsedMs / duration) : 1;
     let target = Math.round(easing(t) * total);
-    if (wordBoundaries) target = snapToWordBoundary(target, wordBoundaries);
+    if (wordBoundaries) {
+      target = wordBoundaries.findLast((end) => end <= target) ?? 0;
+    }
     const next = Math.min(total, Math.max(0, target));
     const advanced = next > revealed;
     if (advanced) revealed = next;
