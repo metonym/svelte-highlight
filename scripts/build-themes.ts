@@ -6,16 +6,18 @@ import { shorthandBackgroundColor, substituteVars } from "../src/css-walk.js";
 import { scopeSelectors } from "../src/scoped.js";
 import { paletteToCss } from "../src/theme.js";
 import type { ThemePalette } from "../src/theme.d.ts";
+import {
+  colorSchemeFor,
+  SUPPORTED_PROPERTIES,
+  varName,
+} from "../src/theme-vars.js";
 import type { ThemeInput } from "./build-styles.ts";
 import { createMarkdown } from "./utils/create-markdown.ts";
 import {
   canonicalizeProperty,
   classifySelector,
-  colorSchemeFor,
   isSimpleColorValue,
-  SUPPORTED_PROPERTIES,
   subjectScope,
-  varName,
 } from "./utils/theme-ir.ts";
 import { writeTo } from "./utils/write-to.ts";
 

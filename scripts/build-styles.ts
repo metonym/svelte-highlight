@@ -1,5 +1,6 @@
 import path from "node:path";
 import { $, Glob } from "bun";
+import { colorSchemeFor } from "../src/theme-vars.js";
 import { createMarkdown } from "./utils/create-markdown.ts";
 import { fillSimilarityGaps } from "./utils/fill-similarity-gaps.ts";
 import { inlineCssUrls } from "./utils/inline-css-urls.ts";
@@ -8,7 +9,6 @@ import { BACKTICK, NON_MINIFIED_CSS } from "./utils/regexes.ts";
 import { previewThemes } from "../www/preview/preview-themes.ts";
 import { scopeStylesheet } from "./utils/scope-stylesheet.ts";
 import { buildGapFillProposals } from "./utils/similarity-map.ts";
-import { colorSchemeFor } from "./utils/theme-ir.ts";
 import { toModuleName } from "./utils/to-camel-case.ts";
 import { writeTo } from "./utils/write-to.ts";
 

@@ -1,11 +1,10 @@
 import {
   canonicalizeProperty,
   classifySelector,
-  colorSchemeFor,
   isSimpleColorValue,
   subjectScope,
-  varName,
 } from "../scripts/utils/theme-ir.ts";
+import { colorSchemeFor, varName } from "../src/theme-vars.js";
 
 describe("classifySelector", () => {
   it("classifies the base .hljs rule", () => {
