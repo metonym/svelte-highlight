@@ -31,10 +31,6 @@ class FakeNode {
   get textContent(): string {
     return "";
   }
-
-  remove() {
-    this.parentNode?.removeChild(this);
-  }
 }
 
 class FakeText extends FakeNode {
