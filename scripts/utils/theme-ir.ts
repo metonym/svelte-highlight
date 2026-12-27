@@ -12,8 +12,7 @@ export type SelectorShape =
 
 const SINGLE_SELECTOR = /^\.hljs-([\w-]+)$/;
 const DESCENDANT_SELECTOR = /^\.hljs-([\w-]+) \.hljs-([\w-]+)$/;
-const DISALLOWED_CHARS = /[\s>+~:]/;
-const COMPOUND_PART = /^(?:hljs-)?[\w-]+$/;
+const COMPOUND_PART = /^[\w-]+$/;
 
 /**
  * Shapes: `.hljs` (base), `.hljs-a` (single), `.hljs-a.b[.c]` (compound),
@@ -32,16 +31,14 @@ export function classifySelector(rawSelector: string): SelectorShape {
     return { kind: "descendant", scopes: [descendant[1], descendant[2]] };
   }
 
-  if (!DISALLOWED_CHARS.test(normalized)) {
-    const parts = normalized.split(".").filter(Boolean);
-    if (
-      parts.length >= 2 &&
-      parts[0]?.startsWith("hljs-") &&
-      parts.every((part) => COMPOUND_PART.test(part))
-    ) {
-      const scopes = parts.map((part) => part.replace(/^hljs-/, ""));
-      return { kind: "compound", scopes };
-    }
+  const parts = normalized.split(".").filter(Boolean);
+  if (
+    parts.length >= 2 &&
+    parts[0]?.startsWith("hljs-") &&
+    parts.every((part) => COMPOUND_PART.test(part))
+  ) {
+    const scopes = parts.map((part) => part.replace(/^hljs-/, ""));
+    return { kind: "compound", scopes };
   }
 
   return { kind: "unsupported", scopes: [] };
