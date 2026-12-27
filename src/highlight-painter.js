@@ -18,7 +18,6 @@ import {
  */
 export function createHighlightPainter(prefix, outsideColor) {
   const highlights = createScopeHighlights(prefix);
-  let themed = false;
   /** @type {string | import("./theme.d.ts").ThemePalette | undefined} */
   let theme;
   /** @type {import("./highlight-cascade.js").ThemeCascade | undefined} */
@@ -45,8 +44,7 @@ export function createHighlightPainter(prefix, outsideColor) {
      * @param {string | import("./theme.d.ts").ThemePalette | undefined} nextTheme
      */
     update(nextEvents, nextTheme) {
-      if (!themed || nextTheme !== theme) {
-        themed = true;
+      if (nextTheme !== theme) {
         theme = nextTheme;
         cascade =
           theme === undefined
