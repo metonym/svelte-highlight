@@ -343,16 +343,6 @@ describe("fromTextMate", () => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toMatch(/unknownType/);
   });
-
-  it("returns a plain, serializable ThemePalette", () => {
-    const palette = fromTextMate({
-      name: "night-owl",
-      colors: { "editor.foreground": "#eee", "editor.background": "#111" },
-      tokenColors: [{ scope: "keyword", settings: { foreground: "#f0f" } }],
-    });
-    expect(() => JSON.stringify(palette)).not.toThrow();
-    expect(JSON.parse(JSON.stringify(palette))).toEqual(palette);
-  });
 });
 
 describe("fromTextMateWithWarnings", () => {

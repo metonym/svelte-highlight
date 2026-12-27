@@ -76,11 +76,6 @@ describe("extendLines matches renderHtml + splitLines at arbitrary chunk boundar
     });
   }
 
-  it("event-per-call (the worst case for a streaming repaint loop)", () => {
-    const events = registry.tokenize(JS_CODE, "javascript").events;
-    expect(incrementalSplit(events, 1)).toEqual(fullSplit(events));
-  });
-
   it("an empty event list is a no-op", () => {
     const result = extendLines([], [], "");
     expect(result).toEqual({

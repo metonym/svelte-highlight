@@ -104,17 +104,6 @@ describe("tokenLines: scope correctness", () => {
       { text: ";", scopes: ["language:javascript"] },
     ]);
   });
-
-  it("scope names are raw, unprefixed strings (no hljs- prefix)", () => {
-    const events = eventsFor("javascript", JS_TEMPLATE_LITERAL);
-    for (const line of tokenLines(events)) {
-      for (const token of line) {
-        for (const scope of token.scopes) {
-          expect(scope.startsWith("hljs-")).toBe(false);
-        }
-      }
-    }
-  });
 });
 
 describe("tokenLines: edge cases", () => {

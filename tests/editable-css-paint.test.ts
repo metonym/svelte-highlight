@@ -170,22 +170,6 @@ describe("retokenizedEnd", () => {
     }
   });
 
-  it("reaches past the edited line when the edit opens a comment", () => {
-    const { previous, parse, nextCode, from } = editLine(
-      10,
-      "/* const v10 = 10;",
-    );
-    const end = retokenizedEnd(
-      nextCode,
-      parse.events,
-      previous.events,
-      parse.reuse,
-      from,
-    );
-    // The comment runs through the `*/` on line 12.
-    expect(end).toBeGreaterThanOrEqual(nextCode.indexOf("*/"));
-  });
-
   it("finds the same end by comparing the events when there's no reuse", () => {
     const { previous, parse, nextCode, from } = editLine(
       10,

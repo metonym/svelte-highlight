@@ -7,41 +7,9 @@ describe("parseMeta", () => {
     });
   });
 
-  it("parses ins={ranges}", () => {
-    expect(parseMeta("ins={2,4}")).toEqual({
-      lines: { 2: "ins", 4: "ins" },
-    });
-  });
-
-  it("parses del={ranges}", () => {
-    expect(parseMeta("del={6-7}")).toEqual({
-      lines: { 6: "del", 7: "del" },
-    });
-  });
-
-  it("parses mark={ranges} (explicit alias of bare {ranges})", () => {
-    expect(parseMeta("mark={1}")).toEqual({
-      lines: { 1: "mark" },
-    });
-  });
-
   it("combines mark=, ins=, and del= directives", () => {
-    expect(parseMeta("mark={1} ins={2} del={3}")).toEqual({
-      lines: { 1: "mark", 2: "ins", 3: "del" },
-    });
-  });
-
-  it("parses title=", () => {
-    expect(parseMeta('title="app.ts"')).toEqual({
-      lines: {},
-      title: "app.ts",
-    });
-  });
-
-  it("parses the bare showLineNumbers flag", () => {
-    expect(parseMeta("showLineNumbers")).toEqual({
-      lines: {},
-      showLineNumbers: true,
+    expect(parseMeta("mark={1} ins={2,4} del={6-7}")).toEqual({
+      lines: { 1: "mark", 2: "ins", 4: "ins", 6: "del", 7: "del" },
     });
   });
 

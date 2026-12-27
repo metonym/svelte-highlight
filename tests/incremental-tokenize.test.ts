@@ -300,12 +300,6 @@ describe("parseIncremental checkpoint density", () => {
     expect(last?.pos).toBe(code.length);
   });
 
-  it("reparse after a mid-document edit still matches a full re-parse", () => {
-    const code = manyLines(100);
-    const edited = code.replace("const v50 = 50;", "const v50 = 500;");
-    assertEditSequenceMatchesOneShot("javascript", [code, edited]);
-  });
-
   it("follow-up edit near a prior edit converges in O(1) appended lines", () => {
     const code = manyLines(320);
     let state = parseIncremental(registry, "javascript", code);

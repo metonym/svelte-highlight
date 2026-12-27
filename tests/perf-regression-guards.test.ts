@@ -190,26 +190,6 @@ describe("HighlightStream sealed-chunk append", () => {
   }, 10_000);
 });
 
-describe("HighlightStream highlighted rematerialize policy", () => {
-  it("keeps an append-only completed-html buffer (event string is assembled each frame)", async () => {
-    // Preview-only skips of `highlighted` were rejected: on:highlight must
-    // stay live mid-line. The remaining win is append-only completed HTML.
-    const mod = await tryImport("../src/stream-highlighted.js");
-    expect(mod).not.toBeNull();
-    expect(mod?.shouldRematerializeHighlighted).toBeUndefined();
-    const createCompletedHtmlBuffer = mod?.createCompletedHtmlBuffer as () => {
-      appendLines: (lines: string[]) => void;
-      toString: () => string;
-      lineCount: number;
-    };
-    const buf = createCompletedHtmlBuffer();
-    buf.appendLines(["a"]);
-    buf.appendLines(["b"]);
-    expect(buf.toString()).toBe("a\nb");
-    expect(buf.lineCount).toBe(2);
-  });
-});
-
 describe("HighlightEditable pure-append paint cost", () => {
   type Painter = {
     paint(

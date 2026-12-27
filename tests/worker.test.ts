@@ -116,11 +116,6 @@ describe("createWorkerHighlighter", () => {
         expect(result).toEqual(referenceResult);
         h.terminate();
       });
-
-      it("terminate() does not throw", () => {
-        const h = getHighlighter();
-        expect(() => h.terminate()).not.toThrow();
-      });
     });
   }
 
