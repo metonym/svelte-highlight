@@ -43,7 +43,9 @@ test("slint highlights comments and strings", () => {
 
   expect(result).toContain('<span class="hljs-comment">// a comment</span>');
   expect(result).toContain('<span class="hljs-keyword">import</span>');
-  expect(result).toContain('<span class="hljs-keyword">from</span>');
+  expect(result).toContain(
+    '<span class="hljs-keyword">from</span> <span class="hljs-string">&quot;std-widgets.slint&quot;</span>',
+  );
 });
 
 test("slint does not highlight in/out inside easing names", () => {

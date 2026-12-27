@@ -68,12 +68,10 @@ describe("fromTextMate", () => {
     const palette = fromTextMate({
       colors: { "editor.foreground": "#eee", "editor.background": "#111" },
       tokenColors: [
-        { scope: "entity.name", settings: { foreground: "#111111" } },
         { scope: "entity.name.function", settings: { foreground: "#222222" } },
+        { scope: "support.function", settings: { foreground: "#111111" } },
       ],
     });
-    // "entity.name" alone isn't in the starter table, so only the more
-    // specific "entity.name.function" row should resolve.
     expect(palette.vars["--shl-title-function_"]).toBe("#222222");
   });
 

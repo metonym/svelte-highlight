@@ -32,26 +32,23 @@ test("mdx highlights import statements as JavaScript", () => {
   const result = highlight(importSnippet);
 
   expect(result).toContain("language-javascript");
-  expect(result).toContain("hljs-keyword");
-  expect(result).toContain('<span class="hljs-section"># </span>');
-  expect(result).toContain("Hello MDX");
+  expect(result).toContain('<span class="hljs-keyword">import</span>');
+  expect(result).toContain('<span class="hljs-section"># </span>Hello MDX');
 });
 
 test("mdx highlights markdown headings and inline formatting", () => {
   const result = highlight(headingSnippet);
 
-  expect(result).toContain('<span class="hljs-section"># </span>');
-  expect(result).toContain("Title");
-  expect(result).toContain('<span class="hljs-strong">');
-  expect(result).toContain('<span class="hljs-string">');
+  expect(result).toContain('<span class="hljs-section"># </span>Title');
+  expect(result).toContain('<span class="hljs-strong">**bold**</span>');
+  expect(result).toContain('<span class="hljs-string">`inline code`</span>');
 });
 
 test("mdx highlights JSX and embedded JavaScript expressions", () => {
   const result = highlight(jsxSnippet);
 
-  expect(result).toContain("language-html");
-  expect(result).toContain("hljs-tag");
-  expect(result).toContain("language-javascript");
+  expect(result).toContain('&lt;<span class="hljs-name">div</span>');
+  expect(result).toContain('<span class="language-javascript">{items.');
 });
 
 test("mdx does not close a JSX tag early on a > inside a brace expression", () => {
@@ -72,8 +69,8 @@ test("mdx does not close a JSX tag early on a > inside a brace expression", () =
 test("mdx highlights markdown lists", () => {
   const result = highlight(listSnippet);
 
-  expect(result).toContain('<span class="hljs-bullet">');
-  expect(result).toContain('<span class="hljs-number">');
+  expect(result).toContain('<span class="hljs-bullet">- </span>first item');
+  expect(result).toContain('<span class="hljs-number">2. </span>list');
 });
 
 test("mdx highlights multi-line export statements as JavaScript", () => {
@@ -101,9 +98,9 @@ Some content here.`;
   const result = highlight(noSemicolonImport);
 
   expect(result).toContain("language-javascript");
-  expect(result).toContain('<span class="hljs-section"># </span>');
-  expect(result).toContain("Hello MDX");
-  expect(result).toContain("Some content here.");
+  expect(result).toContain(
+    '<span class="hljs-section"># </span>Hello MDX\n\nSome content here.',
+  );
 
   const javascriptSpanEnd = result.indexOf(
     "</span>",

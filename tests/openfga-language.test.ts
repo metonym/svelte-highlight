@@ -54,5 +54,5 @@ test("openfga does not mis-tag a relation name used elsewhere as a type", () => 
     "type organization\n  relations\n    define member: [user]",
   );
 
-  expect(result).not.toContain('<span class="hljs-title class_">member</span>');
+  expect(result).toContain('<span class="hljs-title function_">member</span>');
 });

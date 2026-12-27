@@ -114,12 +114,7 @@ test("gdscript does not treat whenever, avoid, or r = as the new forms", () => {
   const result = highlight('whenever = 1\navoid = 2\nr = "hi"');
 
   expect(result).toContain("whenever =");
-  expect(result).not.toContain('<span class="hljs-keyword">when</span>ever');
   expect(result).toContain("avoid =");
-  expect(result).not.toContain('<span class="hljs-type">void</span>');
-  expect(result).toContain("r =");
+  expect(result).toContain("\nr = <span");
   expect(result).toContain('<span class="hljs-string">&quot;hi&quot;</span>');
-  expect(result).not.toContain(
-    '<span class="hljs-string">r&quot;hi&quot;</span>',
-  );
 });

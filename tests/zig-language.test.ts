@@ -42,7 +42,8 @@ test("zig highlights sized and named types", () => {
 test("zig highlights hex and binary number literals", () => {
   const result = highlight("const mask = 0xFF_00;\nconst flags = 0b1010;");
 
-  expect(result).toContain("hljs-number");
+  expect(result).toContain('<span class="hljs-number">0xFF_00</span>');
+  expect(result).toContain('<span class="hljs-number">0b1010</span>');
 });
 
 test("zig highlights literals", () => {
@@ -85,11 +86,9 @@ test("zig treats usingnamespace async await as identifiers", () => {
     "const usingnamespace = 1;\nconst async = 2;\nconst await = 3;",
   );
 
-  expect(result).not.toContain(
-    '<span class="hljs-keyword">usingnamespace</span>',
-  );
-  expect(result).not.toContain('<span class="hljs-keyword">async</span>');
-  expect(result).not.toContain('<span class="hljs-keyword">await</span>');
+  expect(result).toContain("</span> usingnamespace = ");
+  expect(result).toContain("</span> async = ");
+  expect(result).toContain("</span> await = ");
 });
 
 test("zig highlights the addrspace keyword", () => {

@@ -61,9 +61,6 @@ test("kdl highlights KDL 2.0 raw strings as one string", () => {
   expect(result).toContain(
     '<span class="hljs-string">##&quot;a &quot;# b&quot;##</span>',
   );
-  expect(result).not.toContain(
-    '<span class="hljs-title function_">small_rng</span>',
-  );
 });
 
 test("kdl highlights multi-line and raw multi-line strings", () => {

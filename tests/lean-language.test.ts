@@ -95,7 +95,6 @@ test("lean highlights char literals but not primes in identifiers", () => {
   );
   expect(result).toContain('<span class="hljs-string">&#x27;c&#x27;</span>');
   expect(result).toContain('<span class="hljs-string">&#x27;\\n&#x27;</span>');
-  expect(result).not.toContain('<span class="hljs-string">&#x27; (n');
 });
 
 test("lean highlights guillemet-quoted declaration names", () => {

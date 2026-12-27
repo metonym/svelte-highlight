@@ -79,8 +79,4 @@ test("metal leaves the stock C++ grammar unchanged", () => {
   const after = hljs.highlight(code, { language: "cpp" }).value;
 
   expect(after).toBe(before);
-  expect(after).not.toContain('keyword">device<');
-  expect(after).not.toContain('keyword">vertex<');
-  expect(after).not.toContain('keyword">kernel<');
-  expect(after).not.toContain('keyword">thread<');
 });

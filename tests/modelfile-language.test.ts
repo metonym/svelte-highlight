@@ -43,5 +43,4 @@ test("modelfile highlights FROM model tags without splitting dotted versions", (
 
   expect(result).toContain('<span class="hljs-keyword">FROM</span>');
   expect(result).toContain('<span class="hljs-string">llama3.2:latest</span>');
-  expect(result).not.toContain('<span class="hljs-number">.2</span>');
 });

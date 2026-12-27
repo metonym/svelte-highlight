@@ -109,26 +109,27 @@ test("tsrx does not treat JSX text as a TypeScript class", () => {
 test("tsrx does not treat TypeScript generics as JSX tags", () => {
   const result = highlight("const m: Map<string, Array<number>> = new Map();");
 
-  expect(result).not.toContain("hljs-tag");
-  expect(result).not.toContain("language-xml");
+  expect(result).toContain(
+    '<span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">Array</span>&lt;<span class="hljs-built_in">number</span>&gt;&gt; =',
+  );
 });
 
 test("tsrx does not treat a comparison as a JSX tag", () => {
   const result = highlight("const cmp = a < b > c;");
 
-  expect(result).not.toContain("hljs-tag");
+  expect(result).toContain("cmp = a &lt; b &gt; c");
 });
 
 test("tsrx does not tag TypeScript decorators as directives", () => {
   const result = highlight("@Component()\nclass App {}");
 
-  expect(result).not.toContain('<span class="hljs-keyword">@Component</span>');
+  expect(result).toContain('<span class="hljs-meta">@Component</span>');
 });
 
 test("tsrx does not treat spaced ampersand as lazy destructure", () => {
   const result = highlight("const x = a & { y: 1 };");
 
-  expect(result).not.toContain('<span class="hljs-keyword">&amp;{</span>');
+  expect(result).toContain("x = a &amp; { ");
 });
 
 test("tsrx kitchen sink highlights tags, directives, and CSS", () => {

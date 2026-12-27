@@ -4,12 +4,11 @@ import "./svelte-server.ts";
 const { default: WrapToggle } = await import("../src/WrapToggle.svelte");
 
 describe("WrapToggle SSR", () => {
-  it("renders unpressed by default with the fallback text", () => {
+  it("renders unpressed by default", () => {
     const { body } = render(WrapToggle, { props: {} });
 
     expect(body).toContain('aria-pressed="false"');
     expect(body).toContain('aria-label="Wrap"');
-    expect(body).toContain("Wrap");
   });
 
   it("renders pressed when wrap is true, with the same label", () => {

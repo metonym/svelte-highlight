@@ -41,7 +41,12 @@ test("markdoc highlights variables and built-in functions", () => {
 test("markdoc highlights closing and self-closing markers", () => {
   const result = highlight('{% /callout %}\n{% partial file="a.md" /%}');
 
-  expect(result).toContain('<span class="hljs-template-tag">/</span>');
+  expect(result).toContain(
+    '/</span><span class="hljs-title function_">callout',
+  );
+  expect(result).toContain(
+    '&quot;a.md&quot;</span> <span class="hljs-template-tag">/</span>',
+  );
 });
 
 test("markdoc highlights comment tags", () => {

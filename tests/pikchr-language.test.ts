@@ -40,6 +40,5 @@ test("pikchr highlights comments and radius", () => {
 test("pikchr does not treat a Graphviz edge or rectangle as syntax", () => {
   const result = highlight("rectangle -> node");
 
-  expect(result).not.toContain("hljs-keyword");
-  expect(result).not.toContain("hljs-operator");
+  expect(result).toBe("rectangle -&gt; node");
 });

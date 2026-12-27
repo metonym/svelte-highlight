@@ -56,8 +56,7 @@ test("wdl highlights the command heredoc, its interpolation, and types", () => {
 test("wdl does not treat a plain `runtime`/`output` word as a section opener without a brace", () => {
   const result = highlight("String runtime = compute_runtime()\nreturn output");
 
-  expect(result).not.toContain('<span class="hljs-keyword">runtime</span>');
-  expect(result).not.toContain('<span class="hljs-keyword">output</span>');
+  expect(result).toContain(" runtime = compute_runtime()\nreturn output");
 });
 
 describe("wdl relevance against neighboring languages", () => {
@@ -81,7 +80,7 @@ describe("wdl relevance against neighboring languages", () => {
 output "instance_id" {
   value = aws_instance.web.id
 }`,
-    nextflow: CUSTOM_SNIPPETS.nextflow ?? "",
+    nextflow: CUSTOM_SNIPPETS.nextflow as string,
     python: `import sys
 
 def greet(name):
@@ -119,8 +118,6 @@ jobs:
 
   for (const [language, sample] of Object.entries(neighborSamples)) {
     test(`wdl does not win detection on a ${language} sample`, () => {
-      if (!sample) return;
-
       const result = neighbors.highlightAuto(sample, ["wdl", language]);
 
       expect(result.language).not.toBe("wdl");

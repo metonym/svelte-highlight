@@ -39,7 +39,7 @@ test("fish highlights variables", () => {
 test("fish highlights strings with interpolation", () => {
   const result = highlight('echo "hi $name"');
 
-  expect(result).toContain("hljs-string");
+  expect(result).toContain('<span class="hljs-string">&quot;hi <span');
   expect(result).toContain('<span class="hljs-variable">$name</span>');
 });
 
@@ -60,5 +60,4 @@ test("fish only styles the function name as a title, not its options", () => {
   expect(result).toContain(
     '<span class="hljs-keyword">function</span> <span class="hljs-title function_">greet</span> --argument-names who -d <span class="hljs-string">&quot;say hi&quot;</span>',
   );
-  expect(result).not.toContain('<span class="hljs-title function_">who</span>');
 });

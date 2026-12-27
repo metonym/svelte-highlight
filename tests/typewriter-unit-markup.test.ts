@@ -21,7 +21,7 @@ describe("buildUnitMarkup", () => {
     const units = tokenizeTypewriter('<span class="hljs-keyword">const</span>');
     const html = buildUnitMarkup(units);
     expect(html.startsWith('<span class="hljs-keyword">')).toBe(true);
-    expect(html.endsWith("</span>")).toBe(true);
+    expect(html.endsWith(">t</span></span>")).toBe(true);
     // Every visible char is individually wrapped, so "const" (5 chars)
     // becomes 5 typewriter-unit spans between the passthrough tags.
     expect(html.match(/typewriter-unit/g)?.length).toBe(5);

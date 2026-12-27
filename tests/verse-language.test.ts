@@ -65,12 +65,8 @@ test("verse does not treat an identifier as a specifier", () => {
     "private_name : int = 0\nconcrete_value : float = 1.0",
   );
 
-  expect(result).not.toContain(
-    '<span class="hljs-meta">&lt;private&gt;</span>',
+  expect(result).toContain('private_name : <span class="hljs-type">int</span>');
+  expect(result).toContain(
+    'concrete_value : <span class="hljs-type">float</span>',
   );
-  expect(result).not.toContain(
-    '<span class="hljs-meta">&lt;concrete&gt;</span>',
-  );
-  expect(result).toContain('<span class="hljs-type">int</span>');
-  expect(result).toContain('<span class="hljs-type">float</span>');
 });

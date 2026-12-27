@@ -53,5 +53,4 @@ test("kcl does not treat a unit suffix as part of a following identifier", () =>
   const result = highlight("count = 3\nGi = name");
 
   expect(result).toContain('<span class="hljs-number">3</span>');
-  expect(result).not.toContain('<span class="hljs-number">3Gi</span>');
 });

@@ -17,21 +17,27 @@ const markupSnippet = `<!DOCTYPE html>
 test("html highlights embedded CSS and JavaScript", () => {
   const result = highlight(styleScriptSnippet);
 
-  expect(result).toContain("language-css");
-  expect(result).toContain("hljs-selector-class");
-  expect(result).toContain("language-javascript");
-  expect(result).toContain("hljs-keyword");
+  expect(result).toContain(
+    '<span class="language-css"><span class="hljs-selector-class">.content</span>',
+  );
+  expect(result).toContain(
+    '<span class="language-javascript"><span class="hljs-keyword">const</span>',
+  );
 });
 
 test("html highlights basic markup", () => {
   const result = highlight(markupSnippet);
 
-  expect(result).toContain("hljs-meta");
-  expect(result).toContain("hljs-comment");
-  expect(result).toContain("hljs-tag");
-  expect(result).toContain("hljs-attr");
-  expect(result).toContain("hljs-string");
-  expect(result).toContain("hljs-symbol");
+  expect(result).toContain(
+    '<span class="hljs-meta">&lt;!DOCTYPE html&gt;</span>',
+  );
+  expect(result).toContain(
+    '<span class="hljs-comment">&lt;!-- comment --&gt;</span>',
+  );
+  expect(result).toContain(
+    '<span class="hljs-attr">id</span>=<span class="hljs-string">&quot;main&quot;</span>',
+  );
+  expect(result).toContain('<span class="hljs-symbol">&amp;amp;</span>');
 });
 
 test("html treats CDATA sections as opaque, not tags", () => {
@@ -39,7 +45,9 @@ test("html treats CDATA sections as opaque, not tags", () => {
 
   const result = highlight(cdataSnippet);
 
-  expect(result).toContain("hljs-comment");
+  expect(result).toContain(
+    '<span class="hljs-comment">&lt;![CDATA[if (a &lt; b) { return; }]]&gt;</span>',
+  );
   expect(result).not.toContain(
     '<span class="hljs-tag">&lt;<span class="hljs-name">b</span>',
   );

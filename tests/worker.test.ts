@@ -74,12 +74,9 @@ describe("createWorkerHighlighter", () => {
 
       it("rejects LanguageLoadError for an unknown language", async () => {
         const h = getHighlighter();
-        let error: unknown;
-        try {
-          await h.highlight("code", "not-a-real-language");
-        } catch (err) {
-          error = err;
-        }
+        const error = await h
+          .highlight("code", "not-a-real-language")
+          .catch((err: unknown) => err);
         expect(error).toBeInstanceOf(LanguageLoadError);
         expect((error as LanguageLoadError).language).toBe(
           "not-a-real-language",
@@ -91,29 +88,22 @@ describe("createWorkerHighlighter", () => {
         const h = getHighlighter();
         const session = h.createSession("typescript");
 
-        await session.append("const a = 1;");
-        await session.append("\nconst b = 2;");
-
-        const snapshotBeforeFinish = await session.snapshot();
-        const eventsBeforeFinish = await session.events();
-        expect(snapshotBeforeFinish).toBeTruthy();
-        expect(Array.isArray(eventsBeforeFinish)).toBe(true);
-
-        await session.replace(0, 5, "let");
-
-        const result = await session.finish();
-
         const registry = createRegistry();
         const typescript = (await import("../src/languages/typescript.js"))
           .default;
         registerAll(registry, typescript);
         const reference = registry.createSession("typescript");
+
+        await session.append("const a = 1;");
+        await session.append("\nconst b = 2;");
         reference.append("const a = 1;");
         reference.append("\nconst b = 2;");
-        reference.replace(0, 5, "let");
-        const referenceResult = reference.finish();
+        expect(await session.snapshot()).toEqual(reference.snapshot());
+        expect(await session.events()).toEqual(reference.events());
 
-        expect(result).toEqual(referenceResult);
+        await session.replace(0, 5, "let");
+        reference.replace(0, 5, "let");
+        expect(await session.finish()).toEqual(reference.finish());
         h.terminate();
       });
     });

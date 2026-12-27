@@ -58,7 +58,7 @@ test("vrl highlights raw, regex, and timestamp literals and return", () => {
   expect(result).toContain(
     '<span class="hljs-string">s&#x27;no escapes&#x27;</span>',
   );
-  expect(result).toContain("hljs-regexp");
+  expect(result).toContain('<span class="hljs-regexp">r&#x27;(?P&lt;w&gt;');
   expect(result).toContain(
     '<span class="hljs-string">t&#x27;2024-01-02T03:04:05Z&#x27;</span>',
   );

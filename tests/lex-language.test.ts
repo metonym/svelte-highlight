@@ -41,7 +41,7 @@ test("lex embeds C in %{ %} blocks and the user code section", () => {
 
   expect(result).toContain('<span class="hljs-meta">%{</span>');
   expect(result).toContain('<span class="hljs-meta">%}</span>');
-  expect(result.match(/class="language-c"/g)?.length).toBeGreaterThanOrEqual(2);
+  expect(result.match(/class="language-c"/g)).toHaveLength(4);
 });
 
 test("lex splits a rule into a pattern and a C action", () => {

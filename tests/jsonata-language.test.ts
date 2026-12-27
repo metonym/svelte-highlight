@@ -61,8 +61,5 @@ test("jsonata highlights $$ as one variable and still styles $sum", () => {
   const sum = highlight("$sum(x)");
 
   expect(root).toContain('<span class="hljs-variable">$$</span>');
-  expect(root).not.toContain(
-    '<span class="hljs-variable">$</span><span class="hljs-variable">$</span>',
-  );
   expect(sum).toContain('<span class="hljs-built_in">$sum</span>');
 });

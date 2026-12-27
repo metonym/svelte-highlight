@@ -86,6 +86,9 @@ test("promql highlights @ start() and @ end()", () => {
 
   expect(result).toContain('<span class="hljs-operator">@</span>');
   expect(result).toContain('<span class="hljs-built_in">start</span>');
+  expect(highlight("metric @ end()")).toContain(
+    '<span class="hljs-built_in">end</span>',
+  );
 });
 
 test("promql highlights compound durations as a single number token", () => {

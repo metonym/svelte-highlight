@@ -5,7 +5,6 @@ import {
   toRanges,
 } from "../src/engine.js";
 import {
-  CHECKPOINT_INTERVAL,
   type IncrementalParse,
   parseIncremental,
   reparseIncremental,
@@ -300,7 +299,7 @@ describe("parseIncremental checkpoint density", () => {
     expect(last?.pos).toBe(code.length);
   });
 
-  it("follow-up edit near a prior edit converges in O(1) appended lines", () => {
+  it("follow-up edit near a prior edit converges in O(1) lines", () => {
     const code = manyLines(320);
     let state = parseIncremental(registry, "javascript", code);
 
@@ -311,14 +310,14 @@ describe("parseIncremental checkpoint density", () => {
     // First mid-doc edit densifies a pocket; the second edit on the same
     // line must resume from that pocket and converge without walking a
     // full CHECKPOINT_INTERVAL of sparse boundaries.
-    let appendCount = 0;
+    let advanceCount = 0;
     const createSession = registry.createSession.bind(registry);
     registry.createSession = ((...args: Parameters<typeof createSession>) => {
       const session = createSession(...args);
-      const append = session.append.bind(session);
-      session.append = (chunk: string) => {
-        appendCount++;
-        return append(chunk);
+      const advance = session.advance.bind(session);
+      session.advance = (stopAt: number) => {
+        advanceCount++;
+        advance(stopAt);
       };
       return session;
     }) as typeof registry.createSession;
@@ -327,8 +326,7 @@ describe("parseIncremental checkpoint density", () => {
       const edit2 = edit1.replace("const v50 = 500;", "const v50 = 5000;");
       state = reparseIncremental(registry, "javascript", state, edit2);
       expect(render(state.events)).toEqual(oneShotRender(edit2, "javascript"));
-      expect(appendCount).toBeLessThan(CHECKPOINT_INTERVAL);
-      expect(appendCount).toBeLessThan(4);
+      expect(advanceCount).toBeLessThan(4);
     } finally {
       registry.createSession = createSession;
     }

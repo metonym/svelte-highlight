@@ -118,6 +118,5 @@ test("logql does not style keywords inside parser flags", () => {
   );
 
   expect(result).toContain("--strict --keep-empty");
-  expect(result).not.toContain('--<span class="hljs-keyword">keep</span>');
   expect(result).toContain('<span class="hljs-keyword">keep</span> level');
 });

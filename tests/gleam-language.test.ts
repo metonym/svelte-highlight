@@ -33,7 +33,9 @@ test("gleam highlights types and literals", () => {
 test("gleam highlights numbers", () => {
   const result = highlight("let a = 0xFF\nlet b = 1_000\nlet c = 3.14");
 
-  expect(result).toContain("hljs-number");
+  expect(result).toContain('<span class="hljs-number">0xFF</span>');
+  expect(result).toContain('<span class="hljs-number">1_000</span>');
+  expect(result).toContain('<span class="hljs-number">3.14</span>');
 });
 
 test("gleam highlights attributes", () => {
@@ -70,5 +72,5 @@ test("gleam highlights arrow operators in use bindings, case clauses, and return
 test("gleam keeps comparison operators unstyled", () => {
   const result = highlight("let ok = a < b && c > d");
 
-  expect(result).not.toContain("hljs-operator");
+  expect(result).toContain("</span> ok = a &lt; b &amp;&amp; c &gt; d");
 });

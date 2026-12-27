@@ -44,5 +44,7 @@ test("rpmspec highlights changelog entries and comments", () => {
   );
 
   expect(result).toContain('<span class="hljs-comment"># a comment</span>');
-  expect(result).toContain('<span class="hljs-meta">');
+  expect(result).toContain(
+    '<span class="hljs-meta">* Mon Jan 01 2024 Jane Doe &lt;jane@example.com&gt; - 1.0-1</span>',
+  );
 });

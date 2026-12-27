@@ -58,7 +58,8 @@ test("nushell highlights variables", () => {
 test("nushell highlights flags", () => {
   const result = highlight("ls --all -l");
 
-  expect(result).toContain("hljs-symbol");
+  expect(result).toContain('<span class="hljs-symbol"> --all</span>');
+  expect(result).toContain('<span class="hljs-symbol"> -l</span>');
 });
 
 test("nushell highlights numbers with units", () => {

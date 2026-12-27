@@ -65,5 +65,7 @@ test("pug highlights unbuffered code lines as javascript", () => {
 test("pug highlights buffered and unescaped code lines as javascript", () => {
   const result = highlight("= x\n!= x");
 
-  expect(result).toContain("language-javascript");
+  expect(result).toBe(
+    '=<span class="language-javascript"> x</span>\n!=<span class="language-javascript"> x</span>',
+  );
 });

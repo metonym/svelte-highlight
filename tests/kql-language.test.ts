@@ -109,9 +109,6 @@ test("kql highlights more hyphenated and tabular operators", () => {
   expect(result).toContain('<span class="hljs-keyword">lookup</span>');
   expect(result).toContain('<span class="hljs-keyword">invoke</span>');
   expect(result).toContain('<span class="hljs-keyword">serialize</span>');
-  expect(result).not.toContain(
-    '<span class="hljs-keyword">project</span>-away',
-  );
 });
 
 test("kql highlights negated and case-insensitive operators as one token", () => {

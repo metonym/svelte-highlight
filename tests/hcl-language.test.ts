@@ -28,7 +28,6 @@ test("hcl highlights attributes", () => {
 test("hcl interpolation is self-nesting past inner interpolations", () => {
   const result = highlight(`x = "\${format("\${nested}")}"`);
 
-  expect(result).toContain('<span class="hljs-subst">${nested}</span>');
   expect(result).toContain(
     '<span class="hljs-subst">${<span class="hljs-built_in">format</span>(&quot;<span class="hljs-subst">${nested}</span>&quot;)}</span>',
   );
@@ -45,19 +44,24 @@ test("hcl interpolation balances a nested bare-brace object literal", () => {
 test("hcl highlights heredoc strings", () => {
   const result = highlight("policy = <<-EOT\n  hello\nEOT");
 
-  expect(result).toContain("hljs-string");
+  expect(result).toContain(
+    '<span class="hljs-string">&lt;&lt;-EOT\n  hello\nEOT</span>',
+  );
 });
 
 test("hcl heredoc only closes at the matching delimiter", () => {
   const result = highlight("x = <<EOT\ntrue\nstill string\nEOT");
 
-  expect(result).toContain("true\nstill string");
+  expect(result).toContain(
+    '<span class="hljs-string">&lt;&lt;EOT\ntrue\nstill string\nEOT</span>',
+  );
 });
 
 test("hcl highlights hash and slash comments", () => {
   const result = highlight("# a comment\n// another\nx = 1");
 
-  expect(result).toContain("hljs-comment");
+  expect(result).toContain('<span class="hljs-comment"># a comment</span>');
+  expect(result).toContain('<span class="hljs-comment">// another</span>');
 });
 
 test("hcl highlights nested block types", () => {

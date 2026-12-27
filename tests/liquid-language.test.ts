@@ -12,14 +12,17 @@ const highlight = (code: string) =>
 test("liquid highlights output objects", () => {
   const result = highlight("{{ product.title }}");
 
-  expect(result).toContain("hljs-template-variable");
+  expect(result).toBe(
+    '<span class="hljs-template-variable">{{ product.title }}</span>',
+  );
 });
 
 test("liquid highlights tags and keywords", () => {
   const result = highlight("{% if user %}hi{% endif %}");
 
-  expect(result).toContain("hljs-template-tag");
-  expect(result).toContain('<span class="hljs-keyword">if</span>');
+  expect(result).toContain(
+    '<span class="hljs-template-tag">{% <span class="hljs-keyword">if</span> user %}</span>',
+  );
   expect(result).toContain('<span class="hljs-keyword">endif</span>');
 });
 
@@ -32,7 +35,7 @@ test("liquid highlights filters", () => {
 test("liquid delegates surrounding markup to xml", () => {
   const result = highlight("<h1>{{ title }}</h1>");
 
-  expect(result).toContain("hljs-tag");
+  expect(result).toContain('&lt;<span class="hljs-name">h1</span>&gt;');
 });
 
 test("liquid treats comment blocks as opaque comments", () => {
@@ -43,8 +46,6 @@ test("liquid treats comment blocks as opaque comments", () => {
   expect(result).toContain(
     '<span class="hljs-comment">{% comment %}{% if user %}{{ title }}{% endif %}{% endcomment %}</span>',
   );
-  expect(result).not.toContain("hljs-template-tag");
-  expect(result).not.toContain("hljs-template-variable");
 });
 
 test("liquid highlights Shopify theme tags and literals", () => {

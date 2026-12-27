@@ -55,5 +55,5 @@ test("veryl highlights the -> and :: operators", () => {
 test("veryl does not treat a ternary's true-branch identifier as a typed port", () => {
   const result = highlight("assign x = cond ? y : z;");
 
-  expect(result).not.toContain('<span class="hljs-attr">y</span>');
+  expect(result).toContain("cond ? y : z");
 });

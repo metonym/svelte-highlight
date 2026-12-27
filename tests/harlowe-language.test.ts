@@ -46,11 +46,11 @@ test("harlowe highlights double-bracket links as strings", () => {
 test("harlowe does not treat a plain English parenthetical as a macro call", () => {
   const result = highlight("(if it rains, we stay home)");
 
-  expect(result).not.toContain('class="hljs-keyword"');
+  expect(result).toBe("(if it rains, we stay home)");
 });
 
 test("harlowe does not treat single-bracket diagram syntax as a link", () => {
   const result = highlight("[A]->[B]");
 
-  expect(result).not.toContain('class="hljs-string"');
+  expect(result).toBe("[A]-&gt;[B]");
 });

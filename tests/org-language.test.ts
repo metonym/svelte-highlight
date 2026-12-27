@@ -35,7 +35,9 @@ test("org highlights property drawers", () => {
 test("org highlights links and checkboxes", () => {
   const result = highlight("[[https://example.com][dashboard]]\n- [X] done");
 
-  expect(result).toContain('<span class="hljs-link">');
+  expect(result).toContain(
+    '<span class="hljs-link">[[https://example.com][<span class="hljs-string">dashboard</span>]]</span>',
+  );
   expect(result).toContain('<span class="hljs-bullet">[X]</span>');
 });
 
@@ -65,7 +67,9 @@ test("org highlights any #+KEYWORD: line, verse blocks, and CLOCK timestamps", (
   );
 
   expect(result).toContain('<span class="hljs-meta">#+NAME:</span>');
-  expect(result).toContain('<span class="hljs-code">');
+  expect(result).toContain(
+    '<span class="hljs-code">#+begin_verse\nline\n#+end_verse</span>',
+  );
   expect(result).toContain('<span class="hljs-keyword">CLOCK:</span>');
   expect(result).toContain(
     '<span class="hljs-number">&lt;2026-09-15 Mon 10:00-11:00 +1w&gt;</span>',

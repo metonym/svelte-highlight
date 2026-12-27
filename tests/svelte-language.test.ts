@@ -122,16 +122,17 @@ test("svelte highlights embedded JavaScript, CSS, and expressions", () => {
 test("svelte highlights markup, directives, and block syntax", () => {
   const result = highlight(markupSnippet);
 
-  expect(result).toContain("hljs-tag");
-  expect(result).toContain("hljs-variable");
-  expect(result).toContain("hljs-keyword");
+  expect(result).toContain('<span class="hljs-name">svelte:head</span>');
+  expect(result).toContain('<span class="hljs-keyword">#if</span>');
+  expect(result).toContain('<span class="hljs-variable">on:</span>');
+  expect(result).toContain('<span class="hljs-keyword">/if</span>');
 });
 
 test("svelte highlights TypeScript script blocks", () => {
   const result = highlight(typescriptSnippet);
 
   expect(result).toContain("language-typescript");
-  expect(result).toContain("hljs-keyword");
+  expect(result).toContain('<span class="hljs-built_in">number</span>');
 });
 
 test("svelte highlights module TypeScript script blocks", () => {

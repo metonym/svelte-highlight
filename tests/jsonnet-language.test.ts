@@ -81,7 +81,6 @@ test("jsonnet leaves fields that share a std function's name plain", () => {
   expect(result).toContain("{ type: <span");
   expect(result).toContain(", format: <span");
   expect(result).toContain(", length: <span");
-  expect(result).not.toContain('<span class="hljs-built_in">type</span>');
   expect(result).toContain('lib: <span class="hljs-built_in">std</span> }');
 });
 
