@@ -3,6 +3,9 @@ import { createRegistry, registerAll } from "../src/engine.js";
 import astro from "../src/languages/astro";
 
 const registry = createRegistry();
+registerAll(registry, astro);
+const highlight = (code: string) =>
+  registry.highlight(code, { language: "astro" }).value;
 
 const frontmatterSnippet = `---
 export const title = "Hello";
@@ -41,21 +44,13 @@ export const title = "Hello";
 <p>after the hr</p>`;
 
 test("astro highlights the closing frontmatter fence as meta", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(frontmatterSnippet, {
-    language: "astro",
-  }).value;
+  const result = highlight(frontmatterSnippet);
 
   expect(result).toContain('<span class="hljs-meta">---');
 });
 
 test("astro highlights frontmatter as TypeScript", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(frontmatterSnippet, {
-    language: "astro",
-  }).value;
+  const result = highlight(frontmatterSnippet);
 
   expect(result).toContain("language-typescript");
   expect(result).toContain("hljs-keyword");
@@ -67,11 +62,7 @@ test("astro highlights frontmatter as TypeScript", () => {
 });
 
 test("astro highlights template markup and expressions", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(templateSnippet, {
-    language: "astro",
-  }).value;
+  const result = highlight(templateSnippet);
 
   expect(result).toContain("language-html");
   expect(result).toContain("hljs-tag");
@@ -83,9 +74,7 @@ test("astro highlights template markup and expressions", () => {
 });
 
 test("astro highlights style blocks as CSS", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(styleSnippet, { language: "astro" }).value;
+  const result = highlight(styleSnippet);
 
   expect(result).toContain("language-css");
   expect(result).toContain("hljs-selector-class");
@@ -93,11 +82,7 @@ test("astro highlights style blocks as CSS", () => {
 });
 
 test("astro highlights is:global and CSS universal selector", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(globalWildcardSnippet, {
-    language: "astro",
-  }).value;
+  const result = highlight(globalWildcardSnippet);
 
   expect(result).toContain('<span class="hljs-attr">is:global</span>');
   expect(result).toContain("hljs-attribute");
@@ -108,11 +93,7 @@ test("astro highlights is:global and CSS universal selector", () => {
 });
 
 test("astro highlights colon attributes inside tags", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(directiveAttrsSnippet, {
-    language: "astro",
-  }).value;
+  const result = highlight(directiveAttrsSnippet);
 
   expect(result).toContain('<span class="hljs-attr">set:html</span>');
   expect(result).toContain('<span class="hljs-attr">class:list</span>');
@@ -122,11 +103,7 @@ test("astro highlights colon attributes inside tags", () => {
 });
 
 test("astro does not open a new frontmatter region at a stray --- mid-document", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(strayFenceSnippet, {
-    language: "astro",
-  }).value;
+  const result = highlight(strayFenceSnippet);
 
   const typescriptRegionCount = (result.match(/language-typescript/g) ?? [])
     .length;
@@ -147,12 +124,9 @@ test("html alone does not highlight Astro frontmatter or client directives", () 
 });
 
 test("astro closes a single-line style block at its own </style>", () => {
-  registerAll(registry, astro);
-
-  const result = registry.highlight(
+  const result = highlight(
     "<style>h1 { color: red; }</style>\n<Counter client:load />",
-    { language: "astro" },
-  ).value;
+  );
 
   expect(result).toContain('<span class="hljs-selector-tag">h1</span>');
   expect(result).toContain('<span class="hljs-name">Counter</span>');

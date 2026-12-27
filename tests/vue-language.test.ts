@@ -3,6 +3,9 @@ import { createRegistry, registerAll } from "../src/engine.js";
 import vue from "../src/languages/vue";
 
 const registry = createRegistry();
+registerAll(registry, vue);
+const highlight = (code: string) =>
+  registry.highlight(code, { language: "vue" }).value;
 
 const scriptSetupSnippet = `<script setup lang="ts">
 const count = ref(0);
@@ -40,11 +43,7 @@ const customDirectiveSnippet = `<template>
 </template>`;
 
 test("vue highlights script setup as TypeScript", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(scriptSetupSnippet, {
-    language: "vue",
-  }).value;
+  const result = highlight(scriptSetupSnippet);
 
   expect(result).toContain("language-typescript");
   expect(result).toContain("hljs-keyword");
@@ -52,9 +51,7 @@ test("vue highlights script setup as TypeScript", () => {
 });
 
 test("vue highlights template directives and mustache expressions", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(templateSnippet, { language: "vue" }).value;
+  const result = highlight(templateSnippet);
 
   expect(result).toContain("language-html");
   expect(result).toContain("hljs-tag");
@@ -63,23 +60,14 @@ test("vue highlights template directives and mustache expressions", () => {
 });
 
 test("vue highlights mustache expressions in templates", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(
-    "<template><p>{{ message }}</p></template>",
-    {
-      language: "vue",
-    },
-  ).value;
+  const result = highlight("<template><p>{{ message }}</p></template>");
 
   expect(result).toContain("language-javascript");
   expect(result).toContain("{{ message }}");
 });
 
 test("vue highlights scss style blocks", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(styleSnippet, { language: "vue" }).value;
+  const result = highlight(styleSnippet);
 
   expect(result).toContain("language-scss");
   expect(result).toContain("hljs-selector-class");
@@ -87,38 +75,25 @@ test("vue highlights scss style blocks", () => {
 });
 
 test("vue highlights plain JavaScript script blocks", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(javascriptSnippet, {
-    language: "vue",
-  }).value;
+  const result = highlight(javascriptSnippet);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain("hljs-keyword");
 });
 
 test("vue highlights custom user-registered directives", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(customDirectiveSnippet, {
-    language: "vue",
-  }).value;
+  const result = highlight(customDirectiveSnippet);
 
   expect(result).toContain('<span class="hljs-keyword">v-focus</span>');
   expect(result).toContain('<span class="hljs-keyword">v-tooltip</span>');
 });
 
 test("vue highlights longhand directives with an explicit argument", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(
-    `<template>
+  const result = highlight(`<template>
   <a v-bind:href="url" v-on:click="handler">
     <slot v-slot:name></slot>
   </a>
-</template>`,
-    { language: "vue" },
-  ).value;
+</template>`);
 
   expect(result).toContain('<span class="hljs-keyword">v-bind:href</span>');
   expect(result).toContain('<span class="hljs-keyword">v-on:click</span>');
@@ -138,12 +113,9 @@ test("html alone does not highlight vue directives or mustache expressions", () 
 });
 
 test("vue highlights the same-name bind shorthand without a value", () => {
-  registerAll(registry, vue);
-
-  const result = registry.highlight(
+  const result = highlight(
     '<template>\n  <slot name="row" :it />\n  <Comp :items :id="x">10:30</Comp>\n</template>',
-    { language: "vue" },
-  ).value;
+  );
 
   expect(result).toContain('<span class="hljs-variable">:it</span>');
   expect(result).toContain('<span class="hljs-variable">:items</span>');

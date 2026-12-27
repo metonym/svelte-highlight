@@ -3,6 +3,9 @@ import { createRegistry, registerAll } from "../src/engine.js";
 import marko from "../src/languages/marko";
 
 const registry = createRegistry();
+registerAll(registry, marko);
+const highlight = (code: string) =>
+  registry.highlight(code, { language: "marko" }).value;
 
 const expressionSnippet = `<div class=input.className>
   Hello \${input.name}!
@@ -53,11 +56,7 @@ const conciseParentSnippet = `div
   span -- Subtitle`;
 
 test("marko highlights dollar-brace expressions as JavaScript", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(expressionSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(expressionSnippet);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain("language-html");
@@ -65,18 +64,14 @@ test("marko highlights dollar-brace expressions as JavaScript", () => {
 });
 
 test("marko highlights script blocks as JavaScript", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(scriptSnippet, { language: "marko" }).value;
+  const result = highlight(scriptSnippet);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain("hljs-title function_");
 });
 
 test("marko highlights style blocks as CSS", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(styleSnippet, { language: "marko" }).value;
+  const result = highlight(styleSnippet);
 
   expect(result).toContain("language-css");
   expect(result).toContain("hljs-selector-class");
@@ -84,11 +79,7 @@ test("marko highlights style blocks as CSS", () => {
 });
 
 test("marko highlights control flow keywords", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(controlFlowSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(controlFlowSnippet);
 
   expect(result).toContain('<span class="hljs-keyword">');
   expect(result).toContain("if</span>");
@@ -96,22 +87,15 @@ test("marko highlights control flow keywords", () => {
 });
 
 test("marko highlights the else-if hyphen form as one keyword", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(
+  const result = highlight(
     "if (input.count > 0)\n  p -- Some\nelse-if (input.count === 0)\n  p -- None",
-    { language: "marko" },
-  ).value;
+  );
 
   expect(result).toContain('<span class="hljs-keyword">else-if</span>');
 });
 
 test("marko highlights class components and event attributes", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(classComponentSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(classComponentSnippet);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain('<span class="hljs-variable">on-click</span>');
@@ -119,11 +103,7 @@ test("marko highlights class components and event attributes", () => {
 });
 
 test("marko highlights concise-mode tag names and attributes", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(conciseTagSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(conciseTagSnippet);
 
   expect(result).toContain('<span class="hljs-name">h1</span>');
   expect(result).toContain('<span class="hljs-name">input</span>');
@@ -134,11 +114,7 @@ test("marko highlights concise-mode tag names and attributes", () => {
 });
 
 test("marko highlights event handler arguments and dollar-brace expressions on concise tags", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(conciseTagSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(conciseTagSnippet);
 
   expect(result).toContain('<span class="hljs-variable">on-input</span>');
   expect(result).toContain(
@@ -151,11 +127,7 @@ test("marko highlights event handler arguments and dollar-brace expressions on c
 });
 
 test("marko classifies the top-level class keyword as JavaScript", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(classComponentSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(classComponentSnippet);
 
   expect(result).toContain(
     '<span class="language-javascript"><span class="hljs-keyword">class</span>',
@@ -163,25 +135,16 @@ test("marko classifies the top-level class keyword as JavaScript", () => {
 });
 
 test("marko highlights input/state/out as implicit template variables", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(conciseTagSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(conciseTagSnippet);
 
   expect(result).toContain('<span class="hljs-built_in">input</span>');
   expect(result).toContain('<span class="hljs-built_in">state</span>');
 });
 
 test("marko highlights concise class/id shorthand on tag names", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(
-    `div.container
+  const result = highlight(`div.container
   span.title -- Hello
-  input#email.required type="email"`,
-    { language: "marko" },
-  ).value;
+  input#email.required type="email"`);
 
   expect(result).toContain('<span class="hljs-name">div.container</span>');
   expect(result).toContain('<span class="hljs-name">span.title</span>');
@@ -191,11 +154,7 @@ test("marko highlights concise class/id shorthand on tag names", () => {
 });
 
 test("marko highlights a bare concise tag with indented children", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(conciseParentSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(conciseParentSnippet);
 
   expect(result).toContain('<span class="hljs-name">div</span>');
   expect(result).toContain('<span class="hljs-name">h1</span>');
@@ -203,11 +162,7 @@ test("marko highlights a bare concise tag with indented children", () => {
 });
 
 test("marko does not mistake plain text inside a full <tag> for a concise tag", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(expressionSnippet, {
-    language: "marko",
-  }).value;
+  const result = highlight(expressionSnippet);
 
   expect(result).not.toContain('<span class="hljs-name">Hello</span>');
   expect(result).toContain("language-javascript");
@@ -225,12 +180,9 @@ test("html alone does not highlight marko expressions", () => {
 });
 
 test("marko highlights top-level import/export/static/$ statements as JavaScript", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(
+  const result = highlight(
     'import { format } from "./utils";\nexport const limit = 1_000;\nstatic const VERSION = "6";\n$ const greeting = "Hi";\n<div>\${greeting}</div>',
-    { language: "marko" },
-  ).value;
+  );
 
   expect(result).toContain('<span class="hljs-keyword">import</span>');
   expect(result).toContain('<span class="hljs-keyword">export</span>');
@@ -244,12 +196,9 @@ test("marko highlights top-level import/export/static/$ statements as JavaScript
 });
 
 test("marko highlights HTML-mode control-flow tags with attribute-value conditions", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(
+  const result = highlight(
     '<if=count>\n  <span>Some</span>\n</if>\n<else-if=other>\n  <span>x</span>\n</else>\n<for|item, i| of=items by="id">\n  <span>${item}</span>\n</for>',
-    { language: "marko" },
-  ).value;
+  );
 
   expect(result).toContain(
     '<span class="hljs-tag">&lt;<span class="hljs-keyword">if</span>=count&gt;</span>',
@@ -265,12 +214,9 @@ test("marko highlights HTML-mode control-flow tags with attribute-value conditio
 });
 
 test("marko highlights tag variables, attribute tags, and shorthand heads", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(
+  const result = highlight(
     '<let/count=0/>\n<define/Card|{ title }|><h2>${title}</h2></define>\n<await|user|=fetchUser(id)>\n  <@then|user|>${user.name}</@then>\n  <@catch|err|>oops</@catch>\n</await>\n<div.card#main data-x="1">hi</div>\n<my-tag>\n  <@header>Title</@header>\n</my-tag>',
-    { language: "marko" },
-  ).value;
+  );
 
   expect(result).toContain(
     '<span class="hljs-tag">&lt;<span class="hljs-name">let</span><span class="hljs-variable">/count</span>=0/&gt;</span>',
@@ -303,12 +249,9 @@ test("marko highlights tag variables, attribute tags, and shorthand heads", () =
 });
 
 test("marko closes a one-line style block at its own </style>", () => {
-  registerAll(registry, marko);
-
-  const result = registry.highlight(
+  const result = highlight(
     '<style>.card { color: red; }</style>\n<div class="x">Hi</div>',
-    { language: "marko" },
-  ).value;
+  );
 
   expect(result).toContain('<span class="hljs-selector-class">.card</span>');
   expect(result).toContain('<span class="hljs-name">div</span>');

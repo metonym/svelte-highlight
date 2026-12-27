@@ -1,12 +1,10 @@
 import { render } from "svelte/server";
 import "./svelte-server.ts";
 
-const load = async () => (await import("../src/ToolbarButton.svelte")).default;
+const { default: ToolbarButton } = await import("../src/ToolbarButton.svelte");
 
 describe("ToolbarButton SSR", () => {
-  it("renders a button with a label and tooltip, and no aria-pressed by default", async () => {
-    const ToolbarButton = await load();
-
+  it("renders a button with a label and tooltip, and no aria-pressed by default", () => {
     const { body } = render(ToolbarButton, { props: { label: "Download" } });
 
     expect(body).toContain("<button");
@@ -17,9 +15,7 @@ describe("ToolbarButton SSR", () => {
     expect(body).not.toContain("aria-pressed");
   });
 
-  it("sets aria-pressed when pressed is set", async () => {
-    const ToolbarButton = await load();
-
+  it("sets aria-pressed when pressed is set", () => {
     const off = render(ToolbarButton, {
       props: { label: "Wrap", pressed: false },
     }).body;
@@ -31,9 +27,7 @@ describe("ToolbarButton SSR", () => {
     expect(on).toContain('aria-pressed="true"');
   });
 
-  it("renders a link with no button-only attributes when href is set", async () => {
-    const ToolbarButton = await load();
-
+  it("renders a link with no button-only attributes when href is set", () => {
     const { body } = render(ToolbarButton, {
       props: {
         label: "Open",
@@ -50,9 +44,7 @@ describe("ToolbarButton SSR", () => {
     expect(body).not.toContain('type="button"');
   });
 
-  it("merges a caller's class with its own", async () => {
-    const ToolbarButton = await load();
-
+  it("merges a caller's class with its own", () => {
     const { body } = render(ToolbarButton, {
       props: { label: "X", class: "mine" },
     });

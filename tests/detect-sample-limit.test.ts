@@ -6,9 +6,6 @@ const registry = createRegistry();
 registry.register(javascript.register);
 registry.register(python.register);
 
-// Long enough to exceed DETECT_SAMPLE_LIMIT (8000 chars) many times over, so
-// the truncated-scoring path is actually exercised, not just the code path
-// that skips it for short inputs.
 const JS_SNIPPET = `function add(a, b) {
   // sums two numbers
   return a + b;
@@ -17,25 +14,21 @@ const result = add(1, 2);
 console.log(\`result: \${result}\`);
 `;
 
-function repeatPast(snippet: string, minLength: number) {
-  const times = Math.ceil(minLength / snippet.length) + 1;
-  return snippet.repeat(times);
-}
+// Long enough to exceed DETECT_SAMPLE_LIMIT (8000 chars) many times over, so
+// the truncated-scoring path is actually exercised, not just the code path
+// that skips it for short inputs.
+const LONG_JS = JS_SNIPPET.repeat(300);
 
 describe("tokenizeAuto's per-candidate scoring sample limit", () => {
   it("still detects the correct language for input far past the sample limit", () => {
-    const code = repeatPast(JS_SNIPPET, 30000);
-    expect(code.length).toBeGreaterThan(8000);
-
-    const result = registry.tokenizeAuto(code);
+    const result = registry.tokenizeAuto(LONG_JS);
 
     expect(result.language).toBe("javascript");
   });
 
   it("returns events/relevance for the FULL document, not just the sample", () => {
-    const code = repeatPast(JS_SNIPPET, 30000);
-    const truncated = registry.tokenizeAuto(code);
-    const full = registry.tokenize(code, "javascript");
+    const truncated = registry.tokenizeAuto(LONG_JS);
+    const full = registry.tokenize(LONG_JS, "javascript");
 
     expect(truncated.events).toEqual(full.events);
     expect(truncated.relevance).toEqual(full.relevance);
@@ -45,12 +38,11 @@ describe("tokenizeAuto's per-candidate scoring sample limit", () => {
     // Simulates "no limit" by scoring every candidate over the full code via
     // the public tokenize() API, then compares against tokenizeAuto's
     // (sample-limited) pick for the same input.
-    const code = repeatPast(JS_SNIPPET, 30000);
-    const jsRelevance = registry.tokenize(code, "javascript").relevance;
-    const pyRelevance = registry.tokenize(code, "python").relevance;
+    const jsRelevance = registry.tokenize(LONG_JS, "javascript").relevance;
+    const pyRelevance = registry.tokenize(LONG_JS, "python").relevance;
     expect(jsRelevance).toBeGreaterThan(pyRelevance);
 
-    const result = registry.tokenizeAuto(code, ["javascript", "python"]);
+    const result = registry.tokenizeAuto(LONG_JS, ["javascript", "python"]);
     expect(result.language).toBe("javascript");
   });
 

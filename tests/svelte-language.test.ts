@@ -3,6 +3,9 @@ import { createRegistry, registerAll } from "../src/engine.js";
 import svelte from "../src/languages/svelte";
 
 const registry = createRegistry();
+registerAll(registry, svelte);
+const highlight = (code: string) =>
+  registry.highlight(code, { language: "svelte" }).value;
 
 const embeddedBlocksSnippet = `<script>
   let count = 0;
@@ -107,11 +110,7 @@ const snippetSnippet = `<script>
 <div {@attach myAttachment}>hi</div>`;
 
 test("svelte highlights embedded JavaScript, CSS, and expressions", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(embeddedBlocksSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(embeddedBlocksSnippet);
 
   expect(result).toContain("language-javascript");
   expect(result).toContain("hljs-keyword");
@@ -121,11 +120,7 @@ test("svelte highlights embedded JavaScript, CSS, and expressions", () => {
 });
 
 test("svelte highlights markup, directives, and block syntax", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(markupSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(markupSnippet);
 
   expect(result).toContain("hljs-tag");
   expect(result).toContain("hljs-variable");
@@ -133,44 +128,28 @@ test("svelte highlights markup, directives, and block syntax", () => {
 });
 
 test("svelte highlights TypeScript script blocks", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(typescriptSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(typescriptSnippet);
 
   expect(result).toContain("language-typescript");
   expect(result).toContain("hljs-keyword");
 });
 
 test("svelte highlights module TypeScript script blocks", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(moduleTypescriptSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(moduleTypescriptSnippet);
 
   expect(result).toContain("language-typescript");
   expect(result).toContain('<span class="hljs-built_in">number</span>');
 });
 
 test('svelte highlights script blocks with lang="typescript"', () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(langTypescriptSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(langTypescriptSnippet);
 
   expect(result).toContain("language-typescript");
   expect(result).toContain('<span class="hljs-built_in">number</span>');
 });
 
 test("svelte highlights declaration tags with TypeScript in markup", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(declarationTagsSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(declarationTagsSnippet);
 
   expect(result).toContain("language-typescript");
   expect(result).toContain('<span class="hljs-keyword">const</span>');
@@ -181,11 +160,7 @@ test("svelte highlights declaration tags with TypeScript in markup", () => {
 });
 
 test("svelte highlights runes, event attributes, and block continuations", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(svelte5Snippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(svelte5Snippet);
 
   expect(result).toContain('<span class="hljs-keyword">$state</span>');
   expect(result).toContain('<span class="hljs-keyword">$derived</span>');
@@ -196,11 +171,7 @@ test("svelte highlights runes, event attributes, and block continuations", () =>
 });
 
 test("svelte highlights dotted rune suffixes as a single keyword", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(runeSuffixSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(runeSuffixSnippet);
 
   expect(result).toContain('<span class="hljs-keyword">$effect.pre</span>');
   expect(result).toContain(
@@ -213,46 +184,32 @@ test("svelte highlights dotted rune suffixes as a single keyword", () => {
 });
 
 test("svelte highlights typed rune calls", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(typedRuneSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(typedRuneSnippet);
 
   expect(result).toContain('<span class="hljs-keyword">$state</span>');
   expect(result).toContain('<span class="hljs-keyword">$derived</span>');
 });
 
 test("svelte highlights bare $store subscriptions without parens", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(storeSubscriptionSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(storeSubscriptionSnippet);
 
   expect(result).toContain('<span class="hljs-variable">$count</span>');
   expect(result).toContain('<span class="hljs-variable">$user</span>');
 });
 
 test("svelte does not swallow a trailing hyphen into a store subscription", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight("<p>{$count-1}</p>", {
-    language: "svelte",
-  }).value;
+  const result = highlight("<p>{$count-1}</p>");
 
   expect(result).toContain('<span class="hljs-variable">$count</span>');
   expect(result).not.toContain('<span class="hljs-variable">$count-1</span>');
 });
 
 test("svelte does not highlight directives inside script strings", () => {
-  registerAll(registry, svelte);
-
   const snippet = `<script>
   const code = \`<button on:click={() => { console.log(0); }}>Click me</button>\`;
 </script>`;
 
-  const result = registry.highlight(snippet, { language: "svelte" }).value;
+  const result = highlight(snippet);
 
   expect(result).not.toMatch(
     /<span class="hljs-string">[^<]*<\/span><span class="hljs-variable">on:<\/span>/,
@@ -263,11 +220,7 @@ test("svelte does not highlight directives inside script strings", () => {
 });
 
 test("svelte highlights snippet blocks, @render, and @attach", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(snippetSnippet, {
-    language: "svelte",
-  }).value;
+  const result = highlight(snippetSnippet);
 
   expect(result).toContain('<span class="hljs-keyword">#snippet</span>');
   expect(result).toContain('<span class="hljs-keyword">/snippet</span>');
@@ -285,23 +238,15 @@ test("html alone does not highlight Svelte block syntax", () => {
 });
 
 test("svelte closes a single-line style block at its own </style>", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(
+  const result = highlight(
     "<style>button { color: red; }</style>\n<button onclick={inc}>{count}</button>",
-    { language: "svelte" },
-  ).value;
+  );
 
   expect(result).toContain('<span class="hljs-selector-tag">button</span>');
   expect(result).toContain('<span class="hljs-variable">onclick</span>');
 });
 
 test("svelte keeps each-block bindings before a key plain", () => {
-  registerAll(registry, svelte);
-
-  const highlight = (code: string) =>
-    registry.highlight(code, { language: "svelte" }).value;
-
   for (const code of [
     "{#each items as item, i (item.id)}{/each}",
     "{#each items as { id, name }, i (id)}{/each}",
@@ -319,12 +264,9 @@ test("svelte keeps each-block bindings before a key plain", () => {
 });
 
 test("svelte still styles calls next to an each block", () => {
-  registerAll(registry, svelte);
-
-  const result = registry.highlight(
+  const result = highlight(
     "{#each getItems(x) as item, i}{format(item)}{/each}",
-    { language: "svelte" },
-  ).value;
+  );
 
   expect(result).toContain(
     '<span class="hljs-title function_">getItems</span>',
@@ -333,11 +275,6 @@ test("svelte still styles calls next to an each block", () => {
 });
 
 test("svelte styles the name of a generic snippet", () => {
-  registerAll(registry, svelte);
-
-  const highlight = (code: string) =>
-    registry.highlight(code, { language: "svelte" }).value;
-
   const generic = highlight(
     "{#snippet row<T extends Item>(item: T, index = 0)}<td>{item.id}</td>{/snippet}",
   );
@@ -352,11 +289,6 @@ test("svelte styles the name of a generic snippet", () => {
 });
 
 test("svelte highlights the script generics attribute as TypeScript", () => {
-  registerAll(registry, svelte);
-
-  const highlight = (code: string) =>
-    registry.highlight(code, { language: "svelte" }).value;
-
   const result = highlight(
     `<script lang="ts" generics="T extends Array<U>, U">\n  let a: T;\n</script>\n<p>{a}</p>`,
   );

@@ -183,21 +183,18 @@ describe("locate", () => {
   });
 });
 
+const edit = (search: string, replace: string) => ({
+  search,
+  replace,
+  searchComplete: true,
+  complete: true,
+});
+
 describe("applyEdits", () => {
   it("applies edits and reports how each one matched", () => {
     const { text, results } = applyEdits(source, [
-      {
-        search: "    return data\n",
-        replace: "    return dict(data)\n",
-        searchComplete: true,
-        complete: true,
-      },
-      {
-        search: "def nope():\n",
-        replace: "",
-        searchComplete: true,
-        complete: true,
-      },
+      edit("    return data\n", "    return dict(data)\n"),
+      edit("def nope():\n", ""),
     ]);
     expect(text).toContain("return dict(data)");
     expect(results.map((r) => r.status)).toEqual(["applied", "failed"]);
@@ -206,13 +203,10 @@ describe("applyEdits", () => {
 
   it("re-indents a replacement written at the wrong depth", () => {
     const { text } = applyEdits(source, [
-      {
-        search: "with open(path) as f:\n    data = json.load(f)\n",
-        replace:
-          "with open(path, encoding='utf-8') as f:\n    data = json.load(f)\n",
-        searchComplete: true,
-        complete: true,
-      },
+      edit(
+        "with open(path) as f:\n    data = json.load(f)\n",
+        "with open(path, encoding='utf-8') as f:\n    data = json.load(f)\n",
+      ),
     ]);
     expect(text).toContain(
       "    with open(path, encoding='utf-8') as f:\n        data = json.load(f)\n",
@@ -221,18 +215,8 @@ describe("applyEdits", () => {
 
   it("rejects an edit that overlaps an earlier one", () => {
     const { results } = applyEdits(source, [
-      {
-        search: "def load(path):\n    with open(path) as f:\n",
-        replace: "x\n",
-        searchComplete: true,
-        complete: true,
-      },
-      {
-        search: "    with open(path) as f:\n        data = json.load(f)\n",
-        replace: "y\n",
-        searchComplete: true,
-        complete: true,
-      },
+      edit("def load(path):\n    with open(path) as f:\n", "x\n"),
+      edit("    with open(path) as f:\n        data = json.load(f)\n", "y\n"),
     ]);
     expect(results[1]).toMatchObject({
       status: "failed",
