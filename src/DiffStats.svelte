@@ -1,22 +1,16 @@
 <script>
-  /**
-   * A controller from `createDiffController`.
-   * @type {import("./diff-controller.js").DiffController}
-   */
-  export let diff;
+  /** @type {import("./DiffStats.svelte.d.ts").DiffStatsProps} */
+  const { diff, class: className, ...rest } = $props();
 
-  import { onMount } from "svelte";
+  const stats = $derived($diff.stats());
 
-  $: ({ class: _class, ...rest } = $$restProps);
-  $: stats = $diff.stats();
+  /** @type {{ index: number, count: number } | undefined} */
+  let position = $state.raw();
 
-  /** @type {{ index: number, count: number } | null} */
-  let position = null;
-
-  onMount(() => diff.on("navigate", (detail) => (position = detail)));
+  $effect(() => diff.on("navigate", (detail) => (position = detail)));
 </script>
 
-<span {...rest} class="shl-diff-stats shl-diff-theme {$$restProps.class ?? ''}">
+<span {...rest} class="shl-diff-stats shl-diff-theme {className ?? ''}">
   <span class="shl-diff-stats-add">+{stats.additions}</span>
   <span class="shl-diff-stats-del">−{stats.deletions}</span>
   <span>

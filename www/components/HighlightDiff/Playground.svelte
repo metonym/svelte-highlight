@@ -30,7 +30,7 @@
 
   async function copyPatch() {
     await navigator.clipboard.writeText(
-      ref.getPatch({ oldPath: "a/cache.ts", newPath: "b/cache.ts" }),
+      ref.diff.patch({ oldPath: "a/cache.ts", newPath: "b/cache.ts" }),
     );
     copied = "Patch copied";
     setTimeout(() => (copied = ""), 1500);
@@ -59,16 +59,16 @@
 </div>
 
 <div class="controls">
-  <Button size="small" kind="tertiary" on:click={() => ref.prevChange()}
+  <Button size="small" kind="tertiary" on:click={() => ref.diff.prevChange()}
     >Prev change</Button
   >
-  <Button size="small" kind="tertiary" on:click={() => ref.nextChange()}
+  <Button size="small" kind="tertiary" on:click={() => ref.diff.nextChange()}
     >Next change</Button
   >
-  <Button size="small" kind="ghost" on:click={() => ref.expandAll()}
+  <Button size="small" kind="ghost" on:click={() => ref.diff.expandAll()}
     >Expand all</Button
   >
-  <Button size="small" kind="ghost" on:click={() => ref.collapseAll()}
+  <Button size="small" kind="ghost" on:click={() => ref.diff.collapseAll()}
     >Collapse all</Button
   >
   <Button size="small" kind="ghost" on:click={copyPatch}>Copy as patch</Button>
@@ -95,9 +95,8 @@
   {palette}
   class={THEME_MODULE_NAME}
   style="height: 480px"
-  on:stats={(e) => (stats = e.detail)}
-  on:navigate={(e) =>
-    (position = `· change ${e.detail.index + 1} of ${e.detail.count}`)}
+  onstats={(e) => (stats = e)}
+  onnavigate={(e) => (position = `· change ${e.index + 1} of ${e.count}`)}
 />
 
 <p class="label-01 hint">

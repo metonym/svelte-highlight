@@ -1,38 +1,31 @@
 <script>
-  /**
-   * A controller from `createDiffController`.
-   * @type {import("./diff-controller.js").DiffController}
-   */
-  export let diff;
+  /** @type {import("./DiffMinimap.svelte.d.ts").DiffMinimapProps} */
+  const { diff, class: className, onclick, ...rest } = $props();
 
-  import { onMount } from "svelte";
+  const marks = $derived($diff.marks());
+  const total = $derived($diff.rows().length);
 
-  $: ({ class: _class, ...rest } = $$restProps);
-  $: marks = $diff.marks();
-  $: total = $diff.rows().length;
+  let viewport = $state.raw({ start: 0, end: 0, count: 0 });
 
-  let viewport = { start: 0, end: 0, count: 0 };
-
-  /** @param {MouseEvent} event */
-  function onClick(event) {
-    const rect = /** @type {HTMLElement} */ (
-      event.currentTarget
-    ).getBoundingClientRect();
+  /** @param {MouseEvent & { currentTarget: EventTarget & HTMLDivElement }} event */
+  function handleClick(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
     diff.reveal(
       Math.floor(((event.clientY - rect.top) / rect.height) * total),
       "center",
     );
+    onclick?.(event);
   }
 
-  onMount(() => diff.on("viewport", (v) => (viewport = v)));
+  $effect(() => diff.on("viewport", (detail) => (viewport = detail)));
 </script>
 
 <div
   {...rest}
-  class="shl-diff-minimap shl-diff-theme {$$restProps.class ?? ''}"
+  class="shl-diff-minimap shl-diff-theme {className ?? ''}"
   title="Changes in this file. Click to jump."
   role="presentation"
-  on:click={onClick}
+  onclick={handleClick}
 >
   {#each marks as mark (mark.rowIndex)}
     <span

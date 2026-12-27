@@ -1,8 +1,11 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { DiffController } from "./diff-controller";
 
-export type DiffStatsProps = HTMLAttributes<HTMLSpanElement> & {
+export type DiffStatsProps = Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  "children"
+> & {
   /**
    * A controller from `createDiffController`. Shows +additions,
    * −deletions, the change count, and the position after navigating.
@@ -10,8 +13,6 @@ export type DiffStatsProps = HTMLAttributes<HTMLSpanElement> & {
   diff: DiffController;
 };
 
-export default class DiffStats extends SvelteComponentTyped<
-  DiffStatsProps,
-  Record<string, never>,
-  Record<string, never>
-> {}
+declare const DiffStats: Component<DiffStatsProps>;
+type DiffStats = ReturnType<typeof DiffStats>;
+export default DiffStats;

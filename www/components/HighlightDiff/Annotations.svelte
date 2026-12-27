@@ -72,28 +72,26 @@
 <p class="label-01 mb-3">
   Built from parts: a controller, <code class="code">DiffView</code> with custom
   <code class="code">note</code>
-  and <code class="code">actions</code> slots, and
+  and <code class="code">actions</code> snippets, and
   <code class="code">DiffMinimap</code>. Click “+ Comment” on any change.
 </p>
 
 <div class="layout">
   <DiffView {diff} class={THEME_MODULE_NAME} style="height: 440px; flex: 1;">
-    <div slot="note" let:note class="note note-{note.tone}">
-      <span class="avatar">{avatar(note.author)}</span>
-      <div>
-        <strong>{note.author}</strong>
-        <span class="body">{note.body}</span>
+    {#snippet note({ note })}
+      <div class="note note-{note.tone}">
+        <span class="avatar">{avatar(note.author)}</span>
+        <div>
+          <strong>{note.author}</strong>
+          <span class="body">{note.body}</span>
+        </div>
       </div>
-    </div>
-    <button
-      slot="actions"
-      let:change
-      type="button"
-      class="add"
-      on:click={() => comment(change)}
-    >
-      + Comment
-    </button>
+    {/snippet}
+    {#snippet actions({ change })}
+      <button type="button" class="add" on:click={() => comment(change)}>
+        + Comment
+      </button>
+    {/snippet}
   </DiffView>
   <DiffMinimap {diff} />
 </div>

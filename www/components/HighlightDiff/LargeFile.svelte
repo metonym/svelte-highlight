@@ -32,13 +32,13 @@
     <SelectItem value="50000" text="50,000" />
     <SelectItem value="200000" text="200,000" />
   </Select>
-  <Button size="small" kind="tertiary" on:click={() => ref.expandAll()}
+  <Button size="small" kind="tertiary" on:click={() => ref.diff.expandAll()}
     >Expand all</Button
   >
-  <Button size="small" kind="ghost" on:click={() => ref.collapseAll()}
+  <Button size="small" kind="ghost" on:click={() => ref.diff.collapseAll()}
     >Collapse all</Button
   >
-  <Button size="small" kind="ghost" on:click={() => ref.nextChange()}
+  <Button size="small" kind="ghost" on:click={() => ref.diff.nextChange()}
     >Next change</Button
   >
   <span class="label-01">

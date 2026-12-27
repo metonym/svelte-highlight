@@ -82,12 +82,12 @@
   <Button
     size="small"
     kind="tertiary"
-    on:click={() => ref.decideAll("accepted")}>Accept all</Button
+    on:click={() => ref.diff.decideAll("accepted")}>Accept all</Button
   >
   <Button
     size="small"
     kind="tertiary"
-    on:click={() => ref.decideAll("rejected")}>Reject all</Button
+    on:click={() => ref.diff.decideAll("rejected")}>Reject all</Button
   >
   <span class="label-01">
     {decided}
@@ -106,9 +106,9 @@
   review
   class={THEME_MODULE_NAME}
   style="height: 360px"
-  on:review={(e) => {
-    reviewed = e.detail.text;
-    decided = e.detail.decisions.size;
+  onreview={(e) => {
+    reviewed = e.text;
+    decided = e.decisions.size;
   }}
 />
 
