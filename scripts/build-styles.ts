@@ -191,7 +191,7 @@ export async function buildStyles(): Promise<{ themeInputs: ThemeInput[] }> {
     }),
   );
 
-  const allWrites: Promise<void>[] = [];
+  const allWrites: Promise<unknown>[] = [];
   const augmentations: Array<{
     name: string;
     deadDeclarationsRemoved: number;
@@ -264,25 +264,17 @@ ${customNote}
     )
     .join("");
 
-  allWrites.push(writeTo("src/styles/index.js", base));
-  allWrites.push(writeTo("src/styles/index.d.ts", types));
-  allWrites.push(writeTo("SUPPORTED_STYLES.md", markdown));
   allWrites.push(
-    Bun.write("www/data/styles.json", JSON.stringify(styles)).then(() => {}),
-  );
-  allWrites.push(
-    Bun.write("www/data/scoped-styles.css", scopedStyles).then(() => {}),
-  );
-  allWrites.push(
-    Bun.write("www/data/preview-scoped-styles.css", previewScopedStyles).then(
-      () => {},
-    ),
-  );
-  allWrites.push(
+    writeTo("src/styles/index.js", base),
+    writeTo("src/styles/index.d.ts", types),
+    writeTo("SUPPORTED_STYLES.md", markdown),
+    Bun.write("www/data/styles.json", JSON.stringify(styles)),
+    Bun.write("www/data/scoped-styles.css", scopedStyles),
+    Bun.write("www/data/preview-scoped-styles.css", previewScopedStyles),
     Bun.write(
       "www/data/style-augmentations.json",
       JSON.stringify(augmentations, null, 2),
-    ).then(() => {}),
+    ),
   );
 
   await Promise.all(allWrites);
