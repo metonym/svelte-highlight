@@ -3,7 +3,7 @@
  * any runner: fails when diffing real code costs more than DIFF_BUDGET of
  * highlighting it, or a streamed rewrite more than STREAM_BUDGET.
  */
-import { getCorpus, scatterEdits } from "../bench/_shared.ts";
+import { getCorpus, median, scatterEdits, time } from "../bench/_shared.ts";
 import { createDiffSession, diffTexts } from "../src/diff.js";
 import { createRegistry } from "../src/engine.js";
 import javascriptLang from "../src/languages/javascript.js";
@@ -20,20 +20,6 @@ const corpus = await getCorpus();
 const registry = createRegistry();
 registry.register(javascriptLang.register);
 registry.register(markdownLang.register);
-
-function time(fn: () => void, iterations: number) {
-  const start = performance.now();
-  for (let i = 0; i < iterations; i++) fn();
-  return (performance.now() - start) / iterations;
-}
-
-function median(values: number[]) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = sorted.length >> 1;
-  return sorted.length % 2
-    ? (sorted[mid] as number)
-    : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
-}
 
 /** Median paired ratio of `run` to tokenizing `code`. */
 function ratio(

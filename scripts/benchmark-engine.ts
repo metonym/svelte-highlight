@@ -6,7 +6,7 @@ import coreFactory from "highlight.js/lib/core";
 import css from "highlight.js/lib/languages/css";
 import javascript from "highlight.js/lib/languages/javascript";
 import markdown from "highlight.js/lib/languages/markdown";
-import { getCorpus } from "../bench/_shared.ts";
+import { getCorpus, median, time } from "../bench/_shared.ts";
 import { createRegistry } from "../src/engine.js";
 import cssLang from "../src/languages/css.js";
 import javascriptLang from "../src/languages/javascript.js";
@@ -40,20 +40,6 @@ const registry = createRegistry();
 registry.register(javascriptLang.register);
 registry.register(cssLang.register);
 registry.register(markdownLang.register);
-
-function time(fn: () => void, iterations: number) {
-  const start = performance.now();
-  for (let i = 0; i < iterations; i++) fn();
-  return (performance.now() - start) / iterations;
-}
-
-function median(values: number[]) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = sorted.length >> 1;
-  return sorted.length % 2
-    ? (sorted[mid] as number)
-    : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
-}
 
 // Paired rounds cancel shared-runner drift; the median drops bad rounds.
 const ROUNDS = 9;
