@@ -75,6 +75,27 @@ describe("parseEdits", () => {
     });
   });
 
+  it("reads a fenced block of any length as a whole-file replacement", () => {
+    const whole = (output: string) => parseEdits(output).edits[0];
+
+    expect(whole("Here:\n```js\na\n\nb\n```\nDone.")).toMatchObject({
+      replace: "a\n\nb\n",
+      complete: true,
+    });
+    expect(whole("```js\na\nb")).toMatchObject({
+      replace: "a\nb\n",
+      complete: false,
+    });
+    expect(whole("```js\n```")).toMatchObject({ replace: "", complete: true });
+    expect(whole("````md\n```js\na\n```\nb\n````")).toMatchObject({
+      replace: "```js\na\n```\nb\n",
+      complete: true,
+    });
+
+    const { edits } = parseEdits("```js\na\nb\n```");
+    expect(applyEdits("old\n", edits).text).toBe("a\nb\n");
+  });
+
   it("reads str_replace calls and MultiEdit arrays", () => {
     const single = parseEdits(
       JSON.stringify({ path: "a.py", old_str: "x", new_str: "y" }),

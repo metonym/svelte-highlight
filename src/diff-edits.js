@@ -18,7 +18,7 @@ const DIVIDER_RE = /^={5,9}\s*$/;
 const REPLACE_MARKER_RE = /^>{5,9} REPLACE/;
 const PATCH_FILE_RE = /^\*\*\* (Update|Add|Delete) File: (.+)$/;
 const B_PREFIX_RE = /^b\//;
-const WHOLE_FILE_RE = /^```[^\n]*\n([\s\S]*?)(\n```|$)/m;
+const OPENING_FENCE_RE = /^(`{3,})[^\n]*\n/m;
 const INDENT_RE = /^[ \t]*/;
 const AB_PREFIX_RE = /^[ab]\//;
 const TAB_SUFFIX_RE = /\t.*$/;
@@ -350,14 +350,19 @@ function safeJson(text) {
 
 /** @param {string} text */
 function parseWholeFile(text) {
-  const m = WHOLE_FILE_RE.exec(text);
-  if (!m) return [];
+  const opening = OPENING_FENCE_RE.exec(text);
+  if (!opening) return [];
+  const body = text.slice(opening.index + opening[0].length);
+  // A fence with an info string opens a nested block instead of closing.
+  const closing = new RegExp(`^${opening[1]}\`*[ \\t\\r]*$`, "m").exec(body);
+  const content = closing ? body.slice(0, closing.index) : body;
   return [
     {
       search: "",
-      replace: `${m[1]}\n`,
+      replace:
+        content === "" || content.endsWith("\n") ? content : `${content}\n`,
       searchComplete: true,
-      complete: m[2] !== "",
+      complete: closing !== null,
       whole: true,
     },
   ];
