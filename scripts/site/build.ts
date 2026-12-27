@@ -53,8 +53,8 @@ fs.rmSync(OUTDIR, { recursive: true, force: true });
 fs.rmSync(SERVER_OUTDIR, { recursive: true, force: true });
 console.log(styleText("bold", "Building the site"));
 
-// As under Astro, only the CSS is pruned. optimizeComponents reprints a
-// script's `<\/script>` escape as `</script>`, which ends the script early.
+// optimizeComponents reprints a script's `<\/script>` escape as `</script>`,
+// which ends the script early.
 const carbon = optimizeCarbonBun({
   root: ROOT,
   optimizeComponents: false,

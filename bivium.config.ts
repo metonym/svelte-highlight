@@ -56,7 +56,7 @@ export default {
     "SUPPORTED_THEMES.md",
   ],
   ignore: ["CHANGELOG.md", "CONTRIBUTING.md", "examples/**"],
-  // Playwright's Vite config aliases the package name to `src/`.
+  // The e2e host build aliases the package name to `src/`.
   alias: { "svelte-highlight": "src" },
   // `bun scripts/index.ts` (`build:lib`) writes these gitignored files.
   edges: {
@@ -163,7 +163,7 @@ export default {
     "tests/perf-regression-guards.test.ts",
     // Imports a chunk URL in the browser.
     "tests/e2e/e2e.test.ts",
-    // Imports the path its caller passes.
+    // Read or import the path their caller passes.
     "src/preprocessor.js",
     "scripts/utils/inline-css-urls.ts",
     // Temp directories and git.

@@ -1,7 +1,7 @@
 /**
  * svelte-bun's options for the site: the dev server loads this module from
- * `bunfig.toml`, and the build spreads `options` with its own `production`,
- * `side` and `load`.
+ * `bunfig.toml`, and the build spreads `options` with its own `production`
+ * and `side`.
  */
 import path from "node:path";
 import { optimizeImports } from "carbon-preprocess-svelte";
