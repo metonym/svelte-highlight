@@ -31,3 +31,10 @@
 <button type="button" data-testid="destroy" on:click={() => editor.destroy()}>
   destroy
 </button>
+<button
+  type="button"
+  data-testid="lock"
+  on:click={() => editor.update({ readonly: true })}
+>
+  lock
+</button>

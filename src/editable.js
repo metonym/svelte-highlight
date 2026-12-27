@@ -289,9 +289,23 @@ export function createEditor(element, options) {
     }, 0);
   }
 
+  // An IME composition can't be canceled in beforeinput, and Chromium's
+  // execCommand undo skips it, so a readonly editor can still be mutated.
+  function discardInput() {
+    const caret = getCaretOffset();
+    // The painter only knows what it drew: empty the element so it redraws.
+    element.textContent = "";
+    painter.reset();
+    renderAt(caret == null ? null : Math.min(caret, code.length));
+  }
+
   /** @param {InputEvent} [event] */
   function onInput(event) {
     if (composing) return;
+    if (settings.readonly) {
+      discardInput();
+      return;
+    }
     // Chromium's execCommand undo/redo skips cancelable beforeinput:
     // re-render from our history instead of recording the mutation.
     if (event?.inputType === "historyUndo") {
@@ -363,6 +377,10 @@ export function createEditor(element, options) {
   // Edit-menu / execCommand undo-redo bypass onKeydown.
   /** @param {InputEvent} event */
   function onBeforeInput(event) {
+    if (settings.readonly) {
+      event.preventDefault();
+      return;
+    }
     if (event.inputType === "historyUndo") {
       event.preventDefault();
       runNativeHistory(undo);
