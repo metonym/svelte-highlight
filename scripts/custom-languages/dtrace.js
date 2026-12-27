@@ -48,16 +48,10 @@ function register(hljs) {
     begin: /#pragma\s+D\s+option[^\n]*/,
   };
 
-  // No forward lookahead for the matching `/` and `{`: a predicate's `/` and
-  // its closing brace routinely sit on separate lines (probe on one line,
-  // predicate on the next, `{` on the one after), and a lookahead spanning
-  // that gap can only resolve once text past the boundary is visible -
-  // exactly the checkpoint/resume windowed-rendering pitfall documented in
-  // tokenized-document.js (a window that ends between the two would see a
-  // different result than one that doesn't, even without checkpointing).
-  // Anchoring on line-start is sufficient: a `/` opening a line is always a
-  // predicate in D script syntax, and comment modes earlier in `contains`
-  // already claim `//`/`/*` at that same position.
+  // No lookahead for the closing `/` or the `{`: they often sit on later lines,
+  // and a window that ends in between would style this differently (see
+  // tokenized-document.js). A `/` that opens a line is always a predicate; the
+  // comment modes earlier in `contains` claim `//` and `/*`.
   const PREDICATE = {
     className: "meta",
     begin: /^[ \t]*\//,

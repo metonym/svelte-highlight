@@ -68,9 +68,7 @@ function register(hljs) {
   };
 
   // Also covers property-path operators (`/ | ^ + * ?`), e.g.
-  // `foaf:knows+/foaf:name`, `^rdf:type`. Multi-character alternatives are
-  // listed before the single-character class, since regex alternation tries
-  // alternatives in order rather than matching longest-first.
+  // `foaf:knows+/foaf:name`. Longer operators before the character class.
   const OPERATOR = {
     className: "operator",
     begin: /&&|\|\||!=|<=|>=|\^\^|[!=<>+\-*/^|?]/,

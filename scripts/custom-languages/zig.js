@@ -104,12 +104,8 @@ function register(hljs) {
       INT_TYPE,
       NAMED_TYPE,
       {
-        // A single bounded match (keyword + whitespace + name) instead of
-        // `beginKeywords`/`end`: the previous `end: /[(\s]/` matched the
-        // space right after `fn` before the name was ever seen, and
-        // `end: /\(/` alone risks scanning to the next `(` anywhere in the
-        // document (e.g. never, on malformed/partial input) since `fn` is
-        // always followed by whitespace then the name in real Zig code.
+        // One bounded match, not `beginKeywords` with `end: /\(/`: on partial
+        // input that mode would run on to a later `(`.
         begin: [/\bfn\b/, /\s+/, /[A-Za-z_]\w*/],
         beginScope: { 1: "keyword", 3: "title.function" },
       },

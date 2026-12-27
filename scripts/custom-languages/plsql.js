@@ -189,10 +189,8 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // The base sql grammar's keyword pattern is `[\w.]+`, so
-  // `DBMS_OUTPUT.PUT_LINE` is one token and the `DBMS_OUTPUT`/`PUT_LINE`
-  // built-in entries never matched a real call. Style the qualified call to
-  // a supplied package as a whole.
+  // The sql grammar's keyword pattern is `[\w.]+`, so `DBMS_OUTPUT.PUT_LINE` is
+  // one token that no built-in entry matches.
   const PACKAGE_CALL = {
     className: "built_in",
     begin: /\b(?:DBMS|UTL|APEX|CTX|HTP|OWA|SDO|SYS)_\w+\.\w+/,

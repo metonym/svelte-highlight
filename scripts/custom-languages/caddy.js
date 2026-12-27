@@ -52,20 +52,9 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // A site header can declare more than one address on the same line,
-  // separated by whitespace (and optionally commas), e.g.
-  // `example.com www.example.com {`. Without the repeating group, the
-  // lookahead for `{` failed right after the first address (next up was
-  // another address, not `{`), so the whole line got no styling at all.
-  //
-  // Anchored to column 0 (no leading whitespace): site headers are always
-  // unindented, while nested directive lines like `transport http {` are
-  // always indented -- without that distinction, the repeating group would
-  // also swallow a directive followed by a bare-word argument, since both
-  // are just "word(s) {" and the address-token class allows bare words too.
-  //
-  // An address may also be port-only (`:8080 {`), so the token is either a
-  // host with an optional port or a bare `:port`.
+  // One or more addresses, separated by whitespace and an optional comma; a
+  // bare `:8080` counts. Column 0 only, since an indented `transport http {`
+  // has the same shape.
   const ADDRESS_TOKEN = String.raw`(?:https?:\/\/)?(?:[a-zA-Z0-9*.-]+(?::\d+)?|:\d+)`;
   const SITE_ADDRESS = {
     className: "attr",

@@ -81,8 +81,7 @@ function register(hljs) {
     contains: [
       hljs.C_LINE_COMMENT_MODE,
       hljs.C_BLOCK_COMMENT_MODE,
-      // `%` is the line comment of Prolog-derived dialects (DLV, XSB,
-      // clingo); before this its capitalised words were styled as variables.
+      // `%` is the line comment of Prolog-derived dialects (DLV, XSB, clingo).
       hljs.COMMENT(/%/, /$/),
       PREPROCESSOR,
       DIRECTIVE,

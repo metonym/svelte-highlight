@@ -32,9 +32,7 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // Fallible functions take a `!` suffix right after the name: this is VRL's
-  // highest-signal token, so it gets its own two-part begin like jq.js's
-  // FUNCTION_DEF: `def name` -> [keyword text, title.function].
+  // The `!` after a fallible function's name is VRL's highest-signal token.
   const FALLIBLE_CALL = {
     begin: [/\b[a-zA-Z_]\w*/, /!/],
     beginScope: { 1: "built_in", 2: "operator" },

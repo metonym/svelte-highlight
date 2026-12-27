@@ -76,13 +76,9 @@ function register(hljs) {
     relevance: 0,
   };
 
-  // `let x = ...` uses the same `identifier = value` surface syntax as a
-  // record field, so RECORD_FIELD above can't tell them apart on its own.
-  // Matching `let` together with the bound name (starting earlier than
-  // RECORD_FIELD's own match on just the name) lets this mode claim the
-  // name first, styling it as a binding rather than a record key.
-  // `let rec f = ...` (recursive bindings, Nickel 1.x): `rec` is a keyword,
-  // not the bound name. The `\b` keeps `let recurse = ...` whole.
+  // `let x = ...` looks like a record field; a match from `let` starts before
+  // RECORD_FIELD's, so the name is styled as a binding. `rec` is a keyword, and
+  // its `\b` keeps `let recurse = ...` whole.
   const LET_BINDING = {
     begin: [/\blet\b/, /\s+/, /(?:rec\b)?/, /\s*/, /[A-Za-z_][\w-]*/],
     beginScope: { 1: "keyword", 3: "keyword", 5: "variable" },

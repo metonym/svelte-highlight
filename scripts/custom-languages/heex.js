@@ -20,15 +20,9 @@ function register(hljs) {
     relevance: 0,
   });
 
-  // `attr={expr}` / `:if={expr}` interpolation in attribute position. The
-  // attribute name, `=`, and opening `{` are matched together as a single
-  // multi-part `begin` so the embedded "html" subLanguage's own attribute
-  // scanner never sees a bare `=` with nothing after it -- html's `=` mode
-  // has no `end` of its own and only closes via a child string match, so if
-  // this grammar intercepted just the `{...}` value and left `=` for html to
-  // consume alone, html's attribute-value mode would never close and every
-  // attribute for the rest of the document would be misparsed as still
-  // being inside that stuck value.
+  // `attr={expr}` / `:if={expr}`. The name, `=` and `{` match together: html's
+  // `=` mode has no `end` and only closes via a string child, so a bare `=`
+  // would keep it open for the rest of the document.
   /**
    * @param {RegExp} namePattern
    * @param {string} nameScope

@@ -82,10 +82,8 @@ function register(hljs) {
   };
 
   const FUNCTION = {
-    // "def-env" must precede "def" in this list: regex alternation tries
-    // alternatives in order and isn't longest-match, so "def" would win the
-    // tie first and leave "-env" to be swallowed by the nested title regex
-    // below (which allows hyphens) as if it were part of the function name.
+    // `def-env` before `def`: the first alternative wins, and `def` would leave
+    // `-env` to the title rule.
     beginKeywords: "def-env def extern",
     end: /[[{(]/,
     excludeEnd: true,

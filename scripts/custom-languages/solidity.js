@@ -118,21 +118,15 @@ function register(hljs) {
       ASSEMBLY,
       SOLIDITY_TYPE,
       {
-        // Only the contract/interface/library's own name is captured here
-        // (via the bounded 3-part begin); an unconditional nested `title`
-        // matcher previously kept re-firing for the rest of the header,
-        // tagging the `is` keyword and every inherited contract name in
-        // `contract Foo is Ownable, ReentrancyGuard {` as `title` too.
+        // Only the declared name is a title, not `is` or the inherited names.
         begin: [/\b(?:contract|interface|library)\b/, /\s+/, /[A-Za-z_]\w*/],
         beginScope: { 1: "keyword", 3: "title" },
         end: /\{/,
         excludeEnd: true,
-        // Same keyword table as the top level: if `end` never finds a `{`
-        // (malformed/partial input -- every real declaration has a body),
-        // this mode never closes, but keyword coloring for the rest of the
-        // document still degrades gracefully instead of going dark.
-        // `layout at <slot>` (Solidity 0.8.29) is keyword-only here, so
-        // `layout` and `at` stay plain identifiers in contract bodies.
+        // Same keywords as the top level: without a `{` (partial input) this
+        // mode never closes, and the rest should keep its colors. `layout at`
+        // (0.8.29) is a keyword only here, so `layout` and `at` stay plain
+        // identifiers in contract bodies.
         keywords: {
           keyword: `${SOLIDITY_KEYWORDS} layout at`,
           literal: SOLIDITY_LITERALS,
