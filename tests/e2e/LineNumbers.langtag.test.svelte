@@ -8,13 +8,8 @@
 
 <svelte:head>{@html atomOneDark}</svelte:head>
 
-<Highlight
-  language={typescript}
-  {code}
-  langtag
-  let:highlighted
-  let:langtag
-  let:languageName
->
-  <LineNumbers {highlighted} {langtag} {languageName} />
+<Highlight language={typescript} {code} langtag>
+  {#snippet children({ highlighted, langtag, languageName })}
+    <LineNumbers {highlighted} {langtag} {languageName} />
+  {/snippet}
 </Highlight>

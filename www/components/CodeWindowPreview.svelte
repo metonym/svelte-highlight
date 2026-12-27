@@ -4,8 +4,8 @@
     CodeWindow,
     FileTabs,
     HighlightStyle,
-    HighlightSvelte,
   } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import bash from "svelte-highlight/languages/bash";
   import javascript from "svelte-highlight/languages/javascript";
   import json from "svelte-highlight/languages/json";
@@ -92,7 +92,7 @@ $ npm run build`;
 </script>
 
 <div class="mb-5">
-  <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 </div>
 
 <p class="mb-5">
@@ -133,7 +133,7 @@ $ npm run build`;
 </p>
 
 <div class="mb-5">
-  <HighlightSvelte code={customSnippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={customSnippet} class={THEME_MODULE_NAME} />
 </div>
 
 <HighlightStyle theme={githubDark}>

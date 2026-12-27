@@ -10,24 +10,18 @@
     registry.highlight(code, { language: "typescript" }).events,
   );
 
-  let slotEventsJson = "";
   let dispatchEventsJson = "";
-
-  function captureSlotEvents(events: unknown) {
-    slotEventsJson = JSON.stringify(events);
-    return "";
-  }
 </script>
 
 <Highlight
   language={typescript}
   {code}
-  let:events
-  on:highlight={(e) => (dispatchEventsJson = JSON.stringify(e.detail.events))}
+  onhighlight={(e) => (dispatchEventsJson = JSON.stringify(e.events))}
 >
-  {captureSlotEvents(events)}
+  {#snippet children({ events })}
+    <p data-testid="slot-events">{JSON.stringify(events)}</p>
+  {/snippet}
 </Highlight>
 
 <p data-testid="expected-events">{expectedEventsJson}</p>
-<p data-testid="slot-events">{slotEventsJson}</p>
 <p data-testid="dispatch-events">{dispatchEventsJson}</p>

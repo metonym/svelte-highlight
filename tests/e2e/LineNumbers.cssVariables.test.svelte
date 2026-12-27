@@ -8,11 +8,13 @@
 
 <svelte:head>{@html horizonDark}</svelte:head>
 
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers
-    {highlighted}
-    --border-radius="12px"
-    --overflow-x="hidden"
-    --max-width="320px"
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      --border-radius="12px"
+      --overflow-x="hidden"
+      --max-width="320px"
+    />
+  {/snippet}
 </Highlight>

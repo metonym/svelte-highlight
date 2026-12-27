@@ -2,7 +2,10 @@
   import Basic from "./Basic.svelte";
 
   const snippet =
-    "<LineNumbers {highlighted} highlightedLines={[0, 2, 3, 14]} />";
+    '<LineNumbers {highlighted} lineStates={{ 0: "highlighted", 2: "highlighted", 3: "highlighted" }} />';
 </script>
 
-<Basic {snippet} highlightedLines={[0, 2, 3, 14]} />
+<Basic
+  {snippet}
+  lineStates={{ 0: "highlighted", 2: "highlighted", 3: "highlighted" }}
+/>

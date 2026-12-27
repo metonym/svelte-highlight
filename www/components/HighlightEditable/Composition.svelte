@@ -9,13 +9,9 @@
 <HighlightEditable language={typescript} bind:code class={THEME_MODULE_NAME} />
 
 <div style="margin-top: 0.75rem">
-  <Highlight
-    language={typescript}
-    {code}
-    let:highlighted
-    let:languageName
-    class={THEME_MODULE_NAME}
-  >
-    <LineNumbers {highlighted} {languageName} />
+  <Highlight language={typescript} {code} class={THEME_MODULE_NAME}>
+    {#snippet children({ highlighted, languageName })}
+      <LineNumbers {highlighted} {languageName} />
+    {/snippet}
   </Highlight>
 </div>

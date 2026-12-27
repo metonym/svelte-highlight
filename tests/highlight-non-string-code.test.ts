@@ -1,4 +1,4 @@
-// @depends-on src/Highlight.svelte src/HighlightAuto.svelte src/HighlightSvelte.svelte
+// @depends-on src/Highlight.svelte src/HighlightAuto.svelte src/HighlightAutoSync.svelte
 import path from "node:path";
 import { render } from "svelte/server";
 import typescript from "../src/languages/typescript.js";
@@ -43,13 +43,13 @@ describe("non-string code does not crash hljs during SSR", () => {
     ).not.toThrow();
   });
 
-  it("HighlightSvelte renders a number without throwing", async () => {
-    const { default: HighlightSvelte } = await import(
-      path.join(srcDir, "HighlightSvelte.svelte")
+  it("HighlightAutoSync renders a number without throwing", async () => {
+    const { default: HighlightAutoSync } = await import(
+      path.join(srcDir, "HighlightAutoSync.svelte")
     );
 
     expect(() =>
-      render(HighlightSvelte, {
+      render(HighlightAutoSync, {
         props: { code: 42 },
       }),
     ).not.toThrow();

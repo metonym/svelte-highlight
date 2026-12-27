@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HighlightAuto } from "svelte-highlight";
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
 
   const code = "some plain text with no recognizable grammar";
 
@@ -7,12 +7,12 @@
   let languageJson = "";
 </script>
 
-<HighlightAuto
+<HighlightAutoSync
   {code}
   languageNames={["not-a-registered-language"]}
-  on:highlight={(e) => {
+  onhighlight={(e) => {
     dispatchCount++;
-    languageJson = JSON.stringify(e.detail.language);
+    languageJson = JSON.stringify(e.language);
   }}
 />
 

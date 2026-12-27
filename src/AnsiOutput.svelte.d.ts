@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
 export type AnsiOutputProps = HTMLAttributes<HTMLPreElement> & {
@@ -80,12 +80,6 @@ export type AnsiOutputProps = HTMLAttributes<HTMLPreElement> & {
   "--ansi-bright-white"?: string;
 };
 
-export type AnsiOutputEvents = {};
-
-export type AnsiOutputSlots = {};
-
-export default class AnsiOutput extends SvelteComponentTyped<
-  AnsiOutputProps,
-  AnsiOutputEvents,
-  AnsiOutputSlots
-> {}
+declare const AnsiOutput: Component<AnsiOutputProps>;
+type AnsiOutput = ReturnType<typeof AnsiOutput>;
+export default AnsiOutput;

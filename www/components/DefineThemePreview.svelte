@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
-  import Highlight, { HighlightStyle, HighlightSvelte } from "svelte-highlight";
+  import Highlight, { HighlightStyle } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import typescript from "svelte-highlight/languages/typescript";
   import atomOneDark from "svelte-highlight/themes/atom-one-dark";
   // Inline: Bun doesn't link a lazy page's CSS, and site-wide this resets
@@ -91,7 +92,7 @@ const greet = (user: User): string => {
 <svelte:head>{@html `<style>${baseCss}</style>`}</svelte:head>
 
 <div class="mb-5">
-  <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 </div>
 
 <div class="controls">

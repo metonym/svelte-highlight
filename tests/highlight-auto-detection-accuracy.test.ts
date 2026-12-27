@@ -20,7 +20,7 @@ for (const language of allLanguages) registerAll(registry, language);
 // grammar's broader, more generic rules pick up incidental relevance on the
 // same text (e.g. any `@word`-prefixed syntax scores non-trivially for
 // blade's directive rule, regardless of what `@word` actually means in the
-// sample's own language). This is a real accuracy gap in `HighlightAuto`
+// sample's own language). This is a real accuracy gap in `HighlightAutoSync`
 // for custom/niche languages against the full unrestricted candidate pool,
 // not a conversion bug like the mathematica/gcode relevance fix nearby in
 // this test suite - `languageNames` restriction (see
@@ -70,7 +70,7 @@ const KNOWN_AUTO_DETECT_GAPS = new Set([
   "zig",
 ]);
 
-describe("HighlightAuto detection accuracy across custom languages (full 244-candidate pool)", () => {
+describe("HighlightAutoSync detection accuracy across custom languages (full 244-candidate pool)", () => {
   for (const [expected, code] of Object.entries(SAMPLES)) {
     if (KNOWN_AUTO_DETECT_GAPS.has(expected)) {
       it(`${expected}: known gap, does not yet win full-corpus auto-detect`, () => {

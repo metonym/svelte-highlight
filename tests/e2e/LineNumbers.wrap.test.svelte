@@ -8,6 +8,8 @@
 
 <svelte:head>{@html horizonDark}</svelte:head>
 
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers {highlighted} wrapLines />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers {highlighted} wrap />
+  {/snippet}
 </Highlight>

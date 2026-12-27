@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME, THEME_NAME } from "@www/constants";
-  import { CopyButton, HighlightSvelte, LineNumbers } from "svelte-highlight";
+  import { Highlight, CopyButton, LineNumbers } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   const code = `<script>
   import Highlight, { CopyButton, LineNumbers } from "svelte-highlight";
@@ -15,16 +16,20 @@
 </svelte:head>
 
 <div style="position: relative">
-  <Highlight language={typescript} {code} let:highlighted>
-    <LineNumbers {highlighted} />
+  <Highlight language={typescript} {code}>
+    {#snippet children({ highlighted })}
+      <LineNumbers {highlighted} />
+    {/snippet}
   </Highlight>
   <CopyButton {code} />
 </div>`;
 </script>
 
 <div style="position: relative">
-  <HighlightSvelte {code} let:highlighted>
-    <LineNumbers class={THEME_MODULE_NAME} {highlighted} />
-  </HighlightSvelte>
+  <Highlight language={svelte} {code}>
+    {#snippet children({ highlighted })}
+      <LineNumbers class={THEME_MODULE_NAME} {highlighted} />
+    {/snippet}
+  </Highlight>
   <CopyButton {code} />
 </div>

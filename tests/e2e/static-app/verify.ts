@@ -8,8 +8,8 @@ const BUILT_ASSET_RE = /\.(js|html|css)$/;
 // The minifier strips the license banner but keeps this, with any quote.
 const GRAMMAR_RE = /register:\{name:["'`]([^"'`]+)["'`]/g;
 
-// HighlightAutoLazy's entry JS (component, engine, fingerprint index,
-// Svelte runtime) must stay far below HighlightAuto's, which carries every
+// HighlightAuto's entry JS (component, engine, fingerprint index,
+// Svelte runtime) must stay far below HighlightAutoSync's, which carries every
 // grammar. The fingerprint index alone is about 33 KB gzip.
 const LAZY_ENTRY_GZIP_BUDGET_BYTES = 80 * 1024;
 
@@ -150,10 +150,10 @@ const CHECKS: Record<
     },
     ...noRuntimeHljs(output),
   ],
-  // The baseline for highlight-auto-lazy: HighlightAuto imports every
+  // The baseline for highlight-auto: HighlightAutoSync imports every
   // grammar up front.
-  "highlight-auto": (output, distDir) => {
-    const { grammars } = measureEntry("highlight-auto", distDir);
+  "highlight-auto-sync": (output, distDir) => {
+    const { grammars } = measureEntry("highlight-auto-sync", distDir);
     return [
       {
         name: "the entry JS carries every grammar (css included)",
@@ -162,8 +162,8 @@ const CHECKS: Record<
       ...noRuntimeHljs(output),
     ];
   },
-  "highlight-auto-lazy": (output, distDir) => {
-    const { gzip, grammars } = measureEntry("highlight-auto-lazy", distDir);
+  "highlight-auto": (output, distDir) => {
+    const { gzip, grammars } = measureEntry("highlight-auto", distDir);
     return [
       {
         name: "the entry JS carries no grammar",

@@ -1,46 +1,28 @@
 <script>
-  /** @type {string} */
-  export let text;
-
-  /**
-   * Flip foreground to black/white when contrast on a background span is too low.
-   * @type {boolean}
-   */
-  export let autoContrast = true;
-
-  /**
-   * Wrap long lines instead of horizontally scrolling.
-   * @type {boolean}
-   */
-  export let wrap = false;
-
-  /**
-   * Accessible name of the scrollable output region. Inside a CodeWindow,
-   * the window's `title` or `label` is the default.
-   * @type {string | undefined}
-   */
-  export let label = undefined;
-
   import { getContext } from "svelte";
   import { createAnsiOutput } from "./ansi-output.js";
   import { CODE_REGION, NO_REGION_LABEL } from "./code-region.js";
+
+  /** @type {import("./AnsiOutput.svelte.d.ts").AnsiOutputProps} */
+  const { text, autoContrast = true, wrap = false, label, ...rest } = $props();
 
   /** @type {import("svelte/store").Readable<string | undefined>} */
   const windowLabel = getContext(CODE_REGION) ?? NO_REGION_LABEL;
 
   const output = createAnsiOutput();
-  // Same array each time; legacy-mode reactivity still treats it as changed.
-  $: segments = output.update(text, autoContrast);
+  // `update` patches and returns one array, so copy it: `$derived` skips
+  // updates when the reference is the same.
+  const segments = $derived([...output.update(text, autoContrast)]);
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <pre
   class="ansi"
   class:wrap
   tabindex="0"
   role="region"
   aria-label={label ?? $windowLabel ?? "Terminal output"}
-  {...$$restProps}><code
+  {...rest}><code
     >{#each segments as segment}{#if segment.link}<a
       href={segment.link}
       rel="noopener noreferrer"

@@ -1,30 +1,25 @@
 <script lang="ts">
-  import { HighlightAuto } from "svelte-highlight";
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
   import { registry } from "svelte-highlight/registry";
 
   const code = "const add = (a, b) => a + b;";
 
-  let slotEventsJson = "";
   let dispatchEventsJson = "";
   let dispatchLanguage = "";
-
-  function captureSlotEvents(events: unknown) {
-    slotEventsJson = JSON.stringify(events);
-    return "";
-  }
 </script>
 
-<HighlightAuto
+<HighlightAutoSync
   {code}
   languageNames={["javascript", "typescript"]}
-  let:events
-  on:highlight={(e) => {
-    dispatchEventsJson = JSON.stringify(e.detail.events);
-    dispatchLanguage = e.detail.language;
+  onhighlight={(e) => {
+    dispatchEventsJson = JSON.stringify(e.events);
+    dispatchLanguage = e.language;
   }}
 >
-  {captureSlotEvents(events)}
-</HighlightAuto>
+  {#snippet children({ events })}
+    <p data-testid="slot-events">{JSON.stringify(events)}</p>
+  {/snippet}
+</HighlightAutoSync>
 
 <p data-testid="expected-events">
   {dispatchLanguage
@@ -33,5 +28,4 @@
       )
     : ""}
 </p>
-<p data-testid="slot-events">{slotEventsJson}</p>
 <p data-testid="dispatch-events">{dispatchEventsJson}</p>

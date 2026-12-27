@@ -1,26 +1,21 @@
 <script lang="ts">
-  import { HighlightAutoLazy } from "svelte-highlight";
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
 
   const code = "const add = (a, b) => a + b;";
 
   let langtag = false;
   let dispatchCount = 0;
-  let language = "";
 </script>
 
 <button type="button" on:click={() => (langtag = !langtag)}>
   Toggle langtag
 </button>
 
-<HighlightAutoLazy
+<HighlightAutoSync
   {langtag}
   {code}
   languageNames={["javascript", "typescript"]}
-  on:highlight={(e) => {
-    dispatchCount++;
-    language = e.detail.language;
-  }}
+  onhighlight={() => dispatchCount++}
 />
 
 <p data-testid="dispatch-count">{dispatchCount}</p>
-<p data-testid="language">{language}</p>

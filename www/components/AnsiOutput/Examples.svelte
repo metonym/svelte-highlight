@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
-  import { AnsiOutput, CodeWindow, HighlightSvelte } from "svelte-highlight";
+  import { Highlight, AnsiOutput, CodeWindow } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   const ESC = "\x1b";
   /** @param {...(number)} codes */
@@ -140,12 +141,12 @@
 </script>
 
 <div class="mb-5">
-  <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 </div>
 
 <p class="label-01 mb-3">Test runner, framed with a terminal window</p>
 <div class="mb-3">
-  <HighlightSvelte code={vitestSnippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={vitestSnippet} class={THEME_MODULE_NAME} />
 </div>
 <div class="mb-5">
   <CodeWindow variant="terminal" title="vitest">
@@ -159,7 +160,7 @@
   CSS variables.
 </p>
 <div class="mb-3">
-  <HighlightSvelte code={themedSnippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={themedSnippet} class={THEME_MODULE_NAME} />
 </div>
 <div class="mb-5">
   <AnsiOutput
@@ -176,7 +177,7 @@
 
 <p class="label-01 mb-3">Git diff</p>
 <div class="mb-3">
-  <HighlightSvelte code={gitSnippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={gitSnippet} class={THEME_MODULE_NAME} />
 </div>
 <div class="mb-5">
   <AnsiOutput text={gitDiff} />
@@ -188,7 +189,7 @@
   links; other schemes render as plain text.
 </p>
 <div class="mb-3">
-  <HighlightSvelte code={linksSnippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={linksSnippet} class={THEME_MODULE_NAME} />
 </div>
 <div class="mb-5">
   <AnsiOutput text={links} />
@@ -200,7 +201,7 @@
   props.
 </p>
 <div class="mb-3">
-  <HighlightSvelte code={lightSnippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={lightSnippet} class={THEME_MODULE_NAME} />
 </div>
 <div class="mb-5">
   <AnsiOutput
@@ -224,7 +225,7 @@
   Wrapping a long line instead of scrolling. Set <code class="code">wrap</code>.
 </p>
 <div class="mb-3">
-  <HighlightSvelte code={wrapSnippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={wrapSnippet} class={THEME_MODULE_NAME} />
 </div>
 <div class="mb-5" style="max-width: 32em;">
   <AnsiOutput text={longLine} wrap />

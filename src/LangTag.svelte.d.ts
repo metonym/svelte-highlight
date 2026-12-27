@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import type { CodeRegionProps, LangtagProps } from "./Highlight.svelte";
 import type { LanguageName } from "./languages";
@@ -15,16 +15,13 @@ export type LangTagProps = HTMLAttributes<HTMLPreElement> &
     /** Language name. @default "plaintext" */
     languageName?: LanguageName | (string & {}) | undefined;
 
-    /** Bindable `<code>` element. Set after mount. */
+    /**
+     * The `<code>` element, for `Highlight` to paint.
+     * @internal
+     */
     codeElement?: HTMLElement | undefined;
   };
 
-export type LangTagEvents = {};
-
-export type LangTagSlots = {};
-
-export default class LangTag extends SvelteComponentTyped<
-  LangTagProps,
-  LangTagEvents,
-  LangTagSlots
-> {}
+declare const LangTag: Component<LangTagProps, {}, "codeElement">;
+type LangTag = ReturnType<typeof LangTag>;
+export default LangTag;

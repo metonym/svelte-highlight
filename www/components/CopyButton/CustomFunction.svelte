@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME, THEME_NAME } from "@www/constants";
-  import { CopyButton, HighlightSvelte } from "svelte-highlight";
+  import { Highlight, CopyButton } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   const snippet = `const code = "const add = (a: number, b: number) => a + b";
 
@@ -34,6 +35,6 @@
 </script>
 
 <div style="position: relative">
-  <HighlightSvelte {code} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} {code} class={THEME_MODULE_NAME} />
   <CopyButton {code} {copy} />
 </div>

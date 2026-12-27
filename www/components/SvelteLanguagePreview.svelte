@@ -3,7 +3,8 @@
   import { sveltePreviewSnippets } from "@www/preview/svelte-preview-snippets";
   import { sveltePreviewThemes } from "@www/preview/svelte-preview-themes";
   import { Column, Row } from "carbon-components-svelte";
-  import HighlightSvelte from "svelte-highlight/HighlightSvelte.svelte";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 </script>
 
 {#each sveltePreviewSnippets as snippet, index}
@@ -14,7 +15,12 @@
     {#each sveltePreviewThemes as theme}
       <Column xlg={10} lg={10} md={12} class="mb-5">
         <div class="label-01 mb-3">{theme.name}</div>
-        <HighlightSvelte class={theme.moduleName} code={snippet.code} langtag />
+        <Highlight
+          language={svelte}
+          class={theme.moduleName}
+          code={snippet.code}
+          langtag
+        />
       </Column>
     {/each}
   </Row>
@@ -27,7 +33,8 @@
   {#each sveltePreviewThemes as theme}
     <Column xlg={10} lg={10} md={12} class="mb-5">
       <div class="label-01 mb-3">{theme.name}</div>
-      <HighlightSvelte
+      <Highlight
+        language={svelte}
         class={theme.moduleName}
         code={svelteKitchenSink}
         langtag

@@ -2,7 +2,8 @@
   export let name = "";
   export let moduleName = "";
 
-  import HighlightSvelte from "svelte-highlight/HighlightSvelte.svelte";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   $: code = `<script>
   import { HighlightAuto } from "svelte-highlight";
@@ -18,4 +19,4 @@
 <HighlightAuto {code} />`;
 </script>
 
-<HighlightSvelte class={moduleName} {code} />
+<Highlight language={svelte} class={moduleName} {code} />

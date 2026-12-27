@@ -1,5 +1,5 @@
 /**
- * `HighlightAutoLazy` loads grammars after mount, so the server renders
+ * `HighlightAuto` loads grammars after mount, so the server renders
  * the code as escaped plain text with no language tag. The client's first
  * render matches, so hydration does not mismatch.
  *
@@ -11,12 +11,12 @@ import path from "node:path";
 import { render } from "svelte/server";
 import "./svelte-server.ts";
 
-describe("HighlightAutoLazy SSR", () => {
+describe("HighlightAuto SSR", () => {
   test("renders escaped plain text with no language", async () => {
-    const { default: HighlightAutoLazy } =
-      await import("../src/HighlightAutoLazy.svelte");
+    const { default: HighlightAuto } =
+      await import("../src/HighlightAuto.svelte");
     const code = "body { background: #000; } <b>&</b>";
-    const { body } = render(HighlightAutoLazy, {
+    const { body } = render(HighlightAuto, {
       props: { code, langtag: true },
     });
     expect(body).toContain(
@@ -29,7 +29,7 @@ describe("HighlightAutoLazy SSR", () => {
 
   test("does not import all.js", () => {
     const source = fs.readFileSync(
-      path.join(import.meta.dir, "../src/HighlightAutoLazy.svelte"),
+      path.join(import.meta.dir, "../src/HighlightAuto.svelte"),
       "utf-8",
     );
     const autoDetect = fs.readFileSync(

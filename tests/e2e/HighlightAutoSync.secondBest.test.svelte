@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HighlightAuto } from "svelte-highlight";
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
   import { registry } from "svelte-highlight/registry";
 
   const code = "const add = (a, b) => a + b;";
@@ -9,12 +9,12 @@
   let dispatchSecondBestJson = "";
 </script>
 
-<HighlightAuto
+<HighlightAutoSync
   {code}
   {languageNames}
-  on:highlight={(e) => {
-    dispatchLanguage = e.detail.language;
-    dispatchSecondBestJson = JSON.stringify(e.detail.secondBest) ?? "";
+  onhighlight={(e) => {
+    dispatchLanguage = e.language;
+    dispatchSecondBestJson = JSON.stringify(e.secondBest) ?? "";
   }}
 />
 

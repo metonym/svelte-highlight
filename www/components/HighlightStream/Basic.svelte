@@ -2,7 +2,8 @@
   import { THEME_MODULE_NAME } from "@www/constants";
   import { Button } from "carbon-components-svelte";
   import { onDestroy, onMount } from "svelte";
-  import { HighlightStream, HighlightSvelte } from "svelte-highlight";
+  import { Highlight, HighlightStream } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import javascript from "svelte-highlight/languages/javascript";
   import { simulateStream } from "./stream-demo.js";
 
@@ -55,7 +56,7 @@ console.log(greet("world"));`;
 </script>
 
 <div class="mb-5">
-  <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 </div>
 
 <HighlightStream

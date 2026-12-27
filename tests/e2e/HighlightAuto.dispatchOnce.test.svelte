@@ -5,6 +5,7 @@
 
   let langtag = false;
   let dispatchCount = 0;
+  let language = "";
 </script>
 
 <button type="button" on:click={() => (langtag = !langtag)}>
@@ -15,7 +16,11 @@
   {langtag}
   {code}
   languageNames={["javascript", "typescript"]}
-  on:highlight={() => dispatchCount++}
+  onhighlight={(e) => {
+    dispatchCount++;
+    language = e.language;
+  }}
 />
 
 <p data-testid="dispatch-count">{dispatchCount}</p>
+<p data-testid="language">{language}</p>

@@ -137,11 +137,11 @@ describe("highlightAutoLazy", () => {
     expect(result.value).toBe("");
   });
 
-  // End to end on the same corpus as HighlightAuto's accuracy test. Each
+  // End to end on the same corpus as HighlightAutoSync's accuracy test. Each
   // sample starts from an empty registry, the worst case for the lazy
   // path. The lazy path picks from fewer grammars, so it often does better
-  // than HighlightAuto here. This test only guards against it doing worse.
-  test("is at least as accurate as HighlightAuto on the detection corpus", async () => {
+  // than HighlightAutoSync here. This test only guards against it doing worse.
+  test("is at least as accurate as HighlightAutoSync on the detection corpus", async () => {
     const full = createRegistry();
     for (const language of allLanguages) registerAll(full, language);
     const entries = Object.entries(SAMPLES);

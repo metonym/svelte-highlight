@@ -73,20 +73,22 @@
 
 {#key runId}
   <CodeWindow variant="macos" title="load.ts">
-    <Highlight language={typescript} {code} let:highlighted>
-      <Typewriter
-        {highlighted}
-        {speed}
-        {play}
-        {easing}
-        {granularity}
-        class={THEME_MODULE_NAME}
-        --caret-color="#2996cf"
-        --caret-width="2px"
-        bind:revealed
-        bind:total
-        on:done={() => (done = true)}
-      />
+    <Highlight language={typescript} {code}>
+      {#snippet children({ highlighted })}
+        <Typewriter
+          {highlighted}
+          {speed}
+          {play}
+          {easing}
+          {granularity}
+          class={THEME_MODULE_NAME}
+          --caret-color="#2996cf"
+          --caret-width="2px"
+          bind:revealed
+          bind:total
+          on:done={() => (done = true)}
+        />
+      {/snippet}
     </Highlight>
   </CodeWindow>
 {/key}

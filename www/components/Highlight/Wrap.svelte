@@ -1,6 +1,7 @@
 <script>
   import { THEME_MODULE_NAME } from "@www/constants";
-  import Highlight, { HighlightSvelte } from "svelte-highlight";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import typescript from "svelte-highlight/languages/typescript";
 
   const code =
@@ -10,7 +11,7 @@
 </script>
 
 <div class="mb-3">
-  <HighlightSvelte code={snippet} class={THEME_MODULE_NAME} />
+  <Highlight language={svelte} code={snippet} class={THEME_MODULE_NAME} />
 </div>
 <div class="mb-5" style="max-width: 28em;">
   <Highlight wrap language={typescript} {code} />

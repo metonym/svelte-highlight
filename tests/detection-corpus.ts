@@ -1,6 +1,6 @@
 // Idiomatic, realistic (multi-line, not single-fragment) samples for a
 // representative sweep of this repo's custom (non-hljs) languages. Shared
-// by the HighlightAuto and HighlightAutoLazy detection accuracy tests, so
+// by the HighlightAutoSync and HighlightAuto detection accuracy tests, so
 // both score the same corpus.
 export const SAMPLES: Record<string, string> = {
   solidity: `pragma solidity ^0.8.0;

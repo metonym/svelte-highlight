@@ -3,7 +3,8 @@
 
   export let snippet = "<LineNumbers {highlighted} />";
 
-  import { HighlightSvelte, LineNumbers } from "svelte-highlight";
+  import { Highlight, LineNumbers } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   const code = `<script>
   import Highlight, { LineNumbers } from "svelte-highlight";
@@ -17,11 +18,15 @@
   {@html ${THEME_MODULE_NAME}}
 </svelte:head>
 
-<Highlight language={typescript} {code} let:highlighted>
-  ${snippet}
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    ${snippet}
+  {/snippet}
 </Highlight>`;
 </script>
 
-<HighlightSvelte {code} let:highlighted>
-  <LineNumbers class={THEME_MODULE_NAME} {highlighted} {...$$restProps} />
-</HighlightSvelte>
+<Highlight language={svelte} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers class={THEME_MODULE_NAME} {highlighted} {...$$restProps} />
+  {/snippet}
+</Highlight>

@@ -17,7 +17,8 @@
     Row,
     UnorderedList,
   } from "carbon-components-svelte";
-  import Highlight, { CopyButton, HighlightSvelte } from "svelte-highlight";
+  import Highlight, { CopyButton } from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import css from "svelte-highlight/languages/css";
   import javascript from "svelte-highlight/languages/javascript";
 
@@ -218,7 +219,11 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte code={svelteHeadCdn} class={THEME_MODULE_NAME} />
+      <Highlight
+        language={svelte}
+        code={svelteHeadCdn}
+        class={THEME_MODULE_NAME}
+      />
       <CopyButton code={svelteHeadCdn} />
     </div>
     <InlineNotification
@@ -313,8 +318,7 @@ export { add, mul };\`,
   </Column>
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      Use the <code class="code">HighlightSvelte</code> component for Svelte syntax
-      highlighting.
+      Import the <code class="code">svelte</code> language to highlight Svelte code.
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
@@ -326,9 +330,8 @@ export { add, mul };\`,
   <Column xlg={12}><h2 id="auto-highlighting">Auto-highlighting</h2></Column>
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      The <code class="code">HighlightAuto</code> component invokes the
-      <code class="code">highlightAuto</code>
-      API from <code class="code">highlight.js</code>.
+      The <code class="code">HighlightAuto</code> component guesses the language.
+      It loads only a few likely grammars, after mount.
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}>
@@ -338,7 +341,7 @@ export { add, mul };\`,
       hideCloseButton
       kind="warning"
       title="Note:"
-      subtitle="Mounting HighlightAuto statically imports all 279 shipped grammars, regardless of languageNames, so bundle size is unconditionally larger. Specify a language if possible."
+      subtitle="The server renders plain text. To detect the language on the server, use HighlightAutoSync.svelte, which imports every grammar. Specify a language if possible."
     />
   </Column>
   <Column xlg={6} lg={6} md={12}>
@@ -350,7 +353,11 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte code={languageNamesSnippet} class={THEME_MODULE_NAME} />
+      <Highlight
+        language={svelte}
+        code={languageNamesSnippet}
+        class={THEME_MODULE_NAME}
+      />
       <CopyButton code={languageNamesSnippet} />
     </div>
   </Column>
@@ -380,7 +387,11 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte code={actionSnippet} class={THEME_MODULE_NAME} />
+      <Highlight
+        language={svelte}
+        code={actionSnippet}
+        class={THEME_MODULE_NAME}
+      />
       <CopyButton code={actionSnippet} />
     </div>
     <HighlightAction />
@@ -402,7 +413,8 @@ export { add, mul };\`,
   >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      Set <code class="code">hideBorder</code> to <code class="code">true</code>
+      Set <code class="code">--border-color</code> to
+      <code class="code">transparent</code>
       to hide the border of the line numbers column.
     </p>
   </Column>
@@ -416,7 +428,7 @@ export { add, mul };\`,
       By default, overflowing horizontal content is contained by a scrollbar.
     </p>
     <p class="mb-5">
-      Set <code class="code">wrapLines</code> to <code class="code">true</code>
+      Set <code class="code">wrap</code> to <code class="code">true</code>
       to apply a <code class="code">white-space: pre-wrap</code> rule to the
       <code class="code">pre</code>
       element.
@@ -482,8 +494,8 @@ export { add, mul };\`,
   >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      Use <code class="code">highlightedLines</code> to highlight specific lines.
-      Indices start at zero.
+      Use <code class="code">lineStates</code> to highlight specific lines. Indices
+      start at zero.
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}
@@ -517,11 +529,9 @@ export { add, mul };\`,
   >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      Use <code class="code">lineStates</code> for a per-line state map --
+      A line's state can also be
       <code class="code">"added"</code>, <code class="code">"removed"</code>, or
-      <code class="code">"focus"</code>
-      -- so diff-style decorations can build on the same primitive as
-      <code class="code">highlightedLines</code>.
+      <code class="code">"focus"</code>, for diff-style decorations.
     </p>
   </Column>
   <Column xlg={10} lg={10} md={12}
@@ -531,7 +541,9 @@ export { add, mul };\`,
   >
   <Column xlg={6} lg={6} md={12}>
     <p class="mb-5">
-      When using a custom slot, forward <code class="code">langtag</code> and
+      When using a <code class="code">children</code> snippet, forward
+      <code class="code">langtag</code>
+      and
       <code class="code">languageName</code>
       from
       <code class="code">Highlight</code>
@@ -1275,7 +1287,8 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte
+      <Highlight
+        language={svelte}
         code={langtagBasicSnippet}
         class={THEME_MODULE_NAME}
         langtag
@@ -1284,7 +1297,8 @@ export { add, mul };\`,
     </div>
     <br />
     <div style="position: relative">
-      <HighlightSvelte
+      <Highlight
+        language={svelte}
         code={langtagStylePropsSnippet}
         class={THEME_MODULE_NAME}
         langtag
@@ -1356,7 +1370,11 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte code={loadLanguageSnippet} class={THEME_MODULE_NAME} />
+      <Highlight
+        language={svelte}
+        code={loadLanguageSnippet}
+        class={THEME_MODULE_NAME}
+      />
       <CopyButton code={loadLanguageSnippet} />
     </div>
   </Column>
@@ -1398,7 +1416,8 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte
+      <Highlight
+        language={svelte}
         code={staticModeHtmlSourceSnippet}
         class={THEME_MODULE_NAME}
       />
@@ -1413,7 +1432,8 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte
+      <Highlight
+        language={svelte}
         code={staticModeHtmlOutputSnippet}
         class={THEME_MODULE_NAME}
       />
@@ -1466,7 +1486,8 @@ export { add, mul };\`,
       <CopyButton code={langtagDemoSourceSnippet} />
     </div>
     <div style="position: relative">
-      <HighlightSvelte
+      <Highlight
+        language={svelte}
         code={langtagDemoOutputSnippet}
         class={THEME_MODULE_NAME}
       />
@@ -1478,8 +1499,7 @@ export { add, mul };\`,
       Dynamic <code class="code">code</code> or
       <code class="code">language</code>,
       <code class="code">loadLanguage</code>,
-      <code class="code">HighlightAuto</code>,
-      <code class="code">HighlightSvelte</code>, and
+      <code class="code">HighlightAuto</code>, and
       <code class="code">HighlightEditable</code>
       keep the runtime component. No warning.
     </p>
@@ -1544,7 +1564,8 @@ export { add, mul };\`,
   </Column>
   <Column xlg={10} lg={10} md={12}>
     <div style="position: relative">
-      <HighlightSvelte
+      <Highlight
+        language={svelte}
         code={highlightFenceOutputSnippet}
         class={THEME_MODULE_NAME}
       />

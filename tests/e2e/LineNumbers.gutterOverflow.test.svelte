@@ -11,13 +11,17 @@ const c = 3;`;
 <svelte:head>{@html horizonDark}</svelte:head>
 
 <div data-testid="small">
-  <Highlight language={typescript} {code} let:highlighted>
-    <LineNumbers {highlighted} startingLineNumber={999} />
+  <Highlight language={typescript} {code}>
+    {#snippet children({ highlighted })}
+      <LineNumbers {highlighted} startingLineNumber={999} />
+    {/snippet}
   </Highlight>
 </div>
 
 <div data-testid="large">
-  <Highlight language={typescript} {code} let:highlighted>
-    <LineNumbers {highlighted} startingLineNumber={99_999} />
+  <Highlight language={typescript} {code}>
+    {#snippet children({ highlighted })}
+      <LineNumbers {highlighted} startingLineNumber={99_999} />
+    {/snippet}
   </Highlight>
 </div>

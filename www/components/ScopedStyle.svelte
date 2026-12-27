@@ -4,7 +4,8 @@
   export let useInjectedStyles = true;
   export let useCdnImport = false;
 
-  import HighlightSvelte from "svelte-highlight/HighlightSvelte.svelte";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
 
   $: importStyles = useInjectedStyles
     ? `import ${moduleName} from "svelte-highlight/styles/${name}";`
@@ -34,4 +35,4 @@
 <Highlight language={typescript} {code} />`;
 </script>
 
-<HighlightSvelte class={moduleName} {code} />
+<Highlight language={svelte} class={moduleName} {code} />

@@ -21,12 +21,13 @@
   class=""
   code=""
   language={highlightLanguage}
-  on:highlight={(e) => {
-    console.log(e.detail);
+  onhighlight={(e) => {
+    console.log(e);
   }}
-  let:highlighted
 >
-  {@html highlighted}
+  {#snippet children({ highlighted })}
+    {@html highlighted}
+  {/snippet}
 </Highlight>
 
 <svelte:component this={Highlight2} code="" language={typescript} />
@@ -36,22 +37,23 @@
 {githubStyles}
 {purebasic}
 
-<Highlight language={typescript} code="" let:highlighted>
-  <LineNumbers
-    {highlighted}
-    hideBorder
-    wrapLines
-    --line-number-color="pink"
-    --border-color="rgba(255, 255, 255, 0.2)"
-    --padding-left={0}
-    --padding-right="1em"
-  />
+<Highlight language={typescript} code="">
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      wrap
+      --line-number-color="pink"
+      --border-color="rgba(255, 255, 255, 0.2)"
+      --padding-left={0}
+      --padding-right="1em"
+    />
+  {/snippet}
 </Highlight>
 
 <HighlightAuto
   code=""
-  on:highlight={(e) => {
-    console.log(e.detail.language);
+  onhighlight={(e) => {
+    console.log(e.language);
   }}
 />
 

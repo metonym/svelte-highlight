@@ -10,11 +10,13 @@ const c = 3;`;
 
 <svelte:head>{@html horizonDark}</svelte:head>
 
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers
-    {highlighted}
-    highlightedLines={[1]}
-    --unhighlighted-opacity="0.4"
-    --unhighlighted-filter="blur(2px)"
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      lineStates={{ 1: "highlighted" }}
+      --unhighlighted-opacity="0.4"
+      --unhighlighted-filter="blur(2px)"
+    />
+  {/snippet}
 </Highlight>
