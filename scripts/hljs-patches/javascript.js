@@ -24,17 +24,12 @@ function register(hljs) {
     ...keywords["variable.language"],
     "globalThis",
   ];
-  keywords.built_in = [
-    ...keywords.built_in,
-    "fetch",
-    "queueMicrotask",
-    "structuredClone",
-  ];
+  const EXTRA_GLOBALS = ["fetch", "queueMicrotask", "structuredClone"];
+  keywords.built_in = [...keywords.built_in, ...EXTRA_GLOBALS];
 
   // The stock `title.function` call rule carries a negative lookahead listing
   // every built-in global (so `setTimeout(` styles as `built_in`, not as a
   // plain function call). Extend that list with the globals added above.
-  const EXTRA_GLOBALS = ["fetch", "queueMicrotask", "structuredClone"];
   const contains = /** @type {any[]} */ (lang.contains);
   const functionCall = contains.find(
     (mode) =>
