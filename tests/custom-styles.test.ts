@@ -105,10 +105,9 @@ describe("WCAG contrast", () => {
         );
       }
 
-      // WCAG AA body text floor; already passes for all 90 files.
+      // WCAG AA body text floor.
       expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
-      // Comments are secondary/decorative text, so held to WCAG's large-text
-      // floor rather than body text; today's failures are fixed in Step 2.
+      // Comments are secondary text, so they get the large-text floor.
       expect(contrastRatio(commentColor, bg)).toBeGreaterThanOrEqual(3);
     }
   });
