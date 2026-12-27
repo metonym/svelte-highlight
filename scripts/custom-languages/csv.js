@@ -29,7 +29,6 @@ function register() {
   return {
     name: "CSV",
     aliases: ["tsv"],
-    case_insensitive: false,
     keywords: {
       literal: ["true|0", "false|0", "null|0", "NULL|0", "NA|0"],
     },

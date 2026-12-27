@@ -227,7 +227,6 @@ function register(hljs) {
     ...base,
     name: "T-SQL",
     aliases: ["mssql", "sqlserver"],
-    case_insensitive: true,
     keywords: {
       ...base.keywords,
       keyword: [...base.keywords.keyword, ...TSQL_EXTRA_KEYWORDS],

@@ -130,7 +130,6 @@ function register() {
   return {
     name: "Log file",
     aliases: ["logfile", "syslog"],
-    case_insensitive: false,
     contains: [
       ISO_TIMESTAMP,
       OTHER_TIMESTAMP,

@@ -3,10 +3,6 @@ const TLAPLUS_KEYWORDS =
   "INSTANCE WITH LOCAL RECURSIVE CHOOSE LET IN IF THEN ELSE CASE OTHER " +
   "UNCHANGED SUBSET UNION DOMAIN ENABLED EXCEPT";
 
-// Unicode identifiers/operators (∀ → λ ℕ ...) need the compiled regex to use
-// the `u` flag, same as lean.js/agda.js's unicodeRegex.
-const IDENT_RE = /[A-Za-z_][A-Za-z0-9_]*/u;
-
 /** @type {import("highlight.js").LanguageFn} */
 function register(hljs) {
   // TLA+ block comments do nest, unlike Lean/Agda's `--`-only line form
@@ -31,7 +27,7 @@ function register(hljs) {
   // module name is the language's title.class-equivalent anchor.
   const MODULE_HEADER = {
     className: "meta",
-    begin: [/-{4,}\s*MODULE\s+/, IDENT_RE, /\s*-{4,}/],
+    begin: [/-{4,}\s*MODULE\s+/, /[A-Za-z_][A-Za-z0-9_]*/, /\s*-{4,}/],
     beginScope: { 2: "title.class" },
     relevance: 10,
   };
@@ -53,7 +49,7 @@ function register(hljs) {
 
   const UNICODE_OPERATOR = {
     className: "operator",
-    begin: /[∧∨¬∀∃∈∉⊆→]/u,
+    begin: /[∧∨¬∀∃∈∉⊆→]/,
     relevance: 5,
   };
 
@@ -66,9 +62,6 @@ function register(hljs) {
   return {
     name: "TLA+",
     aliases: ["tla"],
-    // Keywords are ALL CAPS by language convention; `in`/`let` etc. used as
-    // ordinary lowercase words elsewhere must not match.
-    case_insensitive: false,
     unicodeRegex: true,
     keywords: TLAPLUS_KEYWORDS,
     contains: [

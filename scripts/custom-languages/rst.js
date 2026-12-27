@@ -109,7 +109,6 @@ function register(hljs) {
   return {
     name: "reStructuredText",
     aliases: ["rst", "restructuredtext"],
-    case_insensitive: false,
     contains: [
       SECTION_TITLE,
       SUBSTITUTION_DEFINITION,

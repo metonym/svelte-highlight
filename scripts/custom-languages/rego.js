@@ -78,7 +78,6 @@ function register(hljs) {
   return {
     name: "Rego",
     aliases: ["rego", "opa"],
-    case_insensitive: false,
     keywords: {
       keyword: REGO_KEYWORDS,
       literal: REGO_LITERALS,

@@ -86,7 +86,6 @@ function register(hljs) {
   return {
     name: "Caddyfile",
     aliases: ["caddy", "caddyfile"],
-    case_insensitive: false,
     keywords: {
       // Paths and hostnames are single tokens, so `log` does not fire
       // inside `/var/log/caddy/access.log`.

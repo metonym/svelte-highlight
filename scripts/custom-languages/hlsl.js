@@ -104,7 +104,6 @@ function register(hljs) {
   return {
     name: "HLSL",
     aliases: ["hlsl"],
-    case_insensitive: false,
     keywords: {
       keyword: HLSL_KEYWORDS,
       type: HLSL_TYPES,

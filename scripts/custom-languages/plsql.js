@@ -218,7 +218,6 @@ function register(hljs) {
     ...base,
     name: "PL/SQL",
     aliases: ["oracle", "plsql"],
-    case_insensitive: true,
     keywords: {
       ...base.keywords,
       keyword: [...base.keywords.keyword, ...PLSQL_EXTRA_KEYWORDS],

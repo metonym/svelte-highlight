@@ -115,7 +115,6 @@ function register(hljs) {
   return {
     name: "KQL",
     aliases: ["kql", "kusto"],
-    case_insensitive: false,
     keywords: {
       // The optional `!` prefix and `~` suffix let the negated and
       // case-insensitive operators (`!has`, `in~`, `!in~`) in KQL_OPERATORS
