@@ -52,9 +52,9 @@ bun run test:static-app
 `bun run test` and `bun run build` both call `scripts/build-all-entries.ts`, which loops `entries.manifest.json`, runs `ENTRY=<name> vite build`, then `node verify.ts <name>`. Single entry:
 
 ```bash
-bun run dev:scoped-styles-multiple-themes
-bun run build:multiple-snippets-various-languages
+ENTRY=scoped-styles-multiple-themes bun run dev
+ENTRY=multiple-snippets-various-languages bunx vite build
 node verify.ts multiple-snippets-various-languages
 ```
 
-`verify.ts` checks static markup and theme CSS in the output, and that `highlight.js` core is absent (via minification-resistant internal strings).
+`verify.ts` checks static markup and theme CSS in the output, and that `highlight.js` core is absent (via a string from its `registerLanguage`).
