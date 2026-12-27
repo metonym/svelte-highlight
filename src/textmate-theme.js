@@ -11,7 +11,6 @@ import {
   applyTokenStyle,
   colorSchemeFor,
   parseScopeKey,
-  varName,
 } from "./theme-vars.js";
 
 const DEFAULT_NAME = "custom-theme";
@@ -190,9 +189,7 @@ export function fromTextMate(theme, options = {}) {
   }
 
   /** @type {Record<string, string>} */
-  const vars = {};
-  vars[/** @type {string} */ (varName([], "color"))] = fg;
-  vars[/** @type {string} */ (varName([], "background-color"))] = bg;
+  const vars = { "--shl-fg": fg, "--shl-bg": bg };
 
   /** @type {Map<string, number>} */
   const winnerSpecificity = new Map();

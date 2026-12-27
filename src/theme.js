@@ -13,7 +13,6 @@ import {
   ROLE_SCOPES,
   serializeVars,
   unknownScopeSegments,
-  varName,
 } from "./theme-vars.js";
 
 export { ROLE_SCOPES };
@@ -66,16 +65,9 @@ export function defineTheme(definition) {
     if (rawValue === undefined) continue;
     const style = normalizeStyle(rawValue);
 
-    if (role === "foreground") {
+    if (role === "foreground" || role === "background") {
       if (style.color !== undefined) {
-        vars[/** @type {string} */ (varName([], "color"))] = style.color;
-      }
-      continue;
-    }
-    if (role === "background") {
-      if (style.color !== undefined) {
-        vars[/** @type {string} */ (varName([], "background-color"))] =
-          style.color;
+        vars[role === "foreground" ? "--shl-fg" : "--shl-bg"] = style.color;
       }
       continue;
     }
