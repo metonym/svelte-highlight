@@ -39,7 +39,7 @@ export function createStreamHighlighter() {
   /** @type {string[]} */
   let finalizedOpenScopes = [];
   let renderedCommittedCount = 0;
-  /** @type {import("./stream-preview.d.ts").PreviewCache | undefined} */
+  /** @type {import("./stream-preview.js").PreviewCache | undefined} */
   let previewCache;
 
   /** @type {string[]} */
