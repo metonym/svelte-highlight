@@ -561,11 +561,12 @@ export function applyEdits(source, edits) {
       });
       continue;
     }
-    const replaced =
-      hit.strategy === "exact" || hit.strategy === "trailing-whitespace"
-        ? replaceLines
-        : reindent(replaceLines, searchLines, lines.slice(start, end));
-    splices.push({ start, end, lines: replaced });
+    const found = lines.slice(start, end);
+    splices.push({
+      start,
+      end,
+      lines: reindent(replaceLines, searchLines, found),
+    });
     results.push({
       edit,
       status: "applied",
@@ -624,16 +625,9 @@ export function streamEditPrefix(source, partialOutput, { done = false } = {}) {
       settled = false;
       break;
     }
-    const replaced =
-      hit.strategy === "exact" || hit.strategy === "trailing-whitespace"
-        ? splitText(edit.replace).lines
-        : reindent(
-            splitText(edit.replace).lines,
-            searchLines,
-            lines.slice(hit.start, hit.start + searchLines.length),
-          );
-    out.push(...replaced);
     pos = hit.start + searchLines.length;
+    const found = lines.slice(hit.start, pos);
+    out.push(...reindent(splitText(edit.replace).lines, searchLines, found));
   }
   const finished = done && settled;
   if (finished) out.push(...lines.slice(pos));
@@ -770,14 +764,7 @@ export function patchToState(file) {
     const a = beforeLines.length - aN;
     const b = afterLines.length - bN;
     const last = blocks[blocks.length - 1];
-    if (
-      last &&
-      last.type === type &&
-      !last.unknown &&
-      !unknown &&
-      last.aEnd === a &&
-      last.bEnd === b
-    ) {
+    if (last?.type === type && !last.unknown && !unknown) {
       last.aEnd += aN;
       last.bEnd += bN;
       return;
@@ -824,18 +811,11 @@ export function patchToState(file) {
         if (l.type === "-") {
           beforeLines.push(l.text);
           dels++;
-        }
-        i++;
-      }
-      // Re-walk for adds, keeping their order.
-      let j = i - 1;
-      while (j >= 0 && ls[j]?.type !== " ") j--;
-      for (let t = j + 1; t < i; t++) {
-        const l = /** @type {{ type: string, text: string }} */ (ls[t]);
-        if (l.type === "+") {
+        } else {
           afterLines.push(l.text);
           adds++;
         }
+        i++;
       }
       push("change", dels, adds);
     }
