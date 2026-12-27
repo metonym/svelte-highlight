@@ -741,10 +741,6 @@ test("paintHighlights - paints text with CSS highlights, updates, and cleans up"
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
   await mount(PaintHighlights);
   const code = page.locator("pre code");
   await expect(page.getByTestId("engine")).toHaveText("css-highlights");
@@ -891,11 +887,6 @@ test("Highlight css-highlights engine - paints plain text with one range per sty
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   await mount(HighlightCssHighlights);
 
   await expect.poll(() => readResolvedEngine(page)).toBe("css-highlights");
@@ -923,11 +914,6 @@ test("Highlight css-highlights engine - repaints on code, language, theme, and e
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   await mount(HighlightCssHighlights);
   const code = page.locator("code.hljs");
 
@@ -973,11 +959,6 @@ test("Highlight css-highlights engine - unregisters its highlights on unmount", 
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const component = await mount(HighlightCssHighlights);
   await expect
     .poll(() => page.evaluate(collectHighlightRanges))
@@ -991,11 +972,6 @@ test("Highlight css-highlights engine - instances on one page use distinct names
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   await mount(HighlightCssHighlightsTwoInstances);
 
   // Two Highlights and one HighlightEditable, in mount order. Each paints
@@ -1086,11 +1062,6 @@ test("Highlight css-highlights engine - keeps the DOM markup until the resolver 
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await page.evaluate(watchForFlash);
   await mount(HighlightCssHighlightsLazy);
@@ -1116,11 +1087,6 @@ test("Highlight css-highlights engine - reports the DOM engine until the first p
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1137,11 +1103,6 @@ test("Highlight css-highlights engine - reports the DOM engine when the resolver
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunkUrl = /\/highlight-cascade-[\w-]+\.js$/;
   const failed = page.waitForEvent("requestfailed", (request) =>
     chunkUrl.test(request.url()),
@@ -1169,11 +1130,6 @@ test("Highlight css-highlights engine - paints the latest props once the resolve
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1201,11 +1157,6 @@ test("Highlight css-highlights engine - keeps the DOM markup when the engine swi
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1220,11 +1171,6 @@ test("Highlight css-highlights engine - paints nothing when unmounted during the
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1256,11 +1202,6 @@ test("HighlightEditable css-highlights engine - keeps the DOM spans until the re
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await page.evaluate(watchForFlash);
   await mount(HighlightEditableCssHighlightsLazy);
@@ -1288,11 +1229,6 @@ test("HighlightEditable css-highlights engine - reports the DOM engine until the
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightEditableCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1310,11 +1246,6 @@ test("HighlightEditable css-highlights engine - reports the DOM engine when the 
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunkUrl = /\/highlight-cascade-[\w-]+\.js$/;
   const failed = page.waitForEvent("requestfailed", (request) =>
     chunkUrl.test(request.url()),
@@ -1342,11 +1273,6 @@ test("HighlightEditable css-highlights engine - paints the latest props once the
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightEditableCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1372,11 +1298,6 @@ test("HighlightEditable css-highlights engine - keeps the DOM spans when the eng
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightEditableCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1395,11 +1316,6 @@ test("HighlightEditable css-highlights engine - paints nothing when unmounted du
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const chunk = await holdCascadeChunk(page);
   await mount(HighlightEditableCssHighlightsLazy);
   await expect.poll(chunk.requested).toBe(true);
@@ -1535,11 +1451,6 @@ for (const [label, theme] of [
     mount,
     page,
   }) => {
-    const supported = await page.evaluate(
-      () => typeof CSS !== "undefined" && "highlights" in CSS,
-    );
-    test.skip(!supported, "CSS Custom Highlight API not supported");
-
     await mount(HighlightCssHighlightsColors, { props: { theme } });
     await expect.poll(() => page.evaluate(colorsPainted)).toBe(true);
     expect(await page.evaluate(colorMismatches)).toEqual([]);
@@ -1556,11 +1467,6 @@ for (const [label, theme] of [
     mount,
     page,
   }) => {
-    const supported = await page.evaluate(
-      () => typeof CSS !== "undefined" && "highlights" in CSS,
-    );
-    test.skip(!supported, "CSS Custom Highlight API not supported");
-
     await mount(HighlightEditableCssHighlightsColors, { props: { theme } });
     await expect.poll(() => page.evaluate(colorsPainted)).toBe(true);
     expect(await page.evaluate(colorMismatches)).toEqual([]);
@@ -1579,11 +1485,6 @@ for (const [label, theme] of [
     // Mounts every sample under both engines and types one key at a time.
     // That takes up to 10 s on its own in WebKit under load.
     test.slow();
-    const supported = await page.evaluate(
-      () => typeof CSS !== "undefined" && "highlights" in CSS,
-    );
-    test.skip(!supported, "CSS Custom Highlight API not supported");
-
     await mount(HighlightEditableCssHighlightsColors, { props: { theme } });
     await expect.poll(() => page.evaluate(colorsPainted)).toBe(true);
 
@@ -2589,11 +2490,6 @@ test("HighlightEditable css-highlights engine - paints tokens with no nested per
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   await mount(HighlightEditableCssHighlights);
 
   await expect.poll(() => readResolvedEngine(page)).toBe("css-highlights");
@@ -2612,11 +2508,6 @@ test("HighlightEditable css-highlights engine - unrelated lines stay connected a
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const lines = Array.from({ length: 5 }, (_, i) => `line ${i}`).join("\n");
   await mount(HighlightEditableCssHighlights, {
     props: { initialCode: lines },
@@ -2642,11 +2533,6 @@ test("HighlightEditable css-highlights engine - keeps the edited line's text nod
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const lines = Array.from({ length: 5 }, (_, i) => `const v${i} = 1;`).join(
     "\n",
   );
@@ -2685,11 +2571,6 @@ test("HighlightEditable css-highlights engine - Enter mid-document repaints shif
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-  test.skip(!supported, "CSS Custom Highlight API not supported");
-
   const lines = Array.from({ length: 6 }, (_, i) => `const a${i} = ${i};`).join(
     "\n",
   );
@@ -2801,24 +2682,16 @@ test("Search - shows a match count and highlights occurrences in the rendered wi
   mount,
   page,
 }) => {
-  const supported = await page.evaluate(
-    () => typeof CSS !== "undefined" && "highlights" in CSS,
-  );
-
   await mount(HighlightSearch);
 
   await page.getByTestId("query").fill("NEEDLE");
   await expect(page.getByTestId("count")).not.toHaveText("0");
 
-  if (supported) {
-    const painted = await page.evaluate(() => {
-      const highlight = CSS.highlights.get("shl-search");
-      return highlight ? highlight.size > 0 : false;
-    });
-    expect(painted).toBe(true);
-  } else {
-    await expect(page.locator("mark[data-shl-search]").first()).toBeVisible();
-  }
+  const painted = await page.evaluate(() => {
+    const highlight = CSS.highlights.get("shl-search");
+    return highlight ? highlight.size > 0 : false;
+  });
+  expect(painted).toBe(true);
 });
 
 test("Search - next scrolls the current match into the rendered window", async ({
