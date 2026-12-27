@@ -493,7 +493,7 @@ class Tokenizer {
         }
       }
       sub.run();
-      const finished = sub.finish();
+      result = { language: subLanguage, ...sub.finish() };
       this.subContinuations[subLanguage] = {
         beginPos,
         frames: sub.frames.map((f) => ({
@@ -501,11 +501,6 @@ class Tokenizer {
           beginMatch: f.beginMatch,
           beginPos: f.beginPos,
         })),
-      };
-      result = {
-        language: subLanguage,
-        relevance: finished.relevance,
-        events: finished.events,
       };
     } else {
       result = this.registry.tokenizeAuto(
@@ -1104,7 +1099,6 @@ class Tokenizer {
       if (!match) break;
       if (match.index >= stopAt) return;
 
-      const framesBefore = this.frames.length;
       const topBefore = this.top;
       this.buffer += this.code.slice(this.pos, match.index);
 
@@ -1120,11 +1114,7 @@ class Tokenizer {
       }
 
       let next = match.index + consumed;
-      if (
-        next === this.pos &&
-        this.frames.length === framesBefore &&
-        this.top === topBefore
-      ) {
+      if (next === this.pos && this.top === topBefore) {
         // 0-width match made no progress: consume one char (as hljs does).
         this.buffer += this.code.slice(this.pos, this.pos + 1);
         next = this.pos + 1;
@@ -1133,17 +1123,13 @@ class Tokenizer {
     }
   }
 
-  /** @returns {{ relevance: number, events: ScopeEvent[], aborted: boolean }} */
+  /** @returns {{ relevance: number, events: ScopeEvent[] }} */
   finish() {
     this.buffer += this.code.slice(this.pos);
     this.pos = this.code.length;
     this.flush();
     while (this.openScopes > 0) this.close();
-    return {
-      relevance: this.relevance,
-      events: this.events,
-      aborted: this.aborted,
-    };
+    return { relevance: this.relevance, events: this.events };
   }
 
   /**
@@ -1482,11 +1468,7 @@ export function createRegistry() {
      */
     get(name) {
       const key = (name || "").toLowerCase();
-      const aliasKey = aliases.get(key);
-      return (
-        programs.get(key) ??
-        (aliasKey === undefined ? undefined : programs.get(aliasKey))
-      );
+      return programs.get(key) ?? programs.get(aliases.get(key) ?? key);
     },
 
     /** @returns {string[]} */
@@ -1505,12 +1487,7 @@ export function createRegistry() {
       const tokenizer = new Tokenizer(this, program);
       tokenizer.code = code;
       tokenizer.run();
-      const result = tokenizer.finish();
-      return {
-        language,
-        relevance: result.relevance,
-        events: result.events,
-      };
+      return { language, ...tokenizer.finish() };
     },
 
     /**
@@ -1526,10 +1503,7 @@ export function createRegistry() {
         tokenizer.code = code;
         try {
           tokenizer.run();
-          if (!tokenizer.aborted) {
-            const result = tokenizer.finish();
-            return { relevance: result.relevance, events: result.events };
-          }
+          if (!tokenizer.aborted) return tokenizer.finish();
         } catch {
           // A grammar that errors (e.g. TokenizerLoopError) scores 0.
         }
@@ -1552,10 +1526,7 @@ export function createRegistry() {
         const program = this.get(name);
         return program && !program.ir.disableAutodetect;
       });
-      const sample =
-        code.length > DETECT_SAMPLE_LIMIT
-          ? code.slice(0, DETECT_SAMPLE_LIMIT)
-          : code;
+      const sample = code.slice(0, DETECT_SAMPLE_LIMIT);
       /** @type {{ language: string | undefined, relevance: number, events: ScopeEvent[], secondBest?: { language: string | undefined, relevance: number } }} */
       let best = {
         language: undefined,
@@ -1565,12 +1536,7 @@ export function createRegistry() {
       /** @type {{ language: string | undefined, relevance: number, events: ScopeEvent[] } | undefined} */
       let secondBest;
       for (const name of candidates) {
-        const scored = this.score(sample, name);
-        const entry = {
-          language: name,
-          relevance: scored.relevance,
-          events: scored.events,
-        };
+        const entry = { language: name, ...this.score(sample, name) };
         if (this.beats(entry, best)) {
           secondBest = best.language ? best : secondBest;
           best = entry;
@@ -1601,13 +1567,9 @@ export function createRegistry() {
      */
     beats(a, b) {
       if (a.relevance !== b.relevance) return a.relevance > b.relevance;
-      if (a.language && b.language) {
-        const aLang = this.get(a.language);
-        const bLang = this.get(b.language);
-        if (aLang?.ir.supersetOf === b.language) return true;
-        if (bLang?.ir.supersetOf === a.language) return false;
-      }
-      return false; // stable: first candidate wins ties
+      if (!a.language || !b.language) return false;
+      // Stable: the first candidate wins other ties.
+      return this.get(a.language)?.ir.supersetOf === b.language;
     },
 
     /**
@@ -1864,8 +1826,7 @@ export function createRegistry() {
       tokenizer.code = code;
       tokenizer.restore(snap);
       tokenizer.run();
-      const result = tokenizer.finish();
-      return { events: result.events, relevance: result.relevance };
+      return tokenizer.finish();
     },
   };
 
