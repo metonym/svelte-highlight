@@ -8,7 +8,6 @@ import AnsiOutputStreaming from "./AnsiOutput.streaming.test.svelte";
 import AnsiOutput from "./AnsiOutput.test.svelte";
 import CodeToolbar from "./CodeToolbar.test.svelte";
 import CodeWindow from "./CodeWindow.test.svelte";
-import CopyButtonAbsolute from "./CopyButton.absolute.test.svelte";
 import CopyButtonAsyncCopy from "./CopyButton.asyncCopy.test.svelte";
 import CopyButtonCustomCopy from "./CopyButton.customCopy.test.svelte";
 import CopyButton from "./CopyButton.test.svelte";
@@ -37,7 +36,6 @@ import HighlightElement from "./HighlightElement.test.svelte";
 import HighlightAutoSyncDispatchOnce from "./HighlightAutoSync.dispatchOnce.test.svelte";
 import HighlightAutoSyncEmptyCode from "./HighlightAutoSync.emptyCode.test.svelte";
 import HighlightAutoSyncEvents from "./HighlightAutoSync.events.test.svelte";
-import HighlightAutoSyncLanguageRestriction from "./HighlightAutoSync.languageRestriction.test.svelte";
 import HighlightAutoSyncNoCandidate from "./HighlightAutoSync.noCandidate.test.svelte";
 import HighlightAutoSyncSecondBest from "./HighlightAutoSync.secondBest.test.svelte";
 import HighlightAutoSync from "./HighlightAutoSync.test.svelte";
@@ -61,9 +59,7 @@ import EditablePrerendered from "./Editable.prerendered.test.svelte";
 import HighlightStream from "./HighlightStream.test.svelte";
 import HighlightStreamVirtualize from "./HighlightStream.virtualize.test.svelte";
 import HighlightStyleDedupe from "./HighlightStyle.dedupe.test.svelte";
-import HighlightStyleEmptyScopeClass from "./HighlightStyle.emptyScopeClass.test.svelte";
-import HighlightStyleNonce from "./HighlightStyle.nonce.test.svelte";
-import HighlightStyleNoTheme from "./HighlightStyle.noTheme.test.svelte";
+import HighlightStyle from "./HighlightStyle.test.svelte";
 import HighlightStyleThemeSwitch from "./HighlightStyle.themeSwitch.test.svelte";
 import HighlightVirtualLarge from "./HighlightVirtual.large.test.svelte";
 import HighlightVirtual from "./HighlightVirtual.test.svelte";
@@ -179,7 +175,9 @@ test("HighlightStyle - attaches a CSP nonce to the injected <style> tag", async 
   mount,
   page,
 }) => {
-  await mount(HighlightStyleNonce);
+  await mount(HighlightStyle, {
+    props: { theme: styles.a11yDark, nonce: "test-nonce" },
+  });
 
   await expect(page.locator("style[nonce='test-nonce']")).toHaveCount(1);
 });
@@ -188,7 +186,7 @@ test("HighlightStyle - renders nothing when no theme is provided", async ({
   mount,
   page,
 }) => {
-  await mount(HighlightStyleNoTheme);
+  await mount(HighlightStyle);
 
   const headText = await page
     .locator("head")
@@ -201,7 +199,9 @@ test("HighlightStyle - falls back to the auto-hash when scopeClass is an empty s
   mount,
   page,
 }) => {
-  await mount(HighlightStyleEmptyScopeClass);
+  await mount(HighlightStyle, {
+    props: { theme: styles.a11yDark, scopeClass: "" },
+  });
 
   const wrapper = page.getByTestId("wrapper");
   const scopeClass = await wrapper.getAttribute("class");
@@ -1898,7 +1898,12 @@ test("LineNumbers - lineStates colors added/removed lines and exempts focus line
 });
 
 test("Auto-highlighting with language restriction", async ({ mount, page }) => {
-  await mount(HighlightAutoSyncLanguageRestriction);
+  await mount(HighlightAutoSync, {
+    props: {
+      code: "const x = 42;",
+      languageNames: ["javascript", "typescript"],
+    },
+  });
 
   // Should detect as javascript since we restricted to ["javascript", "typescript"]
   await expect(page.locator("pre")).toHaveAttribute(
@@ -2066,7 +2071,7 @@ test("CopyButton - absolute false lays out inline instead of overlaying", async 
   mount,
   page,
 }) => {
-  await mount(CopyButtonAbsolute);
+  await mount(CopyButton, { props: { absolute: false } });
 
   await expect(page.getByRole("button", { name: "Copy" })).toHaveCSS(
     "position",
@@ -2783,34 +2788,23 @@ test("HighlightStream - mid-line chunks keep the onhighlight payload growing wit
   await mount(HighlightStreamMidLineHighlight);
 
   const appendChunk = page.getByTestId("append-chunk");
-  const lengthsEl = page.getByTestId("payload-lengths");
+  const snapshot = page.getByTestId("highlighted-snapshot");
 
   let previousLength = 0;
   for (let sent = 1; sent <= 4; sent++) {
     // Each chunk's highlight payload must be observed before the next append.
     await appendChunk.click();
-    // Mount / empty-code passes may push 0-length payloads first; assert on
-    // the latest length after this append so mid-line growth is what we check.
     await expect
-      .poll(async () => {
-        const lengths = JSON.parse(
-          (await lengthsEl.textContent()) ?? "[]",
-        ) as number[];
-        return lengths[lengths.length - 1] ?? 0;
-      })
+      .poll(async () => (await snapshot.textContent())?.length ?? 0)
       .toBeGreaterThan(previousLength);
-    const lengths = JSON.parse(
-      (await lengthsEl.textContent()) ?? "[]",
-    ) as number[];
-    previousLength = lengths[lengths.length - 1] ?? 0;
-    expect(previousLength).toBeGreaterThan(0);
+    previousLength = (await snapshot.textContent())?.length ?? 0;
   }
 
   await page.getByTestId("finish").click();
   await expect(
     page.getByTestId("reference-highlighted-snapshot"),
   ).toBeVisible();
-  expect(await page.getByTestId("highlighted-snapshot").textContent()).toBe(
+  expect(await snapshot.textContent()).toBe(
     await page.getByTestId("reference-highlighted-snapshot").textContent(),
   );
 });
@@ -2912,9 +2906,10 @@ test("HighlightStream - a non-append edit reuses the session instead of restarti
 }) => {
   await mount(HighlightStreamRegenerate);
 
-  await page.getByTestId("append-1").click();
-  await page.getByTestId("append-2").click();
-  await page.getByTestId("append-3").click();
+  const append = page.getByTestId("append");
+  await append.click();
+  await append.click();
+  await append.click();
   await expect(
     page.getByTestId("stream").locator("[data-line='2']"),
   ).toBeVisible();
@@ -3986,6 +3981,7 @@ test("MarkdownStream - streams prose and two fences with the right languages", a
   await expect(prose).toHaveCount(2);
   await expect(prose.nth(0)).toHaveText("Here is a reply.");
   await expect(prose.nth(1)).toHaveText("And a script.");
+  await expect(page.getByTestId("fence-count")).toHaveText("2");
 });
 
 test("MarkdownStream - regeneration keeps earlier fence elements", async ({
@@ -4022,6 +4018,7 @@ test("MarkdownStream - a complete done buffer highlights without a later text ch
   await expect(container.locator(".hljs-keyword").first()).toHaveText(
     "function",
   );
+  await expect(page.getByTestId("done-count")).toHaveText("1");
 });
 
 test("MarkdownStream - unknown language falls back to plaintext without errors", async ({

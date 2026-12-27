@@ -13,7 +13,6 @@
   let linesSent = 0;
   let done = false;
   let highlighted = "";
-  let highlightCount = 0;
   let referenceHighlighted = "";
 
   function appendLines(n) {
@@ -58,12 +57,10 @@
   data-testid="stream"
   onhighlight={(e) => {
     highlighted = e.highlighted;
-    highlightCount += 1;
   }}
 />
 
 <span data-testid="lines-sent">{linesSent}</span>
-<span data-testid="highlight-count">{highlightCount}</span>
 <pre data-testid="highlighted-snapshot" style="display:none">{highlighted}</pre>
 <pre
   data-testid="reference-highlighted-snapshot"

@@ -3,18 +3,15 @@
   import javascript from "svelte-highlight/languages/javascript";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
+  const LINES = ["const a = 1;\n", "const b = 2;\n", "const c = 3;\n"];
+
   let code = "";
+  let sent = 0;
   let highlighted = "";
   let referenceHighlighted = "";
 
-  function appendChunk1() {
-    code += "const a = 1;\n";
-  }
-  function appendChunk2() {
-    code += "const b = 2;\n";
-  }
-  function appendChunk3() {
-    code += "const c = 3;\n";
+  function appendLine() {
+    code += LINES[sent++];
   }
 
   // Simulates an LLM "regenerate the last paragraph": edits a line that
@@ -28,15 +25,7 @@
 
 <svelte:head>{@html atomOneDark}</svelte:head>
 
-<button type="button" data-testid="append-1" on:click={appendChunk1}>
-  Append 1
-</button>
-<button type="button" data-testid="append-2" on:click={appendChunk2}>
-  Append 2
-</button>
-<button type="button" data-testid="append-3" on:click={appendChunk3}>
-  Append 3
-</button>
+<button type="button" data-testid="append" on:click={appendLine}>Append</button>
 <button type="button" data-testid="regenerate" on:click={regenerateEarlierLine}>
   Regenerate earlier line
 </button>

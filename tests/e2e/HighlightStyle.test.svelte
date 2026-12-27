@@ -5,6 +5,6 @@
   const code = "const add = (a, b) => a + b;";
 </script>
 
-<HighlightStyle>
+<HighlightStyle data-testid="wrapper" {...$$props}>
   <Highlight language={typescript} {code} />
 </HighlightStyle>
