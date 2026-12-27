@@ -22,12 +22,15 @@
   // windowchange fired, for every dispatch so far.
   let rowsReady = true;
 
-  function onWindowChange(event) {
-    win = event.detail;
+  // A caller's `onscroll` must not replace the component's own.
+  let scrolls = 0;
+
+  function onWindowChange(detail) {
+    win = detail;
     const row = document.querySelector(
-      `[data-testid="virtual"] [data-line="${event.detail.start}"]`,
+      `[data-testid="virtual"] [data-line="${detail.start}"]`,
     );
-    if (event.detail.lineCount > 0 && !row) rowsReady = false;
+    if (detail.lineCount > 0 && !row) rowsReady = false;
   }
 </script>
 
@@ -40,8 +43,9 @@
   {overscan}
   data-testid="virtual"
   style="height: 300px; width: 600px;"
-  on:windowchange={onWindowChange}
-  on:tokenize={(e) => (tokenized = e.detail)}
+  onwindowchange={onWindowChange}
+  onscroll={() => (scrolls += 1)}
+  ontokenize={(e) => (tokenized = e)}
   {...$$restProps}
 />
 <pre data-testid="window">{JSON.stringify(win)}</pre>

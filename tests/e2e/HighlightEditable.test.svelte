@@ -21,8 +21,8 @@
   tabSize={2}
   {readonly}
   --outline-color="rgb(255, 0, 0)"
-  on:change={() => (changes += 1)}
-  on:history={(e) => (historyState = e.detail)}
+  onchange={() => (changes += 1)}
+  onhistory={(e) => (historyState = e)}
 />
 <input type="text" data-testid="after" />
 

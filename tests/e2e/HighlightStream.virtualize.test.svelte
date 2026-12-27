@@ -11,6 +11,7 @@
   let code = "";
   let done = false;
   let doneCount = 0;
+  let scrolls = 0;
   let windowChangeCount = 0;
   let lastWindow = { start: 0, end: 0, lineCount: 0 };
 
@@ -56,10 +57,11 @@
   {overscan}
   data-testid="stream"
   style="height: 300px; width: 600px;"
-  on:done={() => (doneCount += 1)}
-  on:windowchange={(e) => {
+  ondone={() => (doneCount += 1)}
+  onscroll={() => (scrolls += 1)}
+  onwindowchange={(e) => {
     windowChangeCount += 1;
-    lastWindow = e.detail;
+    lastWindow = e;
   }}
 />
 <button

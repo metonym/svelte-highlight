@@ -1,78 +1,67 @@
 <script>
-  /** @type {string} */
-  export let highlighted = "";
-
-  /** @type {number} */
-  export let speed = 30;
-
-  /** @type {boolean} */
-  export let play = true;
-
-  /**
-   * Accessible name of the scrollable code region. Inside a CodeWindow, the
-   * window's `title` or `label` is the default.
-   * @type {string | undefined}
-   */
-  export let label = undefined;
-
-  import { createEventDispatcher, getContext, onMount } from "svelte";
+  import { getContext, onMount, untrack } from "svelte";
   import { CODE_REGION } from "./code-region.js";
   import { linear } from "./typewriter-easing.js";
   import {
     buildUnitMarkup,
     computeWordBoundaries,
     createTypewriterSplitter,
-    tokenizeTypewriter as tokenize,
+    tokenizeTypewriter,
     unitText,
   } from "./typewriter-units.js";
 
+  /** @type {import("./Typewriter.svelte.d.ts").TypewriterProps} */
+  const {
+    highlighted = "",
+    speed = 30,
+    play = true,
+    easing = linear,
+    granularity = "char",
+    label,
+    ondone,
+    onprogress,
+    ...rest
+  } = $props();
+
   /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
   const region = getContext(CODE_REGION);
-
-  /** @type {(t: number) => number} */
-  export let easing = linear;
-
-  /** @type {"char" | "word"} */
-  export let granularity = "char";
-
-  const dispatch = createEventDispatcher();
 
   // Above this many units, per-char spans cost more than whole-string rebuilds.
   const UNIT_THRESHOLD = 20000;
 
   const EMPTY_PARTS = { head: "", tail: "" };
 
-  /** @type {boolean} */
-  let mounted = false;
+  let mounted = $state(false);
+  let revealed = $state(0);
 
-  /** @type {boolean} */
-  let doneFired = false;
+  // Derived, so typing restarts only when the string itself changes.
+  const html = $derived(highlighted);
+  const units = $derived(tokenizeTypewriter(html));
+  // Assistive tech reads this full copy; the animated layer is aria-hidden.
+  const text = $derived(unitText(units));
+  const splitter = $derived(createTypewriterSplitter(units, html));
+  const total = $derived(units.reduce((sum, unit) => sum + unit.visible, 0));
+  const wordBoundaries = $derived(
+    granularity === "word" ? computeWordBoundaries(units) : undefined,
+  );
+  const useUnitReveal = $derived(mounted && total <= UNIT_THRESHOLD);
 
-  /** Exported only for `bind:revealed`; overwritten every frame. @type {number} */
-  export let revealed = 0;
+  // SSR: full content up front.
+  const parts = $derived(
+    useUnitReveal
+      ? EMPTY_PARTS
+      : mounted
+        ? splitter.splitAt(revealed)
+        : { head: html, tail: "" },
+  );
 
-  /** Exported only for `bind:total`; derived from `units`. @type {number} */
-  export let total = 0;
-
-  /** @type {number | undefined} */
-  let rafId;
-
-  /** Excludes paused time. @type {number} */
-  let elapsedMs = 0;
-
-  /** `undefined` right after a (re)start. @type {number | undefined} */
-  let frameTime;
-
-  /** @type {string | undefined} */
-  let prevHighlighted;
-
-  /** @type {HTMLElement} */
-  let contentEl;
+  /** @type {HTMLElement | undefined} */
+  let contentEl = $state.raw();
 
   /** @type {HTMLElement[]} */
   let unitEls = [];
 
-  /** @type {ReturnType<typeof tokenize> | undefined} */
+  /** @type {ReturnType<typeof tokenizeTypewriter> | undefined} */
   let paintedUnits;
 
   let revealedInDom = 0;
@@ -137,109 +126,81 @@
     return result;
   }
 
-  function stopLoop() {
-    if (rafId !== undefined) cancelAnimationFrame(rafId);
-    rafId = undefined;
-  }
+  /** @type {number | undefined} */
+  let rafId;
+
+  /** Excludes paused time. */
+  let elapsedMs = 0;
+
+  /** `undefined` right after a (re)start. @type {number | undefined} */
+  let frameTime;
+
+  let doneFired = false;
 
   function fireDone() {
-    if (!doneFired && total > 0 && revealed >= total) {
-      doneFired = true;
-      dispatch("done");
-    }
+    if (doneFired || total === 0) return;
+    doneFired = true;
+    ondone?.();
   }
 
   /**
    * Clamped to `[0, total]` since a custom `easing` may overshoot `[0, 1]`.
    * @param {number} now
    */
-  function tick(now) {
+  function step(now) {
+    rafId = undefined;
     if (frameTime !== undefined) elapsedMs += now - frameTime;
     frameTime = now;
 
     const duration = Math.max(0, speed) * total;
     const t = duration > 0 ? Math.min(1, elapsedMs / duration) : 1;
     let target = Math.round(easing(t) * total);
-    if (granularity === "word" && wordBoundaries)
-      target = snapToWordBoundary(target, wordBoundaries);
+    if (wordBoundaries) target = snapToWordBoundary(target, wordBoundaries);
     const next = Math.min(total, Math.max(0, target));
-    if (next > revealed) {
-      revealed = next;
-      dispatch("progress", { revealed, total });
-    }
-
+    const advanced = next > revealed;
+    if (advanced) revealed = next;
     if (useUnitReveal) syncUnitDom();
 
-    if (revealed >= total) {
-      stopLoop();
-      fireDone();
+    // Before the callbacks, which may unmount the component.
+    const complete = revealed >= total;
+    if (!complete) rafId = requestAnimationFrame(step);
+    if (advanced) onprogress?.({ revealed, total });
+    if (complete) fireDone();
+  }
+
+  // Before the render, so new code never shows at the old position.
+  $effect.pre(() => {
+    void units;
+    revealed = 0;
+    elapsedMs = 0;
+    doneFired = false;
+  });
+
+  // `revealed` stays untracked, or each frame would restart the loop.
+  $effect(() => {
+    void units;
+    const playing = play;
+    if (!mounted) return;
+    if (useUnitReveal) untrack(syncUnitDom);
+    if (untrack(() => revealed) >= total) {
+      untrack(fireDone);
       return;
     }
-    rafId = requestAnimationFrame(tick);
-  }
-
-  function startLoop() {
+    if (!playing) return;
     frameTime = undefined;
-    rafId = requestAnimationFrame(tick);
-  }
-
-  function sync() {
-    stopLoop();
-    if (!mounted) return;
-
-    if (useUnitReveal) syncUnitDom();
-
-    if (play && revealed < total) {
-      startLoop();
-    } else if (revealed >= total) {
-      fireDone();
-    }
-  }
-
-  $: units = tokenize(highlighted);
-  // Assistive tech reads this full copy; the animated layer is aria-hidden.
-  $: text = unitText(units);
-  $: splitter = createTypewriterSplitter(units, highlighted);
-  $: total = units.reduce((sum, unit) => sum + unit.visible, 0);
-  $: wordBoundaries =
-    granularity === "word" ? computeWordBoundaries(units) : null;
-  $: bigInput = total > UNIT_THRESHOLD;
-  $: useUnitReveal = mounted && !bigInput;
-
-  // Restart when `highlighted` changes; `void useUnitReveal` orders this after it.
-  $: if (highlighted !== prevHighlighted) {
-    prevHighlighted = highlighted;
-    doneFired = false;
-    elapsedMs = 0;
-    revealed = 0;
-    void useUnitReveal;
-    sync();
-  }
-
-  $: {
-    void [play, speed, easing, mounted, useUnitReveal];
-    sync();
-  }
-
-  // SSR: full content up front.
-  $: parts = useUnitReveal
-    ? EMPTY_PARTS
-    : mounted
-      ? splitter.splitAt(revealed)
-      : { head: highlighted, tail: "" };
-  $: showCaret = mounted && revealed < total;
+    rafId = requestAnimationFrame(step);
+    return () => {
+      if (rafId !== undefined) cancelAnimationFrame(rafId);
+    };
+  });
 
   onMount(() => {
     mounted = true;
-
-    return () => {
-      stopLoop();
-    };
   });
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-<pre {...$$restProps}><code
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<pre {...rest}><code
     class:hljs={true}
     tabindex="0"
     role="region"
@@ -250,7 +211,7 @@
         class="typewriter-content"
         bind:this={contentEl}
         hidden={!useUnitReveal}
-      ></span>{#if !useUnitReveal}{@html parts.head}{#if showCaret}<span
+      ></span>{#if !useUnitReveal}{@html parts.head}{#if mounted && revealed < total}<span
         class="typewriter-caret"></span>{/if}<span class="typewriter-rest"
         >{@html parts.tail}</span
       >{/if}</span

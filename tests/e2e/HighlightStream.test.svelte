@@ -36,8 +36,8 @@
   {code}
   {done}
   data-testid="stream"
-  on:highlight={() => (highlightCount += 1)}
-  on:done={() => (doneCount += 1)}
+  onhighlight={() => (highlightCount += 1)}
+  ondone={() => (doneCount += 1)}
 />
 
 <span data-testid="highlight-count">{highlightCount}</span>

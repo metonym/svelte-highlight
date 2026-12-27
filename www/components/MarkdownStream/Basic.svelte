@@ -49,7 +49,7 @@ Let me know if you'd like more examples!`;
 </script>
 
 <MarkdownStream {text} {done}>
-  <svelte:fragment slot="fence" let:segment let:language>
+  {#snippet fence({ segment, language })}
     {#if segment.code}
       <HighlightStream
         code={segment.code}
@@ -60,7 +60,7 @@ Let me know if you'd like more examples!`;
         class={THEME_MODULE_NAME}
       />
     {/if}
-  </svelte:fragment>
+  {/snippet}
 </MarkdownStream>
 
 <Button size="small" kind="tertiary" style="margin-top: 0.75rem" on:click={run}>

@@ -67,12 +67,8 @@
   virtualize
   class={THEME_MODULE_NAME}
   style="height: 320px"
-  on:windowchange={(e) => {
-    ({
-      start: windowStart,
-      end: windowEnd,
-      lineCount: windowLineCount,
-    } = e.detail);
+  onwindowchange={(e) => {
+    ({ start: windowStart, end: windowEnd, lineCount: windowLineCount } = e);
   }}
 />
 

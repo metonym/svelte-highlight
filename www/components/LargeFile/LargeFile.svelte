@@ -80,8 +80,8 @@
 
   // windowchange fires once the new rows are in the DOM; one more frame
   // covers layout and paint.
-  function onWindowChange(event) {
-    win = event.detail;
+  function onWindowChange(detail) {
+    win = detail;
     if (!paintStart || win.lineCount === 0) return;
     const start = paintStart;
     paintStart = 0;
@@ -252,8 +252,8 @@
         class={THEME_MODULE_NAME}
         style="height: 480px"
         tokenizeAhead
-        on:windowchange={onWindowChange}
-        on:tokenize={(event) => (tokenized = event.detail)}
+        onwindowchange={onWindowChange}
+        ontokenize={(event) => (tokenized = event)}
       />
     </div>
   </Column>

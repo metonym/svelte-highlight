@@ -3032,7 +3032,7 @@ test("HighlightStream - streaming chunks (split mid-keyword and mid-template-lit
   const highlightCount = page.getByTestId("highlight-count");
   const stream = page.getByTestId("stream").locator("code");
 
-  // Each chunk must trigger at least one `on:highlight`, even though bursts
+  // Each chunk must trigger at least one `onhighlight`, even though bursts
   // within a single frame coalesce into fewer highlight passes. The chunks
   // (see HighlightStream.test.svelte) never contain a newline until the
   // stream finishes, so the visible text growing after every chunk -  not
@@ -3067,7 +3067,7 @@ test("HighlightStream - streaming chunks (split mid-keyword and mid-template-lit
   );
 });
 
-test("HighlightStream - mid-line chunks keep on:highlight payload growing without newlines", async ({
+test("HighlightStream - mid-line chunks keep the onhighlight payload growing without newlines", async ({
   mount,
   page,
 }) => {
@@ -3161,7 +3161,7 @@ test("HighlightStream - closing a multi-line template literal re-tokenizes the e
   await expect(secondLine.locator(".hljs-string")).toHaveText("line two done`");
 });
 
-test("HighlightStream - `done` hides the caret and fires on:done", async ({
+test("HighlightStream - `done` hides the caret and calls ondone", async ({
   mount,
   page,
 }) => {
@@ -3334,7 +3334,7 @@ test("HighlightStream sealing - `done` still swaps to the canonical full render"
   );
 });
 
-test("HighlightStream sealing - dispatched `highlight` payload matches Highlight's output for the same code", async ({
+test("HighlightStream sealing - the `onhighlight` payload matches Highlight's output for the same code", async ({
   mount,
   page,
 }) => {
@@ -3385,7 +3385,7 @@ test("HighlightStream virtualize - renders a bounded number of line nodes for a 
   expect(count).toBeLessThan(200);
 });
 
-test("HighlightStream virtualize - dispatches windowchange with a bounded range", async ({
+test("HighlightStream virtualize - calls onwindowchange with a bounded range", async ({
   mount,
   page,
 }) => {
@@ -3488,7 +3488,7 @@ test("HighlightStream virtualize - autoScroll keeps the window pinned to the gro
   await expect(stream.locator(".highlight-stream-caret")).toBeVisible();
 });
 
-test("HighlightStream virtualize - `done` hides the caret and fires on:done", async ({
+test("HighlightStream virtualize - `done` hides the caret and calls ondone", async ({
   mount,
   page,
 }) => {
@@ -3772,7 +3772,7 @@ test("HighlightVirtual - white-space: pre survives a consumer style override", a
   expect(whiteSpace).toBe("pre");
 });
 
-test("HighlightVirtual - dispatches windowchange as the scrolled window moves", async ({
+test("HighlightVirtual - calls onwindowchange as the scrolled window moves", async ({
   mount,
   page,
 }) => {
@@ -4008,10 +4008,7 @@ test('Typewriter - granularity="word" still completes and settles to the full co
   );
 });
 
-test("Typewriter - dispatches progress and exposes bindable revealed/total", async ({
-  mount,
-  page,
-}) => {
+test("Typewriter - calls onprogress as it types", async ({ mount, page }) => {
   await mount(Typewriter, { props: { speed: 15 } });
 
   const progress = page.getByTestId("progress");

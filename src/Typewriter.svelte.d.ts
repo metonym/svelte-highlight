@@ -1,8 +1,11 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
-export type TypewriterProps = HTMLAttributes<HTMLPreElement> & {
-  /** Highlighted HTML from `Highlight`'s `highlighted` slot. @default "" */
+export type TypewriterProps = Omit<
+  HTMLAttributes<HTMLPreElement>,
+  "children" | "onprogress"
+> & {
+  /** `highlighted` from `Highlight`'s `children` snippet. @default "" */
   highlighted?: string;
 
   /** Milliseconds per character; `0` reveals everything at once. @default 30 */
@@ -21,11 +24,12 @@ export type TypewriterProps = HTMLAttributes<HTMLPreElement> & {
   /** Reveal one character or one word per step. @default "char" */
   granularity?: "char" | "word";
 
-  /** Revealed character count; read-only, for `bind:revealed`. @default 0 */
-  revealed?: number;
+  /** Called when typing finishes. */
+  ondone?: (() => void) | undefined;
 
-  /** Total visible characters; read-only, for `bind:total`. @default 0 */
-  total?: number;
+  /** Called each time more characters show. */
+  onprogress?:
+    ((detail: { revealed: number; total: number }) => void) | undefined;
 
   /**
    * Accessible name of the scrollable code region. Inside a `CodeWindow`,
@@ -50,16 +54,6 @@ export type TypewriterProps = HTMLAttributes<HTMLPreElement> & {
   "--caret-blink"?: string;
 };
 
-export type TypewriterEvents = {
-  /** Fires when typing finishes. */
-  done: CustomEvent<null>;
-
-  /** Fires whenever `revealed` advances. */
-  progress: CustomEvent<{ revealed: number; total: number }>;
-};
-
-export default class Typewriter extends SvelteComponentTyped<
-  TypewriterProps,
-  TypewriterEvents,
-  Record<string, never>
-> {}
+declare const Typewriter: Component<TypewriterProps>;
+type Typewriter = ReturnType<typeof Typewriter>;
+export default Typewriter;

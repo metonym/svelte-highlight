@@ -45,8 +45,8 @@
   language={javascript}
   {code}
   data-testid="stream"
-  on:highlight={(e) => {
-    highlighted = e.detail.highlighted;
+  onhighlight={(e) => {
+    highlighted = e.highlighted;
   }}
 />
 

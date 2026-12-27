@@ -1,8 +1,12 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
+import type { WindowChangeDetail } from "./HighlightStream.svelte";
 import type { LanguageType } from "./languages";
 
-export type HighlightVirtualProps = HTMLAttributes<HTMLPreElement> & {
+export type HighlightVirtualProps = Omit<
+  HTMLAttributes<HTMLPreElement>,
+  "children"
+> & {
   /** Code to render. */
   code: any;
 
@@ -40,27 +44,27 @@ export type HighlightVirtualProps = HTMLAttributes<HTMLPreElement> & {
    * @default "Code"
    */
   label?: string;
-};
 
-export type HighlightVirtualEvents = {
-  /** Fired whenever the rendered window changes. */
-  windowchange: CustomEvent<{ start: number; end: number; lineCount: number }>;
+  /** Called when the rendered window changes. */
+  onwindowchange?: ((detail: WindowChangeDetail) => void) | undefined;
 
   /**
-   * Fired after each idle slice of `tokenizeAhead`, with how many lines
+   * Called after each idle slice of `tokenizeAhead`, with how many lines
    * are tokenized so far. `through === lineCount` once it's done.
    */
-  tokenize: CustomEvent<{ through: number; lineCount: number }>;
+  ontokenize?:
+    ((detail: { through: number; lineCount: number }) => void) | undefined;
 };
 
-export default class HighlightVirtual extends SvelteComponentTyped<
+declare const HighlightVirtual: Component<
   HighlightVirtualProps,
-  HighlightVirtualEvents,
-  Record<string, never>
-> {
-  /**
-   * Scroll a given line into the rendered window, without animation.
-   * `align` places it at the viewport's top (default) or middle.
-   */
-  scrollToLine(line: number, options?: { align?: "start" | "center" }): void;
-}
+  {
+    /**
+     * Scroll a given line into the rendered window, without animation.
+     * `align` places it at the viewport's top (default) or middle.
+     */
+    scrollToLine(line: number, options?: { align?: "start" | "center" }): void;
+  }
+>;
+type HighlightVirtual = ReturnType<typeof HighlightVirtual>;
+export default HighlightVirtual;

@@ -14,7 +14,7 @@
   language={typescript}
   bind:code
   class={THEME_MODULE_NAME}
-  on:history={(e) => (historyState = e.detail)}
+  onhistory={(e) => (historyState = e)}
 />
 
 <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem">

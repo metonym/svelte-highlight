@@ -27,7 +27,7 @@
   {code}
   data-testid="virtual"
   style="height: 300px; width: 600px;"
-  on:windowchange={(e) => (win = e.detail)}
+  onwindowchange={(e) => (win = e)}
 />
 <pre data-testid="window">{JSON.stringify(win)}</pre>
 <button

@@ -70,7 +70,7 @@
   language={json}
   code={longLineCode}
   data-testid="long-line-stream"
-  on:highlight={(e) => (longLineHighlighted = e.detail.highlighted)}
+  onhighlight={(e) => (longLineHighlighted = e.highlighted)}
 />
 <span data-testid="long-line-highlighted-snapshot">{longLineHighlighted}</span>
 
