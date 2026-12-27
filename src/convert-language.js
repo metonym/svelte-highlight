@@ -211,15 +211,11 @@ export function convertLanguage(hljs, name, grammarSource) {
         state.endAtLeastBegin = true; // markdown fences (CommonMark 4.5)
       } else {
         const wordSet = extractBeginWordSet(onBegin, grammarSource);
-        const lineBefore = wordSet
-          ? null
-          : extractLineBefore(onBegin, grammarSource);
-        const runLimit =
-          wordSet || lineBefore ? null : extractRunLimit(onBegin);
-        const linkGuard =
-          wordSet || lineBefore || runLimit || !onBegin.includes("scanLinks(")
-            ? null
-            : probeLinkKind(mode["on:begin"]);
+        const lineBefore = extractLineBefore(onBegin, grammarSource);
+        const runLimit = extractRunLimit(onBegin);
+        const linkGuard = onBegin.includes("scanLinks(")
+          ? probeLinkKind(mode["on:begin"])
+          : null;
         if (wordSet) {
           state.beginWordSet = wordSet;
         } else if (lineBefore) {
@@ -274,22 +270,16 @@ export function convertLanguage(hljs, name, grammarSource) {
     /** @type {GrammarState} */
     const state = { relevance: mode.relevance ?? 1, rules: [] };
     if (typeof mode.scope === "string") state.scope = aliasScope(mode.scope);
-    if (mode.begin != null && mode !== language) {
-      const begin = source(mode.begin);
-      if (begin != null) state.begin = begin;
-    }
-    if (mode.end != null) {
-      const end = source(mode.end);
-      if (end != null) state.end = end;
-    }
+    const begin = source(mode.begin);
+    if (begin != null && mode !== language) state.begin = begin;
+    const end = source(mode.end);
+    if (end != null) state.end = end;
     for (const flag of FLAGS) {
       if (mode[flag]) state[flag] = true;
     }
     if (mode.subLanguage != null) state.subLanguage = mode.subLanguage;
-    if (mode.illegal) {
-      const illegal = source(mode.illegal);
-      if (illegal != null) state.illegal = illegal;
-    }
+    const illegal = source(mode.illegal);
+    if (illegal != null) state.illegal = illegal;
 
     if (mode.keywords && typeof mode.keywords === "object") {
       state.keywords = {};
