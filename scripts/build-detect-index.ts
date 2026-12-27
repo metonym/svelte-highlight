@@ -29,37 +29,19 @@ const DEFAULT_KIND_PRIORITY = 2;
 
 type KeywordInfo = { relevance: number; kind: string };
 
-/** Expands `state.keywords` (an index into `keywordTables` after compaction). */
-function stateKeywords(
-  ir: GrammarIR,
-  keywords: NonNullable<GrammarIR["states"][number]["keywords"]>,
-): [word: string, kind: string, relevance: number][] {
-  if (typeof keywords !== "number") {
-    return Object.entries(keywords).map(([word, [kind, relevance]]) => [
-      word,
-      kind,
-      relevance,
-    ]);
-  }
-  const table = ir.keywordTables?.[keywords] ?? [];
-  return table.flatMap(([kind, relevance, words]) =>
-    words
-      .split(" ")
-      .map((word): [string, string, number] => [word, kind, relevance]),
-  );
-}
-
 function collectKeywords(ir: GrammarIR): Map<string, KeywordInfo> {
   const byWord = new Map<string, KeywordInfo>();
-  for (const state of ir.states) {
-    if (state.keywords == null) continue;
-    for (const [word, kind, relevance] of stateKeywords(ir, state.keywords)) {
-      if (relevance < 1) continue;
-      if (word.length < MIN_KEYWORD_LENGTH) continue;
-      if (EXCLUDED_KINDS.has(kind)) continue;
-      const existing = byWord.get(word);
-      if (existing === undefined || relevance > existing.relevance) {
-        byWord.set(word, { relevance, kind });
+  for (const { keywords } of ir.states) {
+    // Compaction left an index into `keywordTables`.
+    if (typeof keywords !== "number") continue;
+    for (const [kind, relevance, words] of ir.keywordTables?.[keywords] ?? []) {
+      if (relevance < 1 || EXCLUDED_KINDS.has(kind)) continue;
+      for (const word of words.split(" ")) {
+        if (word.length < MIN_KEYWORD_LENGTH) continue;
+        const existing = byWord.get(word);
+        if (existing === undefined || relevance > existing.relevance) {
+          byWord.set(word, { relevance, kind });
+        }
       }
     }
   }
