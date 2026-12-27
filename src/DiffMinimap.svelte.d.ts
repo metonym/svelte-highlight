@@ -8,7 +8,7 @@ export type DiffMinimapProps = Omit<
 > & {
   /**
    * A controller from `createDiffController`. Shows one mark per change
-   * and the visible area of every `DiffView` on it. Click to jump.
+   * and the area a `DiffView` on it shows. Click to jump.
    */
   diff: DiffController;
 };
