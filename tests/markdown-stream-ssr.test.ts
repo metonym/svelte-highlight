@@ -1,64 +1,12 @@
 // @depends-on src/MarkdownStream.svelte src/HighlightStream.svelte
-import fs from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { compile } from "svelte/compiler";
 import { render } from "svelte/server";
+import "./svelte-server.ts";
 
-const componentPath = path.join(
-  import.meta.dir,
-  "../src/MarkdownStream.svelte",
-);
-
-async function compileForServer() {
-  // Bun's default `.svelte` loader compiles for the client, so `import
-  // HighlightStream from "./HighlightStream.svelte"` inside the generated
-  // output would resolve to a mount function, not the `($$renderer, props)`
-  // shape `svelte/server` expects. Server-compile it too and rewrite the
-  // specifier to point at that copy.
-  const highlightStreamPath = path.join(
-    import.meta.dir,
-    "../src/HighlightStream.svelte",
-  );
-  const highlightStreamJs = compile(
-    fs.readFileSync(highlightStreamPath, "utf-8"),
-    { generate: "server", filename: "HighlightStream.svelte" },
-  ).js.code;
-  const highlightStreamOutPath = path.join(
-    import.meta.dir,
-    "../src/.tmp-highlight-stream.server.js",
-  );
-
-  const source = fs.readFileSync(componentPath, "utf-8");
-  const { js } = compile(source, {
-    generate: "server",
-    filename: "MarkdownStream.svelte",
-  });
-  const code = js.code.replace(
-    'from "./HighlightStream.svelte"',
-    'from "./.tmp-highlight-stream.server.js"',
-  );
-
-  // Written alongside the component (not in tests/) so its relative imports
-  // (e.g. "./fence.js") resolve.
-  const outPath = path.join(
-    import.meta.dir,
-    "../src/.tmp-markdown-stream.server.js",
-  );
-  fs.writeFileSync(highlightStreamOutPath, highlightStreamJs);
-  fs.writeFileSync(outPath, code);
-  try {
-    return await import(pathToFileURL(outPath).href);
-  } finally {
-    fs.unlinkSync(outPath);
-    fs.unlinkSync(highlightStreamOutPath);
-  }
-}
+const { default: MarkdownStream } =
+  await import("../src/MarkdownStream.svelte");
 
 describe("MarkdownStream SSR", () => {
-  it("server-renders two fences and one prose block, with no undefined in the markup", async () => {
-    const { default: MarkdownStream } = await compileForServer();
-
+  it("server-renders two fences and one prose block, with no undefined in the markup", () => {
     const text = [
       "Here is some intro text.",
       "",
@@ -83,7 +31,6 @@ describe("MarkdownStream SSR", () => {
   });
 
   it("highlights a fence whose language the resolver returns directly", async () => {
-    const { default: MarkdownStream } = await compileForServer();
     const { default: typescript } =
       await import("../src/languages/typescript.js");
 
@@ -100,9 +47,7 @@ describe("MarkdownStream SSR", () => {
     expect(body).toContain('<span class="hljs-keyword">const</span>');
   });
 
-  it("renders a fence as plain text while an async resolver loads", async () => {
-    const { default: MarkdownStream } = await compileForServer();
-
+  it("renders a fence as plain text while an async resolver loads", () => {
     const { body } = render(MarkdownStream, {
       props: { text: "```ts\nconst a = 1;\n```\n", done: true },
     });

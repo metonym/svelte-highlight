@@ -4,49 +4,32 @@
  * to their `children` snippet, which renders on the server. `onhighlight`
  * runs in an effect, so only the e2e tests cover it.
  */
-import fs from "node:fs";
-import path from "node:path";
+import { createRawSnippet } from "svelte";
 import { render } from "svelte/server";
-import { createRegistry, registerAll } from "../src/engine.js";
+import { createRegistry, registerAll, type ScopeEvent } from "../src/engine.js";
 import allLanguages from "../src/languages/all.js";
 import typescript from "../src/languages/typescript.js";
 import "./svelte-server.ts";
 
-const srcDir = path.join(import.meta.dir, "../src");
+const { default: Highlight } = await import("../src/Highlight.svelte");
+const { default: HighlightAutoSync } =
+  await import("../src/HighlightAutoSync.svelte");
 
 /** Independent registry mirroring what the shared components register onto. */
 const registry = createRegistry();
 registerAll(registry, typescript);
 for (const language of allLanguages) registerAll(registry, language);
 
-/**
- * Writes a temp `.svelte` wrapper alongside the real components (so its
- * relative import resolves), imports it, and deletes it afterward.
- */
-async function importWrapper(name: string, source: string) {
-  const wrapperPath = path.join(srcDir, `.tmp-${name}.svelte`);
-  fs.writeFileSync(wrapperPath, source);
-  try {
-    return await import(wrapperPath);
-  } finally {
-    fs.unlinkSync(wrapperPath);
-  }
-}
+const children = createRawSnippet<[{ events: ScopeEvent[] }]>((props) => ({
+  render: () => JSON.stringify(props().events),
+}));
 
 describe("`children` gets events that match the registry's events", () => {
-  it("Highlight", async () => {
-    const { default: Wrapper } = await importWrapper(
-      "highlight-events",
-      `<script>
-  import Highlight from "./Highlight.svelte";
-  const { language, code } = $props();
-</script>
-<Highlight {language} {code}>{#snippet children({ events })}{@html JSON.stringify(events)}{/snippet}</Highlight>
-`,
-    );
-
+  it("Highlight", () => {
     const code = "const add = (a, b) => a + b;";
-    const { body } = render(Wrapper, { props: { language: typescript, code } });
+    const { body } = render(Highlight, {
+      props: { language: typescript, code, children },
+    });
     const expected = registry.highlight(code, {
       language: "typescript",
     }).events;
@@ -54,19 +37,9 @@ describe("`children` gets events that match the registry's events", () => {
     expect(body).toContain(JSON.stringify(expected));
   });
 
-  it("HighlightAutoSync", async () => {
-    const { default: Wrapper } = await importWrapper(
-      "highlight-auto-events",
-      `<script>
-  import HighlightAutoSync from "./HighlightAutoSync.svelte";
-  const { code } = $props();
-</script>
-<HighlightAutoSync {code}>{#snippet children({ events })}{@html JSON.stringify(events)}{/snippet}</HighlightAutoSync>
-`,
-    );
-
+  it("HighlightAutoSync", () => {
     const code = "const add = (a, b) => a + b;";
-    const { body } = render(Wrapper, { props: { code } });
+    const { body } = render(HighlightAutoSync, { props: { code, children } });
     const detected = registry.highlightAuto(code);
     const expected = registry.highlight(code, {
       language: detected.language as string,

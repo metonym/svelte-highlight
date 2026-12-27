@@ -141,10 +141,9 @@ export default {
   // Disk reads and dynamic imports that reach no repository file the graph
   // can't already see.
   hermetic: [
-    // Compile `.svelte` files to a temp file and import it. Each names the
-    // components it compiles with `@depends-on`.
+    // Import or read components by path. The graph sees each through
+    // `@depends-on` or a literal import.
     "tests/*-ssr.test.ts",
-    "tests/_ssr.ts",
     "tests/highlight-non-string-code.test.ts",
     "tests/markdown-stream-updates.test.ts",
     "tests/stream-regenerate.test.ts",

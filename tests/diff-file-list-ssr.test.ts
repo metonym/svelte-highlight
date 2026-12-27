@@ -1,7 +1,9 @@
 // @depends-on src/DiffFileList.svelte src/DiffFileListItem.svelte src/DiffView.svelte
 import { render } from "svelte/server";
 import typescript from "../src/languages/typescript.js";
-import { loadForServer } from "./_ssr";
+import "./svelte-server.ts";
+
+const { default: DiffFileList } = await import("../src/DiffFileList.svelte");
 
 const file = (i: number, lines = 3) => ({
   path: `src/file${i}.ts`,
@@ -15,8 +17,7 @@ const file = (i: number, lines = 3) => ({
 });
 
 describe("DiffFileList SSR", () => {
-  it("renders the first files' diffs, not placeholders", async () => {
-    const { default: DiffFileList } = await loadForServer("DiffFileList");
+  it("renders the first files' diffs, not placeholders", () => {
     const { body } = render(DiffFileList, {
       props: { files: [file(0), file(1)] },
     });
@@ -27,8 +28,7 @@ describe("DiffFileList SSR", () => {
     expect(body.replace(/<[^>]+>/g, "")).toContain("const a1 = 2;");
   });
 
-  it("leaves files past about a screen and a half as placeholders", async () => {
-    const { default: DiffFileList } = await loadForServer("DiffFileList");
+  it("leaves files past about a screen and a half as placeholders", () => {
     // Each file is estimated at maxHeight (640px), so three fill 1500px.
     const files = Array.from({ length: 6 }, (_, i) => file(i, 100));
     const { body } = render(DiffFileList, { props: { files } });
@@ -37,8 +37,7 @@ describe("DiffFileList SSR", () => {
     expect(body.match(/shl-diff-file-placeholder/g)).toHaveLength(3);
   });
 
-  it("highlights a file whose language is given directly", async () => {
-    const { default: DiffFileList } = await loadForServer("DiffFileList");
+  it("highlights a file whose language is given directly", () => {
     const { body } = render(DiffFileList, {
       props: { files: [{ ...file(0), language: typescript }] },
     });

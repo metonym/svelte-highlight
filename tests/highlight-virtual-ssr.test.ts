@@ -1,41 +1,13 @@
 // @depends-on src/HighlightVirtual.svelte
-import fs from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { compile } from "svelte/compiler";
 import { render } from "svelte/server";
 import typescript from "../src/languages/typescript.js";
+import "./svelte-server.ts";
 
-const componentPath = path.join(
-  import.meta.dir,
-  "../src/HighlightVirtual.svelte",
-);
-
-async function compileForServer() {
-  const source = fs.readFileSync(componentPath, "utf-8");
-  const { js } = compile(source, {
-    generate: "server",
-    filename: "HighlightVirtual.svelte",
-  });
-
-  // Written alongside the component (not in tests/) so its relative
-  // imports (e.g. "./tokenized-document.js") resolve.
-  const outPath = path.join(
-    import.meta.dir,
-    "../src/.tmp-highlight-virtual.server.js",
-  );
-  fs.writeFileSync(outPath, js.code);
-  try {
-    return await import(pathToFileURL(outPath).href);
-  } finally {
-    fs.unlinkSync(outPath);
-  }
-}
+const { default: HighlightVirtual } =
+  await import("../src/HighlightVirtual.svelte");
 
 describe("HighlightVirtual SSR", () => {
-  it("renders the first 100 lines highlighted and the rest as plain text", async () => {
-    const { default: HighlightVirtual } = await compileForServer();
-
+  it("renders the first 100 lines highlighted and the rest as plain text", () => {
     const lines = Array.from({ length: 150 }, (_, i) => `const x${i} = ${i};`);
     const code = `${lines.join("\n")}\na < b`;
 
@@ -71,8 +43,7 @@ describe("HighlightVirtual SSR", () => {
     expect(text).toBe(code);
   });
 
-  it("keeps a trailing newline in a short document", async () => {
-    const { default: HighlightVirtual } = await compileForServer();
+  it("keeps a trailing newline in a short document", () => {
     const code = "let a = 1;\nlet b = 2;\n";
     const { body } = render(HighlightVirtual, {
       props: { language: typescript, code },
