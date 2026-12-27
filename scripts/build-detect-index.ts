@@ -182,7 +182,7 @@ async function loadIrs(): Promise<GrammarIR[]> {
  * Writes `src/languages/detect-index.js`: a small fingerprint table that
  * `src/auto-detect.js` scores code against to pick candidate grammars
  * without loading any of them. Also writes `src/languages/loaders.js`,
- * which `src/auto-detect.js` uses to import them. Must run after
+ * which `src/load-language.js` uses to import them. Must run after
  * `convertGrammars()`.
  */
 export async function buildDetectIndex() {
