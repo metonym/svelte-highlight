@@ -5,21 +5,24 @@ import { highlightStatic } from "../src/static.js";
 
 const filename = "tests/fixture.svelte";
 
-/** @param {string} source */
 async function transform(source: string) {
   const result = await preprocess(source, highlightStatic(), { filename });
   return result.code;
 }
 
-describe("highlightStatic", () => {
-  it("replaces a literal code + imported language usage with static hljs markup", async () => {
-    const source = `<script>
+const page = (markup: string, script = "") => `<script>
   import Highlight from "../src/Highlight.svelte";
   import javascript from "../src/languages/javascript.js";
-</script>
+${script}</script>
 
-<Highlight language={javascript} code="const x = 1;" />
+${markup}
 `;
+
+describe("highlightStatic", () => {
+  it("replaces a literal code + imported language usage with static hljs markup", async () => {
+    const source = page(
+      '<Highlight language={javascript} code="const x = 1;" />',
+    );
     const output = await transform(source);
 
     expect(output).not.toContain("<Highlight");
@@ -33,13 +36,9 @@ describe("highlightStatic", () => {
   });
 
   it("uses a static label as the region name", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-</script>
-
-<Highlight language={javascript} code="const x = 1;" label={'Say "hi" & go'} />
-`;
+    const source = page(
+      `<Highlight language={javascript} code="const x = 1;" label={'Say "hi" & go'} />`,
+    );
     const output = await transform(source);
 
     expect(output).not.toContain("<Highlight");
@@ -47,28 +46,20 @@ describe("highlightStatic", () => {
   });
 
   it("keeps the runtime component for a dynamic label", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-  let label = "Example";
-</script>
-
-<Highlight language={javascript} code="const x = 1;" {label} />
-`;
+    const source = page(
+      '<Highlight language={javascript} code="const x = 1;" {label} />',
+      '  let label = "Example";\n',
+    );
     const output = await transform(source);
 
     expect(output).toContain("<Highlight");
   });
 
   it("leaves dynamic code untouched", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-  let code = "const x = 1;";
-</script>
-
-<Highlight language={javascript} {code} />
-`;
+    const source = page(
+      "<Highlight language={javascript} {code} />",
+      '  let code = "const x = 1;";\n',
+    );
     const output = await transform(source);
     expect(output).toBe(source);
   });
@@ -87,27 +78,17 @@ describe("highlightStatic", () => {
   });
 
   it("leaves usages with default slot content untouched", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-</script>
-
-<Highlight language={javascript} code="const x = 1;">
+    const source = page(`<Highlight language={javascript} code="const x = 1;">
   custom
-</Highlight>
-`;
+</Highlight>`);
     const output = await transform(source);
     expect(output).toBe(source);
   });
 
   it("transforms a bare langtag into a position:relative pre plus an inline badge span", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-</script>
-
-<Highlight language={javascript} code="const x = 1;" langtag />
-`;
+    const source = page(
+      '<Highlight language={javascript} code="const x = 1;" langtag />',
+    );
     const output = await transform(source);
 
     expect(output).not.toContain("<Highlight");
@@ -119,13 +100,9 @@ describe("highlightStatic", () => {
   });
 
   it("transforms langtag={false} without the badge span", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-</script>
-
-<Highlight language={javascript} code="const x = 1;" langtag={false} />
-`;
+    const source = page(
+      '<Highlight language={javascript} code="const x = 1;" langtag={false} />',
+    );
     const output = await transform(source);
 
     expect(output).not.toContain("<Highlight");
@@ -134,14 +111,10 @@ describe("highlightStatic", () => {
   });
 
   it("leaves usages with a non-literal langtag untouched", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-  let showLangtag = true;
-</script>
-
-<Highlight language={javascript} code="const x = 1;" langtag={showLangtag} />
-`;
+    const source = page(
+      '<Highlight language={javascript} code="const x = 1;" langtag={showLangtag} />',
+      "  let showLangtag = true;\n",
+    );
     const output = await transform(source);
     expect(output).toBe(source);
   });
@@ -159,15 +132,11 @@ describe("highlightStatic", () => {
   });
 
   it("only transforms the eligible usage when multiple Highlight elements are present", async () => {
-    const source = `<script>
-  import Highlight from "../src/Highlight.svelte";
-  import javascript from "../src/languages/javascript.js";
-  let code = "const x = 1;";
-</script>
-
-<Highlight language={javascript} code="const eligible = 1;" />
-<Highlight language={javascript} {code} />
-`;
+    const source = page(
+      `<Highlight language={javascript} code="const eligible = 1;" />
+<Highlight language={javascript} {code} />`,
+      '  let code = "const x = 1;";\n',
+    );
     const output = await transform(source);
 
     expect(output).toContain('data-language="javascript"');

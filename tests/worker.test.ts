@@ -23,19 +23,11 @@ function makeSpyWorker() {
   return { sent, spyWorker };
 }
 
-async function referenceHighlight(code: string, name: string) {
+async function referenceRegistry(name: string) {
   const registry = createRegistry();
   const language = (await import(`../src/languages/${name}.js`)).default;
   registerAll(registry, language);
-  return registry.highlight(code, { language: name });
-}
-
-async function referenceTokenLines(code: string, name: string) {
-  const registry = createRegistry();
-  const language = (await import(`../src/languages/${name}.js`)).default;
-  registerAll(registry, language);
-  const { events } = registry.tokenize(code, name);
-  return tokenLines(events);
+  return registry;
 }
 
 const SAMPLES: Record<string, string> = {
@@ -55,18 +47,17 @@ describe("createWorkerHighlighter", () => {
         return createWorkerHighlighter();
       }
 
-      for (const name of Object.keys(SAMPLES)) {
+      for (const [name, code] of Object.entries(SAMPLES)) {
         it(`highlight() and tokenLines() match a direct registry for ${name}`, async () => {
           const h = getHighlighter();
-          const code = /** @type {string} */ SAMPLES[name] as string;
+          const registry = await referenceRegistry(name);
 
-          const result = await h.highlight(code, name);
-          const reference = await referenceHighlight(code, name);
-          expect(result).toEqual(reference);
-
-          const lines = await h.tokenLines(code, name);
-          const referenceLines = await referenceTokenLines(code, name);
-          expect(lines).toEqual(referenceLines);
+          expect(await h.highlight(code, name)).toEqual(
+            registry.highlight(code, { language: name }),
+          );
+          expect(await h.tokenLines(code, name)).toEqual(
+            tokenLines(registry.tokenize(code, name).events),
+          );
 
           h.terminate();
         });
@@ -88,10 +79,7 @@ describe("createWorkerHighlighter", () => {
         const h = getHighlighter();
         const session = h.createSession("typescript");
 
-        const registry = createRegistry();
-        const typescript = (await import("../src/languages/typescript.js"))
-          .default;
-        registerAll(registry, typescript);
+        const registry = await referenceRegistry("typescript");
         const reference = registry.createSession("typescript");
 
         await session.append("const a = 1;");

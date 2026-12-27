@@ -10,7 +10,6 @@ type Element = Parent & {
   type: "element";
   name: string;
   attributes: Record<string, unknown>;
-  listeners: Record<string, Set<(...args: unknown[]) => void>>;
   parent: Element | Fragment | null;
 };
 type Text = { type: "text"; data: string; parent: Element | Fragment | null };
@@ -37,7 +36,6 @@ const renderer: Renderer<Nodes> = createRenderer<Nodes>({
     type: "element",
     name,
     attributes: {},
-    listeners: {},
     children: [],
     parent: null,
   }),
@@ -76,12 +74,8 @@ const renderer: Renderer<Nodes> = createRenderer<Nodes>({
     }
   },
   remove,
-  addEventListener(element, type, handler) {
-    (element.listeners[type] ??= new Set()).add(handler);
-  },
-  removeEventListener(element, type, handler) {
-    element.listeners[type]?.delete(handler);
-  },
+  addEventListener() {},
+  removeEventListener() {},
 });
 
 function remove(node: Node) {

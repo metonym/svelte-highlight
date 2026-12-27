@@ -8,6 +8,7 @@
  * (`editable-dom-paint.js`), the guard falls back to today's baseline and
  * may fail on purpose until that module lands.
  */
+import { jsLines, jsSource } from "../bench/_shared.ts";
 import { createRegistry, registerAll, renderHtml } from "../src/engine.js";
 import {
   type IncrementalParse,
@@ -35,27 +36,6 @@ async function tryImport(
   } catch {
     return null;
   }
-}
-
-/** An n-line synthetic JS document, for checkpoint-density tests. */
-function jsLines(n: number) {
-  const unit = [
-    "function add(a, b) {",
-    "  // sum two numbers",
-    "  return a + b;",
-    "}",
-  ];
-  const lines: string[] = [];
-  for (let i = 0; i < n; i++) lines.push(`${unit[i % unit.length]} // ${i}`);
-  return `${lines.join("\n")}\n`;
-}
-
-/** A synthetic JS document at least `minLength` characters long, for typing-simulation tests. */
-function jsSource(minLength: number) {
-  const unit = "function add(a, b) {\n  return a + b; // comment\n}\n";
-  let out = "";
-  while (out.length < minLength) out += unit;
-  return out.slice(0, minLength);
 }
 
 function medianTime(fn: () => void, trials: number) {
