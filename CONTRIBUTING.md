@@ -191,3 +191,14 @@ bun bench:ab --base origin/master bench/*.bench.ts
 `bun bench:ab` is `ostia ab --base-setup "bun scripts/index.ts"`. It runs base and candidate in one process, alternating, and times each suite in both orders, so machine noise mostly cancels. The setup command builds the base commit's generated grammars, styles, and themes, which git doesn't hold. A change counts as a win only when ostia confirms it in fresh processes. Add `--alloc` or `--peak-mem` to compare memory too.
 
 Pull requests that touch `src/`, `bench/`, or `scripts/` also run a non-blocking `bench:ab` job (`.github/workflows/perf.yml`) on a subset of suites. It posts the table to the job summary and to one PR comment, updated on each push.
+
+## Releasing
+
+For maintainers.
+
+1. On `master`, commit `vX.Y.Z` with only the `CHANGELOG.md` entry and the `version` in `package.json`.
+2. Tag it with `git tag -m vX.Y.Z vX.Y.Z`. Push `master`, then the tag. `.github/workflows/release.yml` publishes to npm.
+3. Create the GitHub release as a draft, and publish it once npm has the version. The job can wait half an hour for a macOS runner, and GitHub may cancel it.
+4. After a major version, upgrade `svelte-highlight` in `examples/*`. A `^` range doesn't cross majors, so `bun upgrade-examples` leaves them behind.
+
+The notes for a major version start with how to migrate: the Svelte version it needs, before and after samples, and a link to `MIGRATION.md` at the tag.
