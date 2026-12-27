@@ -13,10 +13,10 @@
     ).join("\n");
   }
 
-  let value = "";
-  let done = false;
-  let elapsedMs = 0;
-  let styles: string;
+  let value = $state("");
+  let done = $state(false);
+  let elapsedMs = $state(0);
+  let styles = $state<string>();
 
   onMount(async () => {
     styles = (await import("svelte-highlight/styles/atom-one-dark")).default;

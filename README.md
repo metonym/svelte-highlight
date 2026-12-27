@@ -27,6 +27,8 @@ bun i svelte-highlight
 yarn add svelte-highlight
 ```
 
+Version 8 needs Svelte 5.26 or later. For Svelte 3 and 4, install `svelte-highlight@7`. See [MIGRATION.md](MIGRATION.md) to upgrade from version 7.
+
 ## Basic Usage
 
 The `Highlight` component requires two props:
@@ -69,7 +71,7 @@ A long line makes the code block scroll. Keyboard users can only scroll what the
 <Highlight language={typescript} {code} label="Add function" />
 ```
 
-`label` works the same way on `HighlightAuto`, `HighlightAutoLazy`, `HighlightSvelte`, `LineNumbers`, `AnsiOutput`, `HighlightStream`, `HighlightVirtual`, and `Typewriter`. Inside a `CodeWindow`, the block takes the window's `title` (or its `label`) as its name.
+`label` works the same way on `HighlightAuto`, `LineNumbers`, `AnsiOutput`, `HighlightStream`, `HighlightVirtual`, and `Typewriter`. Inside a `CodeWindow`, the block takes the window's `title` (or its `label`) as its name.
 
 ### Experimental: CSS Custom Highlight engine
 
@@ -96,7 +98,7 @@ Pass `theme` (theme CSS or a `ThemePalette`) to generate the `::highlight()` rul
 - Where `CSS.highlights` is unavailable, `Highlight` keeps the `"dom"` markup. Check which engine is on screen with `resolvedEngine()` on a `bind:this` reference. It returns `"dom"` until the first CSS paint, and after a failed resolver load.
 - Each instance registers its own highlight names, so many instances can share a page.
 - The color resolver loads on first paint, as a separate chunk. Pages that only use `"dom"` don't download it. The `"dom"` markup stays until the resolver is ready, so the code never shows uncolored.
-- A custom default slot renders its own markup, so the engine has no effect there.
+- A `children` snippet renders its own markup, so the engine has no effect there.
 
 **Limits.** The colors come from `theme` alone, resolved in JavaScript:
 
@@ -443,7 +445,7 @@ Wrap each `Highlight` in `HighlightStyle` to keep a theme on that block:
 
 The component prefixes each selector with a scope class on the wrapper, so the theme only hits markup inside it.
 
-`theme` is required. `scopeClass` defaults to a hash of the theme string. Pass your own, or bind it (`bind:scopeClass`) / read it from the slot (`let:scopeClass`). An empty string is treated the same as omitting `scopeClass` — it falls back to the auto-hash. `scopeClass` must be a single valid CSS class name; a value like `"a b"` will warn in the console and won't scope as expected.
+`theme` is required. `scopeClass` defaults to a hash of the theme string. Pass your own, or read it from the `children` snippet. An empty string is treated the same as omitting `scopeClass` — it falls back to the auto-hash. `scopeClass` must be a single valid CSS class name; a value like `"a b"` will warn in the console and won't scope as expected.
 
 For a page-wide theme, use `{@html theme}` as shown above.
 
@@ -496,7 +498,7 @@ The `ThemePalette` object pair path (`light`/`dark` as [`ThemePalette`s](#themin
 
 ## Styling with CSS variables
 
-Every `Highlight` variant forwards `$$restProps` to its top-level element, so you can style the component using CSS variables without resorting to `:global` overrides or `!important`.
+Every `Highlight` variant forwards other attributes to its top-level element, so you can style the component using CSS variables without resorting to `:global` overrides or `!important`.
 
 ```svelte
 <Highlight
@@ -509,7 +511,7 @@ Every `Highlight` variant forwards `$$restProps` to its top-level element, so yo
 
 ### Container variables
 
-These apply to the outer container of every component (the `pre` element for `Highlight`, `HighlightAuto`, `HighlightSvelte`, and `LangTag`; the `div` element for `LineNumbers`).
+These apply to the outer container of every component (the `pre` element for `Highlight`, `HighlightAuto`, and `LangTag`; the `div` element for `LineNumbers`).
 
 | Variable        | Description                                | Default value |
 | :-------------- | :----------------------------------------- | :------------ |
@@ -644,11 +646,12 @@ These apply when `langtag` is set to `true`.
 
 ## Svelte Syntax Highlighting
 
-Use the `HighlightSvelte` component for Svelte syntax highlighting. Its grammar understands Svelte 5 runes (`$state`, `$derived`, `$effect` and its suffixed forms, `$props.id`, `$inspect.trace`), store auto-subscription (`$store`, `$store()`, `$store.prop`), `lang="ts"`/`context="module"` script-block resolution, and directive shorthand (`on:`, `bind:`, `use:`, and friends) — genuinely ahead of generic HTML-plus-embedded-JS Svelte highlighting, which has no notion that runes exist.
+Use the `svelte` language for Svelte syntax highlighting. The grammar understands Svelte 5 runes (`$state`, `$derived`, `$effect` and its suffixed forms, `$props.id`, `$inspect.trace`), store auto-subscription (`$store`, `$store()`, `$store.prop`), `lang="ts"`/`context="module"` script-block resolution, and directive shorthand (`on:`, `bind:`, `use:`, and friends) — genuinely ahead of generic HTML-plus-embedded-JS Svelte highlighting, which has no notion that runes exist.
 
 ```svelte
 <script>
-  import { HighlightSvelte } from "svelte-highlight";
+  import Highlight from "svelte-highlight";
+  import svelte from "svelte-highlight/languages/svelte";
   import github from "svelte-highlight/styles/github";
 
   const code = `<script>
@@ -656,14 +659,14 @@ Use the `HighlightSvelte` component for Svelte syntax highlighting. Its grammar 
   let doubled = $derived(count * 2);
 <\/script>
 
-<button on:click={() => count++}>{doubled} (store: {$externalCount})</button>`;
+<button onclick={() => count++}>{doubled} (store: {$externalCount})</button>`;
 </script>
 
 <svelte:head>
   {@html github}
 </svelte:head>
 
-<HighlightSvelte {code} />
+<Highlight language={svelte} {code} />
 ```
 
 Nested template declaration tags are also supported — including a second, shadowing `{const ...}` declared inside a nested element within the same `{#each}` block.
@@ -672,57 +675,16 @@ See the [kitchen-sink live demo](https://svhe.onrender.com/preview-svelte) for a
 
 ## Auto-highlighting
 
-The `HighlightAuto` component uses the [highlightAuto API](https://highlightjs.readthedocs.io/en/latest/api.html#highlightauto) and attempts to guess what grammar to use based on the provided `code`. Its `on:highlight` event's `secondBest` field surfaces the runner-up candidate and its relevance, for showing detection confidence.
-
-> [!WARNING]
-> Mounting `HighlightAuto` statically imports all 279 shipped grammars, regardless of `languageNames`, so bundle size is unconditionally larger than a `Highlight` with a single named language. Specify a language if possible. If you can't, and plain text before hydration is fine, use [`HighlightAutoLazy`](#lazy-auto-highlighting) instead. It loads only a few likely grammars.
-
-```svelte
-<script>
-  import { HighlightAuto } from "svelte-highlight";
-  import github from "svelte-highlight/styles/github";
-
-  const code = `body {\n  padding: 0;\n  color: red;\n}`;
-</script>
-
-<svelte:head>
-  {@html github}
-</svelte:head>
-
-<HighlightAuto {code} />
-```
-
-### Limiting Language Detection
-
-You can restrict [language auto-detection](https://highlightjs.readthedocs.io/en/latest/api.html#highlightauto-value-languagesubset) to a subset using the `languageNames` prop. This can improve performance and accuracy — it narrows the candidates scored during detection, but it does not reduce bundle size, since all shipped grammars are imported unconditionally (see the warning above). A grammar registered with `disableAutodetect: true` stays excluded from detection even when explicitly named in `languageNames`.
-
-```svelte
-<script>
-  import { HighlightAuto } from "svelte-highlight";
-  import github from "svelte-highlight/styles/github";
-
-  const code = "const x = 42;";
-</script>
-
-<svelte:head>
-  {@html github}
-</svelte:head>
-
-<HighlightAuto {code} languageNames={["javascript", "typescript"]} />
-```
-
-### Lazy auto-highlighting
-
-`HighlightAutoLazy` detects the language without importing every grammar. It works in two steps:
+`HighlightAuto` guesses which grammar to use from the `code`, without importing every grammar. It works in two steps:
 
 1. It scores `code` against a small generated fingerprint index (about 33 KB gzip) and picks the 5 likeliest grammars. This step loads no grammar.
-2. It imports only those grammars, plus any grammars they embed. Then the same relevance engine as `HighlightAuto` picks the winner from them and from every grammar already registered.
+2. It imports only those grammars, plus any grammars they embed. Then the relevance engine picks the winner from them and from every grammar already registered.
 
-Each grammar is its own chunk, so a page fetches only the grammars its code needs.
+Each grammar is its own chunk, so a page fetches only the grammars its code needs. Specify a language with `Highlight` if you know it.
 
 ```svelte
 <script>
-  import { HighlightAutoLazy } from "svelte-highlight";
+  import { HighlightAuto } from "svelte-highlight";
   import github from "svelte-highlight/styles/github";
 
   const code = `@media (max-width: 600px) {\n  body { padding: 0; }\n}`;
@@ -732,18 +694,40 @@ Each grammar is its own chunk, so a page fetches only the grammars its code need
   {@html github}
 </svelte:head>
 
-<HighlightAutoLazy {code} />
+<HighlightAuto {code} />
 ```
 
-It has the same props, slot props, and `on:highlight` detail as `HighlightAuto`, with these differences:
-
 - **Plain text first.** On the server and on the first client render, it shows `code` as escaped plain text with no language. It highlights after mount, once the grammars load. If they are already registered, that happens at once.
-- **`on:highlight` fires for results only.** It does not fire for the plain-text placeholder.
+- **`onhighlight` gets results only.** It isn't called for the plain-text placeholder. Its `secondBest` field has the runner-up candidate and its relevance, to show detection confidence.
 - **Latest `code` wins.** If `code` changes while grammars still load, the older result is dropped.
-- **`languageNames` skips the fingerprint step.** It loads each named grammar on demand and detects among those only.
-- **Different picks.** It picks from fewer grammars, so its answer can differ from `HighlightAuto`'s. On this repo's detection corpus it is right more often, but the fingerprint step misses some grammars with few keywords. To make sure a grammar competes, register it first (for example with `loadLanguage` and `registerAll`), or pass `languageNames`.
+- **Some grammars don't make the first 5.** The fingerprint step misses some grammars with few keywords. To make sure a grammar competes, register it first (for example with `loadLanguage` and `registerAll`), or pass `languageNames`.
 
-The two steps are also available without the component, from `svelte-highlight/auto-detect`:
+### Limiting language detection
+
+Set `languageNames` to detect among those grammars only. It skips the fingerprint step and loads each named grammar on demand. A grammar registered with `disableAutodetect: true` is never picked, even when it's named.
+
+```svelte
+<HighlightAuto {code} languageNames={["javascript", "typescript"]} />
+```
+
+### Detecting on the server
+
+`HighlightAutoSync` detects the language synchronously, so server-rendered pages are highlighted. Import it by path:
+
+```svelte
+<script>
+  import HighlightAutoSync from "svelte-highlight/HighlightAutoSync.svelte";
+</script>
+
+<HighlightAutoSync {code} />
+```
+
+> [!WARNING]
+> It imports all 279 grammars, about 446 KB gzip, whatever `languageNames` says.
+
+### Detecting without a component
+
+The two steps of `HighlightAuto` are also available from `svelte-highlight/auto-detect`:
 
 ```js
 import {
@@ -777,18 +761,22 @@ Use the `LineNumbers` component to render the highlighted code with line numbers
   {@html atomOneDark}
 </svelte:head>
 
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers {highlighted} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers {highlighted} />
+  {/snippet}
 </Highlight>
 ```
 
 ### Hidden Border
 
-Set `hideBorder` to `true` to hide the border of the line numbers column.
+Set `--border-color` to `transparent` to hide the border of the line numbers column.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers {highlighted} hideBorder />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers {highlighted} --border-color="transparent" />
+  {/snippet}
 </Highlight>
 ```
 
@@ -796,11 +784,13 @@ Set `hideBorder` to `true` to hide the border of the line numbers column.
 
 By default, overflowing horizontal content is contained by a scrollbar.
 
-Set `wrapLines` to `true` to hide the border of the line numbers column.
+Set `wrap` to `true` to wrap long lines instead.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers {highlighted} wrapLines />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers {highlighted} wrap />
+  {/snippet}
 </Highlight>
 ```
 
@@ -809,14 +799,16 @@ Set `wrapLines` to `true` to hide the border of the line numbers column.
 The line number starts at `1`. Customize this via the `startingLineNumber` prop.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers {highlighted} startingLineNumber={42} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers {highlighted} startingLineNumber={42} />
+  {/snippet}
 </Highlight>
 ```
 
 ### Windowed Lines
 
-`LineNumbers` re-splits the entire `highlighted` string into lines on every update, which is wasteful once you're already rendering a window out of a much larger document. Pass a pre-split `lines` array instead -- the same per-line HTML shape `svelte-highlight/tokenized-document`'s `lineRange` (see [Large documents](#large-documents)) and `HighlightStream`'s incremental rendering already produce -- and set `lineCount` to the *total* document line count so the gutter is sized for the whole document instead of jittering as the window scrolls. `startingLineNumber` offsets the row numbers to match the window's position; `highlightedLines`/`lineStates` index relative to the `lines` array actually rendered, not the absolute document line.
+`LineNumbers` re-splits the entire `highlighted` string into lines on every update, which is wasteful once you're already rendering a window out of a much larger document. Pass a pre-split `lines` array instead -- the same per-line HTML shape `svelte-highlight/tokenized-document`'s `lineRange` (see [Large documents](#large-documents)) and `HighlightStream`'s incremental rendering already produce -- and set `lineCount` to the *total* document line count so the gutter is sized for the whole document instead of jittering as the window scrolls. `startingLineNumber` offsets the row numbers to match the window's position; `lineStates` indexes are relative to the `lines` array actually rendered, not the absolute document line.
 
 ```svelte
 <script>
@@ -840,61 +832,74 @@ The line number starts at `1`. Customize this via the `startingLineNumber` prop.
 
 ### Highlighted Lines
 
-Specify the lines to highlight using the `highlightedLines` prop. Indices start at zero.
+Mark the lines to highlight as `"highlighted"` in the `lineStates` prop. Indices start at zero.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers {highlighted} highlightedLines={[0, 2, 3, 14]} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      lineStates={{ 0: "highlighted", 2: "highlighted", 3: "highlighted" }}
+    />
+  {/snippet}
 </Highlight>
 ```
 
-Use `--unhighlighted-opacity` or `--unhighlighted-filter` to de-emphasize the remaining lines and focus attention on the highlighted ones. Both only take effect when `highlightedLines` is non-empty.
+Use `--unhighlighted-opacity` or `--unhighlighted-filter` to de-emphasize the remaining lines and focus attention on the highlighted ones. Both only take effect when a line is highlighted.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers
-    {highlighted}
-    highlightedLines={[0, 2, 3, 14]}
-    --unhighlighted-opacity="0.4"
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      lineStates={{ 0: "highlighted", 2: "highlighted", 3: "highlighted" }}
+      --unhighlighted-opacity="0.4"
+    />
+  {/snippet}
 </Highlight>
 ```
 
 Use `--highlighted-background` to customize the background color of highlighted lines.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers
-    {highlighted}
-    highlightedLines={[0, 2, 3, 14]}
-    --highlighted-background="#000"
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      lineStates={{ 0: "highlighted", 2: "highlighted", 3: "highlighted" }}
+      --highlighted-background="#000"
+    />
+  {/snippet}
 </Highlight>
 ```
 
 ### Line States
 
-`highlightedLines` only supports one visual treatment. Use `lineStates` for a per-line state map -- `"highlighted"` (same treatment as `highlightedLines`), `"focus"` (exempt from dimming, no background color), `"added"`, or `"removed"` -- so diff-style and meta-string-style decorations can share one primitive. Indices start at zero and are merged with `highlightedLines`, which is equivalent to setting `"highlighted"` here.
+`lineStates` maps a line to a state: `"highlighted"`, `"focus"` (exempt from dimming, no background color), `"added"`, or `"removed"`. Diff-style and meta-string-style decorations share it.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers
-    {highlighted}
-    lineStates={{ 1: "added", 2: "removed", 4: "focus" }}
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      lineStates={{ 1: "added", 2: "removed", 4: "focus" }}
+    />
+  {/snippet}
 </Highlight>
 ```
 
 Use `--line-added-background` and `--line-removed-background` to customize the background colors.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers
-    {highlighted}
-    lineStates={{ 1: "added", 2: "removed" }}
-    --line-added-background="rgba(0, 255, 0, 0.15)"
-    --line-removed-background="rgba(255, 0, 0, 0.15)"
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      lineStates={{ 1: "added", 2: "removed" }}
+      --line-added-background="rgba(0, 255, 0, 0.15)"
+      --line-removed-background="rgba(255, 0, 0, 0.15)"
+    />
+  {/snippet}
 </Highlight>
 ```
 
@@ -919,18 +924,20 @@ Use `--style-props` to customize styles.
 See [Styling with CSS variables](#styling-with-css-variables) for the full list, including container-level variables like `--border-radius`, `--width`, and `--overflow-x`.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <LineNumbers
-    {highlighted}
-    --line-number-color="pink"
-    --line-number-digit-width="0.75em"
-    --border-color="rgba(255, 255, 255, 0.2)"
-    --padding-left={0}
-    --padding-right="3em"
-    --highlighted-background="#000"
-    --border-radius="8px"
-    --max-width="40rem"
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <LineNumbers
+      {highlighted}
+      --line-number-color="pink"
+      --line-number-digit-width="0.75em"
+      --border-color="rgba(255, 255, 255, 0.2)"
+      --padding-left={0}
+      --padding-right="3em"
+      --highlighted-background="#000"
+      --border-radius="8px"
+      --max-width="40rem"
+    />
+  {/snippet}
 </Highlight>
 ```
 
@@ -938,26 +945,23 @@ The gutter's position and border use logical CSS properties (`inset-inline-start
 
 ### Language Tag
 
-When using a custom slot, forward `langtag` and `languageName` from `Highlight` to `LineNumbers`.
+In a `children` snippet, forward `langtag` and `languageName` from `Highlight` to `LineNumbers`.
 
 ```svelte
-<Highlight
-  language={typescript}
-  {code}
-  langtag
-  let:highlighted
-  let:langtag
-  let:languageName
->
-  <LineNumbers {highlighted} {langtag} {languageName} />
+<Highlight language={typescript} {code} langtag>
+  {#snippet children({ highlighted, langtag, languageName })}
+    <LineNumbers {highlighted} {langtag} {languageName} />
+  {/snippet}
 </Highlight>
 ```
 
 With `HighlightAuto`:
 
 ```svelte
-<HighlightAuto {code} langtag let:highlighted let:langtag let:languageName>
-  <LineNumbers {highlighted} {langtag} {languageName} />
+<HighlightAuto {code} langtag>
+  {#snippet children({ highlighted, langtag, languageName })}
+    <LineNumbers {highlighted} {langtag} {languageName} />
+  {/snippet}
 </HighlightAuto>
 ```
 
@@ -965,7 +969,7 @@ With `HighlightAuto`:
 
 Compose the `CopyButton` component alongside `Highlight` to add a copy-to-clipboard button. Wrap both in a relatively-positioned container so the button can be positioned over the code block.
 
-By default, it copies the `code` using the native [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText) and shows a transient "copied" state. The button renders a copy icon that swaps to a checkmark on success; the `text` / `copiedText` props set the `aria-label` for each state. Clicks are ignored while in the "copied" state, so no duplicate copy fires.
+By default, it copies the `code` using the native [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText) and shows a transient "copied" state. The button renders a copy icon that swaps to a checkmark on success; the `label` / `copiedText` props set the `aria-label` for each state. Clicks are ignored while in the "copied" state, so no duplicate copy fires.
 
 ```svelte
 <script>
@@ -1001,19 +1005,19 @@ Pass a `copy` function to override the default copy behavior. It receives the `c
 <CopyButton {code} {copy} />
 ```
 
-The component dispatches a `copy` event on success and an `error` event if the copy behavior throws.
+`oncopy` is called on success, and `onerror` if the copy behavior throws.
 
 ```svelte
 <CopyButton
   {code}
-  on:copy={(e) => console.log(e.detail.code)}
-  on:error={(e) => console.error(e.detail.error)}
+  oncopy={(e) => console.log(e.code)}
+  onerror={(e) => console.error(e.error)}
 />
 ```
 
 ### Transforming copied text
 
-Displayed code often carries decoration that shouldn't survive a copy -- shell prompts, REPL markers, diff signs. Pass a `transform` function to strip it before the `copy` function runs; `on:copy` reports the transformed string, not the original `code`.
+Displayed code often carries decoration that shouldn't survive a copy -- shell prompts, REPL markers, diff signs. Pass a `transform` function to strip it before the `copy` function runs; `oncopy` gets the transformed string, not the original `code`.
 
 `stripPrompts` and `stripDiffMarkers` cover the common cases and are exported for reuse (compose them for your own `transform` when a block needs both):
 
@@ -1029,11 +1033,13 @@ Displayed code often carries decoration that shouldn't survive a copy -- shell p
 
 ### Custom Button Content
 
-Provide custom button content using the default slot to replace the default icons. The slot exposes a `copied` boolean and a `copying` boolean (`true` while an async `copy` is in flight), so you can render a pending state for slow copy functions.
+Pass a `children` snippet to replace the default icons. It gets a `copied` boolean and a `copying` boolean (`true` while an async `copy` is in flight), so you can render a pending state for slow copy functions.
 
 ```svelte
-<CopyButton {code} let:copied let:copying>
-  {#if copying}Copying…{:else if copied}Copied!{:else}Copy{/if}
+<CopyButton {code}>
+  {#snippet children({ copied, copying })}
+    {#if copying}Copying…{:else if copied}Copied!{:else}Copy{/if}
+  {/snippet}
 </CopyButton>
 ```
 
@@ -1062,8 +1068,10 @@ Compose `CopyButton` with `LineNumbers` by wrapping both in a relatively-positio
 
 ```svelte
 <div style="position: relative">
-  <Highlight language={typescript} {code} let:highlighted>
-    <LineNumbers {highlighted} />
+  <Highlight language={typescript} {code}>
+    {#snippet children({ highlighted })}
+      <LineNumbers {highlighted} />
+    {/snippet}
   </Highlight>
   <CopyButton {code} />
 </div>
@@ -1100,7 +1108,7 @@ Use `bind:code` to keep your state in sync.
   import typescript from "svelte-highlight/languages/typescript";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
-  let code = "const add = (a: number, b: number) => a + b";
+  let code = $state("const add = (a: number, b: number) => a + b");
 </script>
 
 <svelte:head>
@@ -1121,15 +1129,15 @@ Pasting and dragging content into the editor both insert plain text only, regard
 
 ### Dispatched Events
 
-`HighlightEditable` dispatches `change` (on every edit), `blur`, and `history` (whenever the undo/redo stack changes).
+`HighlightEditable` calls `onchange` on every edit, `onblur`, and `onhistory` whenever the undo/redo stack changes.
 
 ```svelte
 <HighlightEditable
   language={typescript}
   bind:code
-  on:change={(e) => console.log(e.detail.code)}
-  on:blur={(e) => console.log(e.detail.code)}
-  on:history={(e) => console.log(e.detail.canUndo, e.detail.canRedo)}
+  onchange={(e) => console.log(e.code)}
+  onblur={(e) => console.log(e.code)}
+  onhistory={(e) => console.log(e.canUndo, e.canRedo)}
 />
 ```
 
@@ -1139,18 +1147,19 @@ Use `bind:this` to call methods on the instance.
 
 ```svelte
 <script>
+  let code = $state("const a = 1;");
   let editor;
 </script>
 
 <HighlightEditable bind:this={editor} language={typescript} bind:code />
 
-<button on:click={() => editor.undo()}>Undo</button>
-<button on:click={() => editor.redo()}>Redo</button>
-<button on:click={() => editor.indent()}>Indent</button>
-<button on:click={() => editor.clear()}>Clear</button>
+<button onclick={() => editor.undo()}>Undo</button>
+<button onclick={() => editor.redo()}>Redo</button>
+<button onclick={() => editor.indent()}>Indent</button>
+<button onclick={() => editor.clear()}>Clear</button>
 ```
 
-Available methods: `undo`, `redo`, `focus`, `selectAll`, `insert`, `indent`, `outdent`, `setCode`, `clear`, `getCode`, `canUndo`, `canRedo`, and `resolvedEngine`.
+Available methods: `undo`, `redo`, `focus`, `selectAll`, `insert`, `indent`, `outdent`, `setCode`, `clear`, `canUndo`, `canRedo`, and `resolvedEngine`.
 
 ### Custom Styles
 
@@ -1171,11 +1180,12 @@ Set `readonly` to keep highlighting, caret placement, and selection active while
 
 ```svelte
 <script>
-  let readonly = false;
+  let code = $state("const a = 1;");
+  let readonly = $state(false);
 </script>
 
 <HighlightEditable language={typescript} bind:code {readonly} />
-<button on:click={() => (readonly = !readonly)}>
+<button onclick={() => (readonly = !readonly)}>
   {readonly ? "Unlock" : "Lock"}
 </button>
 ```
@@ -1196,11 +1206,16 @@ Pass `theme` (theme CSS or a `ThemePalette`) to color the tokens. `HighlightEdit
   import typescript from "svelte-highlight/languages/typescript";
   import github from "svelte-highlight/styles/github";
 
-  let code = "const add = (a: number, b: number) => a + b";
+  let code = $state("const add = (a: number, b: number) => a + b");
 </script>
 
 <HighlightStyle theme={github}>
-  <HighlightEditable language={typescript} bind:code engine="css-highlights" theme={github} />
+  <HighlightEditable
+    language={typescript}
+    bind:code
+    engine="css-highlights"
+    theme={github}
+  />
 </HighlightStyle>
 ```
 
@@ -1238,20 +1253,22 @@ createEditor(element, { language: typescript, code, prerendered: prerenderEditor
 
 ### Adding a gutter
 
-`HighlightEditable` has no slot and doesn't expose `highlighted`/`languageName`, so it can't be wrapped directly in `LineNumbers` the way a static `Highlight` block can. Mirror the same `code` in a second, read-only `Highlight` instance wrapped in `LineNumbers`, and position it alongside the editable block:
+`HighlightEditable` has no snippets and doesn't expose `highlighted`/`languageName`, so it can't be wrapped directly in `LineNumbers` the way a static `Highlight` block can. Mirror the same `code` in a second, read-only `Highlight` instance wrapped in `LineNumbers`, and position it alongside the editable block:
 
 ```svelte
 <script>
   import { Highlight, HighlightEditable, LineNumbers } from "svelte-highlight";
   import typescript from "svelte-highlight/languages/typescript";
 
-  let code = "const add = (a: number, b: number) => a + b";
+  let code = $state("const add = (a: number, b: number) => a + b");
 </script>
 
 <HighlightEditable language={typescript} bind:code />
 
-<Highlight language={typescript} {code} let:highlighted let:languageName>
-  <LineNumbers {highlighted} {languageName} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted, languageName })}
+    <LineNumbers {highlighted} {languageName} />
+  {/snippet}
 </Highlight>
 ```
 
@@ -1269,7 +1286,7 @@ See [SUPPORTED_LANGUAGES.md](SUPPORTED_LANGUAGES.md) for a list of supported lan
 
 ## Language Tags
 
-The language tag is one badge (`LangTag.svelte`) reached three ways: automatically, via `Highlight`/`HighlightAuto`/`HighlightSvelte`'s built-in fallback render when `langtag` is set; directly, via the standalone `LangTag` component; or via `LineNumbers`' own `langtag`/`languageName` props, which are not wired to a wrapping `Highlight` automatically and must be forwarded manually from slot props (see [Language Tag](#language-tag) under Line Numbers).
+The language tag is one badge (`LangTag.svelte`) reached three ways: automatically, via `Highlight`/`HighlightAuto`'s built-in fallback render when `langtag` is set; directly, via the standalone `LangTag` component; or via `LineNumbers`' own `langtag`/`languageName` props, which are not wired to a wrapping `Highlight` automatically and must be forwarded manually from the `children` snippet (see [Language Tag](#language-tag) under Line Numbers).
 
 Set `langtag` to `true` to display the language name in the top right corner of the code block.
 
@@ -1295,7 +1312,7 @@ See the [Languages page](SUPPORTED_LANGUAGES.md) for a list of supported languag
 <script>
   import { HighlightAuto } from "svelte-highlight";
 
-  $: code = `.body { padding: 0; margin: 0; }`;
+  let code = $derived(`.body { padding: 0; margin: 0; }`);
 </script>
 
 <HighlightAuto {code} langtag />
@@ -1436,11 +1453,11 @@ In the example below, the `HighlightAuto` component and injected styles are dyna
 <script>
   import { onMount } from "svelte";
 
-  let component;
-  let styles;
+  let HighlightAuto = $state();
+  let styles = $state();
 
   onMount(async () => {
-    component = (await import("svelte-highlight")).HighlightAuto;
+    HighlightAuto = (await import("svelte-highlight")).HighlightAuto;
     styles = (await import("svelte-highlight/styles/github")).default;
   });
 </script>
@@ -1451,11 +1468,9 @@ In the example below, the `HighlightAuto` component and injected styles are dyna
   {/if}
 </svelte:head>
 
-<svelte:component
-  this={component}
-  langtag
-  code={`body {\n  padding: 0;\n  color: red;\n}`}
-/>
+{#if HighlightAuto}
+  <HighlightAuto langtag code={`body {\n  padding: 0;\n  color: red;\n}`} />
+{/if}
 ```
 
 Registering a grammar checks its canonical name, not an alias lookup, before skipping — so a grammar that aliases another (highlight.js's "ini" aliases "toml") can't make the real grammar look already-registered before it has actually loaded.
@@ -1470,8 +1485,8 @@ The example above imports a specific language as a static string, which lets the
   import github from "svelte-highlight/styles/github";
 
   // The language name is not known until runtime.
-  export let language = "typescript";
-  export let code = "const add = (a, b) => a + b;";
+  const { language = "typescript", code = "const add = (a, b) => a + b;" } =
+    $props();
 </script>
 
 <svelte:head>
@@ -1499,7 +1514,7 @@ try {
 }
 ```
 
-Grammars with embedded sublanguages (`astro`, `svelte`, and others with a `dependencies` list) register their dependencies automatically — `Highlight`, `HighlightAuto`, and `HighlightSvelte` all call `ensureRegistered` on the language they're given, which registers the grammar and recurses through its dependencies.
+Grammars with embedded sublanguages (`astro`, `svelte`, and others with a `dependencies` list) register their dependencies automatically — `Highlight` and `HighlightAuto` both call `ensureRegistered` on the language they're given, which registers the grammar and recurses through its dependencies.
 
 `loadLanguage` does a fresh `import()` on every call and keeps no explicit cache, but it's safe to call repeatedly for the same name: module loaders dedupe dynamic imports by resolved specifier rather than re-fetching, so repeated calls resolve to the same cached module.
 
@@ -1544,11 +1559,11 @@ The static transform runs only when all of these are true:
 
 - `language` is a plain identifier from a static `import` of `svelte-highlight/languages/*`.
 - `code` is a string literal or a template literal with no `${...}` interpolation.
-- The element has no slot content, spread props, or directives (`bind:`, `on:`, etc.).
-- `langtag`, if set, is a bare flag or a static boolean literal (`langtag={true}`/`langtag={false}`) - not a variable or expression. Static output can't pull in `LangTag`'s styles (that only happens when a runtime `LangTag` is in the bundle), so a truthy `langtag` renders the language badge as a plain inline-styled `<span>` instead, themed with the same `--langtag-*` custom properties `LangTag` reads - customization is limited to those variables, not `LangTag`'s slot content.
+- The element has no content, spread props, or directives (`bind:`, `on:`, etc.).
+- `langtag`, if set, is a bare flag or a static boolean literal (`langtag={true}`/`langtag={false}`) - not a variable or expression. Static output can't pull in `LangTag`'s styles (that only happens when a runtime `LangTag` is in the bundle), so a truthy `langtag` renders the language badge as a plain inline-styled `<span>` instead, themed with the same `--langtag-*` custom properties `LangTag` reads - customization is limited to those variables, not `LangTag`'s own markup.
 - `label`, if set, is a string literal. Static output can't read a parent `CodeWindow`, so it uses `label` or `"Code"`.
 
-Dynamic `code` or `language`, `loadLanguage`, `HighlightAuto`, `HighlightSvelte`, and `HighlightEditable` keep the runtime component. No warning. That's intentional.
+Dynamic `code` or `language`, `loadLanguage`, `HighlightAuto`, and `HighlightEditable` keep the runtime component. No warning. That's intentional.
 
 If a usage looks static but still fails (language module missing, `highlight.js` throws), it falls back to the runtime component and calls `onWarn`. Usually that's a typo or a resolution quirk, not a dynamic usage you meant to keep:
 
@@ -1712,13 +1727,12 @@ The action dispatches `highlighted` (`detail: { html, language }`) on success an
 
 ```svelte
 <pre><code
-  use:highlight={{ language: typescript, code }}
-  on:highlighted={(e) => console.log(e.detail.html, e.detail.language)}
-  on:error={(e) => console.error(e.detail.error)}
-></code></pre>
+    use:highlight={{ language: typescript, code }}
+    onhighlighted={(e) => console.log(e.detail.html, e.detail.language)}
+    onerror={(e) => console.error(e.detail.error)}></code></pre>
 ```
 
-`highlighted` is also a composition hook for a sibling `LineNumbers`: `on:highlighted={(e) => (highlighted = e.detail.html)}` feeding `<LineNumbers {highlighted} languageName={typescript.name} />`.
+`highlighted` is also a composition hook for a sibling `LineNumbers`: `onhighlighted={(e) => (highlighted = e.detail.html)}` feeding `<LineNumbers {highlighted} languageName={typescript.name} />`.
 
 ### Without Svelte
 
@@ -1774,7 +1788,7 @@ Changing `language`, or setting the `code` property, highlights again. Set `code
 
 ## Code Window
 
-Wrap a code block in `CodeWindow` to frame it with window chrome. It's purely cosmetic; the default slot renders your content unchanged.
+Wrap a code block in `CodeWindow` to frame it with window chrome. It's purely cosmetic and renders your content unchanged.
 
 Use the `variant` prop to choose the chrome style: `"macos"` (default) renders traffic-light dots, `"terminal"` renders a prompt, and `"plain"` renders just the title bar. The optional `title` is shown in the title bar, and is also exposed as a native tooltip via the HTML `title` attribute so a truncated title is readable on hover or focus.
 
@@ -1864,7 +1878,7 @@ The `plain` variant drops the dots and prompt for a minimal titled bar:
 
 ### Composing with other components
 
-`CodeWindow` only frames its slot, so it composes with the rest of the library. Add `LineNumbers` inside it:
+`CodeWindow` only frames its content, so it composes with the rest of the library. Add `LineNumbers` inside it:
 
 ```svelte
 <script>
@@ -1881,8 +1895,10 @@ const sub = (a, b) => a - b;`;
 </svelte:head>
 
 <CodeWindow variant="macos" title="math.ts">
-  <Highlight language={typescript} {code} let:highlighted>
-    <LineNumbers {highlighted} hideBorder />
+  <Highlight language={typescript} {code}>
+    {#snippet children({ highlighted })}
+      <LineNumbers {highlighted} --border-color="transparent" />
+    {/snippet}
   </Highlight>
 </CodeWindow>
 ```
@@ -1899,7 +1915,7 @@ Or layer a `CopyButton` over it by wrapping both in a relatively-positioned cont
 </div>
 ```
 
-Put a `FileTabs` strip in the `titlebar` slot to switch between files without leaving the title bar:
+Put a `FileTabs` strip in the `titlebar` snippet to switch between files without leaving the title bar:
 
 ```svelte
 <script>
@@ -1914,7 +1930,7 @@ Put a `FileTabs` strip in the `titlebar` slot to switch between files without le
   };
 
   const files = Object.keys(sources);
-  let active = files[0];
+  let active = $state(files[0]);
 </script>
 
 <svelte:head>
@@ -1922,14 +1938,16 @@ Put a `FileTabs` strip in the `titlebar` slot to switch between files without le
 </svelte:head>
 
 <CodeWindow variant="macos">
-  <FileTabs {files} bind:active slot="titlebar" />
+  {#snippet titlebar()}
+    <FileTabs {files} bind:active />
+  {/snippet}
   <Highlight language={sources[active].language} code={sources[active].code} />
 </CodeWindow>
 ```
 
 ## Code Toolbar
 
-`CodeToolbar` adds a bar above the code with a file name, a language badge and buttons. Put it first in `Highlight`'s default slot.
+`CodeToolbar` adds a bar above the code with a file name, a language badge and buttons. Put it first in `Highlight`'s `children` snippet.
 
 ```svelte
 <script>
@@ -1942,9 +1960,8 @@ Put a `FileTabs` strip in the `titlebar` slot to switch between files without le
   import typescript from "svelte-highlight/languages/typescript";
   import github from "svelte-highlight/styles/github";
 
-  export let code;
-
-  let wrap = false;
+  const { code } = $props();
+  let wrap = $state(false);
 </script>
 
 <svelte:head>
@@ -1952,12 +1969,14 @@ Put a `FileTabs` strip in the `titlebar` slot to switch between files without le
 </svelte:head>
 
 <div class="code-block">
-  <Highlight {code} language={typescript} {wrap} let:highlighted let:languageName>
-    <CodeToolbar {languageName} title="app.ts" label="app.ts actions">
-      <WrapToggle bind:wrap />
-      <CopyButton {code} />
-    </CodeToolbar>
-    <LineNumbers {highlighted} wrapLines={wrap} style="max-height: 24rem" />
+  <Highlight {code} language={typescript} {wrap}>
+    {#snippet children({ highlighted, languageName })}
+      <CodeToolbar {languageName} title="app.ts" label="app.ts actions">
+        <WrapToggle bind:wrap />
+        <CopyButton {code} />
+      </CodeToolbar>
+      <LineNumbers {highlighted} {wrap} style="max-height: 24rem" />
+    {/snippet}
   </Highlight>
 </div>
 
@@ -1978,7 +1997,7 @@ Put a `FileTabs` strip in the `titlebar` slot to switch between files without le
 
 ### Custom actions
 
-Use `ToolbarButton` for your own actions. It matches the built-in buttons. Give it a `label` for the tooltip and screen readers, and an icon in its slot. Set `href` for a link, or `pressed` for a toggle.
+Use `ToolbarButton` for your own actions. It matches the built-in buttons. Give it a `label` for the tooltip and screen readers, and an icon as its content. Set `href` for a link, or `pressed` for a toggle.
 
 ```svelte
 <script>
@@ -1986,16 +2005,24 @@ Use `ToolbarButton` for your own actions. It matches the built-in buttons. Give 
 
   function download() {
     const url = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
-    Object.assign(document.createElement("a"), { href: url, download: "app.ts" }).click();
+    Object.assign(document.createElement("a"), {
+      href: url,
+      download: "app.ts",
+    }).click();
     URL.revokeObjectURL(url);
   }
 </script>
 
 <CodeToolbar {languageName} title="app.ts">
-  <ToolbarButton label="Download" on:click={download}>
+  <ToolbarButton label="Download" onclick={download}>
     <svg aria-hidden="true"><!-- icon --></svg>
   </ToolbarButton>
-  <ToolbarButton label="Open in playground" href={playgroundUrl} target="_blank" rel="noopener">
+  <ToolbarButton
+    label="Open in playground"
+    href={playgroundUrl}
+    target="_blank"
+    rel="noopener"
+  >
     <svg aria-hidden="true"><!-- icon --></svg>
   </ToolbarButton>
   <WrapToggle bind:wrap />
@@ -2003,7 +2030,7 @@ Use `ToolbarButton` for your own actions. It matches the built-in buttons. Give 
 </CodeToolbar>
 ```
 
-Use the `start` slot for content after the badge, such as a status or a branch name.
+Use the `start` snippet for content after the badge, such as a status or a branch name.
 
 ### Composing with CodeWindow
 
@@ -2011,19 +2038,21 @@ In a `CodeWindow`, the window title already names the file. Leave out the toolba
 
 ```svelte
 <CodeWindow variant="macos" title="app.ts">
-  <Highlight {code} language={typescript} {wrap} let:highlighted let:languageName>
-    <CodeToolbar {languageName}>
-      <WrapToggle bind:wrap />
-      <CopyButton {code} />
-    </CodeToolbar>
-    <LineNumbers {highlighted} wrapLines={wrap} />
+  <Highlight {code} language={typescript} {wrap}>
+    {#snippet children({ highlighted, languageName })}
+      <CodeToolbar {languageName}>
+        <WrapToggle bind:wrap />
+        <CopyButton {code} />
+      </CodeToolbar>
+      <LineNumbers {highlighted} {wrap} />
+    {/snippet}
   </Highlight>
 </CodeWindow>
 ```
 
 ## Animation
 
-Use `Typewriter` inside `Highlight`'s default slot with the `highlighted` prop. It prints the code one character at a time, syntax highlighting included. A blinking caret marks the end of the typed text and hides when typing stops.
+Use `Typewriter` inside `Highlight`'s `children` snippet with the `highlighted` prop. It prints the code one character at a time, syntax highlighting included. A blinking caret marks the end of the typed text and hides when typing stops.
 
 Unrevealed text stays in the layout but invisible, so the block is full height from the start. Content below won't jump as characters appear. You don't need a `min-height` hack.
 
@@ -2040,21 +2069,25 @@ Unrevealed text stays in the layout but invisible, so the block is full height f
   {@html github}
 </svelte:head>
 
-<Highlight language={typescript} {code} let:highlighted>
-  <Typewriter {highlighted} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <Typewriter {highlighted} />
+  {/snippet}
 </Highlight>
 ```
 
-Set `speed` (milliseconds per character) and pause with `play`. Turn `play` back on to pick up where you left off. A new `highlighted` value starts over from the first character. Fire `on:done` when the last character is visible.
+Set `speed` (milliseconds per character) and pause with `play`. Turn `play` back on to pick up where you left off. A new `highlighted` value starts over from the first character. `ondone` is called when the last character is visible.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <Typewriter
-    {highlighted}
-    speed={50}
-    {play}
-    on:done={() => console.log("revealed")}
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <Typewriter
+      {highlighted}
+      speed={50}
+      {play}
+      ondone={() => console.log("revealed")}
+    />
+  {/snippet}
 </Highlight>
 ```
 
@@ -2065,8 +2098,10 @@ Control the pacing curve with `easing`: a function mapping elapsed-time fraction
   import Highlight, { Typewriter, easeOutCubic } from "svelte-highlight";
 </script>
 
-<Highlight language={typescript} {code} let:highlighted>
-  <Typewriter {highlighted} easing={easeOutCubic} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <Typewriter {highlighted} easing={easeOutCubic} />
+  {/snippet}
 </Highlight>
 ```
 
@@ -2077,21 +2112,23 @@ Set `speed={0}` to reveal all content on the very first frame -- a documented "s
 By default `granularity="char"` reveals one character at a time. Set `granularity="word"` to reveal a full word per step instead -- a ChatGPT-style token-by-token reveal. Total typing duration and `easing` are unaffected either way; only which character counts `revealed` may land on changes.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <Typewriter {highlighted} granularity="word" />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <Typewriter {highlighted} granularity="word" />
+  {/snippet}
 </Highlight>
 ```
 
-Fire `on:progress` for a progress bar or "X% typed" indicator -- it dispatches `{ revealed, total }` (visible-character counts) whenever `revealed` advances. `revealed` and `total` are also exposed for `bind:revealed`/`bind:total`, though both are read-only in practice: the component overwrites them every frame.
+Use `onprogress` for a progress bar or "X% typed" indicator. It gets `{ revealed, total }` (visible-character counts) each time more characters show.
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <Typewriter
-    {highlighted}
-    bind:revealed
-    bind:total
-    on:progress={(e) => console.log(`${e.detail.revealed}/${e.detail.total}`)}
-  />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <Typewriter
+      {highlighted}
+      onprogress={(e) => console.log(`${e.revealed}/${e.total}`)}
+    />
+  {/snippet}
 </Highlight>
 ```
 
@@ -2114,8 +2151,8 @@ Append to `code` as chunks come in; set `done` once the stream ends.
   import typescript from "svelte-highlight/languages/typescript";
   import github from "svelte-highlight/styles/github";
 
-  let code = "";
-  let done = false;
+  let code = $state("");
+  let done = $state(false);
 
   // Wire this up to your streaming source (fetch, WebSocket, SSE, ...).
   async function stream() {
@@ -2138,7 +2175,7 @@ Multiple chunks appended within the same animation frame coalesce into a single 
 
 `code` doesn't have to only grow by appending -- an edit to already-streamed text (an LLM regenerating an earlier paragraph, say) is handled incrementally too, via `StreamSession#replace()` under the hood, instead of discarding the session and re-tokenizing the whole buffer from scratch.
 
-A blinking caret marks the end of output while `!done`; setting `done` hides it and performs one final full highlight, so the finished output matches what `Highlight` would render for the same code. `on:done` fires right after that final highlight. Customize the caret with the same `--caret-width`, `--caret-height`, `--caret-gap`, `--caret-color`, and `--caret-blink` variables as `Typewriter`.
+A blinking caret marks the end of output while `!done`; setting `done` hides it and performs one final full highlight, so the finished output matches what `Highlight` would render for the same code. `ondone` is called right after that final highlight. Customize the caret with the same `--caret-width`, `--caret-height`, `--caret-gap`, `--caret-color`, and `--caret-blink` variables as `Typewriter`.
 
 A blinking caret is a purely visual cue, so the root element also carries `aria-busy` while `!done`, and a visually-hidden, polite live region announces `doneText` (default `"Code finished streaming"`) once `done` flips to `true` -- screen reader users get the same "still streaming" / "finished" signal sighted users get from the caret. Set `doneText` to `""` to disable the announcement.
 
@@ -2154,7 +2191,7 @@ Per-chunk work is O(tail), not O(stream length so far): finished output is seale
 <HighlightStream language={typescript} {code} {done} virtualize style="height: 20em;" />
 ```
 
-`virtualize` renders only the lines within the scrolled viewport (plus `overscan`), the same windowing `HighlightVirtual` does for static documents -- a stream that runs to tens of thousands of lines still costs a couple dozen DOM nodes. It swaps the sealed-chunk session for `TokenizedDocument` (see [Large documents](#large-documents) below), so output always reflects the streaming (non-canonicalized) parse, even once `done` -- unlike the default mode, which upgrades to a canonical final render. `on:highlight` isn't dispatched in this mode, since materializing the full HTML on every repaint would defeat the point of windowing; `on:done`, the caret, and `autoScroll` all keep working. `on:windowchange` fires with `{ start, end, lineCount }` whenever the rendered window moves, so you can show something like "lines *N*-*M* of *T*" without counting DOM nodes yourself. Row math assumes one line per fixed-height row, so `virtualize` can't wrap lines -- it always renders with `white-space: pre`, overriding any `white-space` you pass through `$$restProps`. `bind:this`, then call `scrollToLine(line)` to scroll a given line into view -- works in both `virtualize` and default modes.
+`virtualize` renders only the lines within the scrolled viewport (plus `overscan`), the same windowing `HighlightVirtual` does for static documents -- a stream that runs to tens of thousands of lines still costs a couple dozen DOM nodes. It swaps the sealed-chunk session for `TokenizedDocument` (see [Large documents](#large-documents) below), so output always reflects the streaming (non-canonicalized) parse, even once `done` -- unlike the default mode, which upgrades to a canonical final render. `onhighlight` isn't called in this mode, since materializing the full HTML on every repaint would defeat the point of windowing; `ondone`, the caret, and `autoScroll` all keep working. `onwindowchange` is called with `{ start, end, lineCount }` whenever the rendered window moves, so you can show something like "lines *N*-*M* of *T*" without counting DOM nodes yourself. Row math assumes one line per fixed-height row, so `virtualize` can't wrap lines -- it always renders with `white-space: pre`, overriding any `white-space` you pass. `bind:this`, then call `scrollToLine(line)` to scroll a given line into view -- works in both `virtualize` and default modes.
 
 ### Streaming without Svelte
 
@@ -2193,7 +2230,7 @@ view.destroy();
   import github from "svelte-highlight/styles/github";
 
   const splitter = createFenceSplitter();
-  let segments = splitter.segments();
+  let segments = $state(splitter.segments());
   let done = false;
 
   // Wire this up to your streaming source (fetch, WebSocket, SSE, ...).
@@ -2216,7 +2253,11 @@ view.destroy();
     <p style="white-space: pre-wrap">{segment.text}</p>
   {:else}
     {#await loadLanguage(segment.lang ?? "plaintext") then grammar}
-      <HighlightStream language={grammar} code={segment.code} done={!segment.open} />
+      <HighlightStream
+        language={grammar}
+        code={segment.code}
+        done={!segment.open}
+      />
     {/await}
   {/if}
 {/each}
@@ -2233,8 +2274,8 @@ Every segment's `id` is stable across both `append` (growing the buffer) and a f
   import { MarkdownStream } from "svelte-highlight";
   import github from "svelte-highlight/styles/github";
 
-  let text = "";
-  let done = false;
+  let text = $state("");
+  let done = $state(false);
 
   // Wire this up to your streaming source (fetch, WebSocket, SSE, ...).
   async function stream() {
@@ -2255,7 +2296,7 @@ Every segment's `id` is stable across both `append` (growing the buffer) and a f
 
 `done` is forwarded to every fence's `HighlightStream` as `done || !segment.open`, so a trailing fence still open when the overall stream ends is treated as closed. The caret only ever renders on the last open fence, and `doneText`'s completion announcement fires once, from the last fence, rather than once per fence.
 
-Override the `text` slot to render real Markdown prose (headings, lists, inline code) with a library of your choice, leaving fences to `MarkdownStream`:
+Pass a `prose` snippet to render real Markdown prose (headings, lists, inline code) with a library of your choice, leaving fences to `MarkdownStream`:
 
 ```svelte
 <script>
@@ -2264,7 +2305,9 @@ Override the `text` slot to render real Markdown prose (headings, lists, inline 
 </script>
 
 <MarkdownStream {text} {done}>
-  <div slot="text" let:segment>{@html renderInlineMarkdown(segment.text)}</div>
+  {#snippet prose({ segment })}
+    <div>{@html renderInlineMarkdown(segment.text)}</div>
+  {/snippet}
 </MarkdownStream>
 ```
 
@@ -2326,11 +2369,11 @@ A resolver that returns the grammar directly, as above, highlights each fence on
 <HighlightVirtual language={json} code={hugeLogDump} style="height: 480px" />
 ```
 
-It's tested up to 500,000 lines (about 24 MB of TypeScript). The first paint takes milliseconds at any size. Tokenizing is lazy, so a first jump far ahead tokenizes everything before it: about 0.9 s to the end of 100k lines of TypeScript and 3.8 s for 500k, in Chrome on an M4 Max. After that, jumps anywhere take a few milliseconds. Add `tokenizeAhead` (`<HighlightVirtual tokenizeAhead ... />`) to tokenize the rest of the document in idle time after the first paint, a few milliseconds per slice, so far jumps are fast from the start. It's off by default because it retains memory for the whole document up front, about 117 MB per 100k lines of TypeScript today. `on:tokenize` reports its progress as `{ through, lineCount }`. The [large files](https://svhe.onrender.com/preview-large-file) page lets you try it.
+It's tested up to 500,000 lines (about 24 MB of TypeScript). The first paint takes milliseconds at any size. Tokenizing is lazy, so a first jump far ahead tokenizes everything before it: about 0.9 s to the end of 100k lines of TypeScript and 3.8 s for 500k, in Chrome on an M4 Max. After that, jumps anywhere take a few milliseconds. Add `tokenizeAhead` (`<HighlightVirtual tokenizeAhead ... />`) to tokenize the rest of the document in idle time after the first paint, a few milliseconds per slice, so far jumps are fast from the start. It's off by default because it retains memory for the whole document up front, about 117 MB per 100k lines of TypeScript today. `ontokenize` reports its progress as `{ through, lineCount }`. The [large files](https://svhe.onrender.com/preview-large-file) page lets you try it.
 
-The rendered `<pre>` is the scroll container itself -- size it with `style`/`class`/`$$restProps`, same as `Highlight`, but `white-space` can't be overridden this way: it's pinned to `pre` because the windowing math depends on a uniform line height. Content doesn't wrap (uniform line height is a v1 constraint, measured once from a rendered probe line). `overscan` (default `12`) controls how many extra lines render above/below the viewport; `checkpointInterval` (default `100`) controls how often the engine snapshots its parse state, trading a little memory for cheaper random access. Concretely, memory scales with `document lines / checkpointInterval` retained checkpoints, each holding a full engine snapshot plus open-scope/pending-HTML state -- and checkpoints are never evicted: they're retained for the entire lifetime of the `TokenizedDocument` instance, across any number of `append()` calls, until a `setCode()` call with unrelated content triggers a full reset. This is fine for the target "huge static document" use case, since checkpoints are bounded by that one document's size, but worth knowing for a long-lived instance that's repeatedly `setCode()`-reset with genuinely new documents rather than recreated. A consumer worried about retained memory can call `doc.checkpointCount()` directly rather than estimating it from `lineCount()`/`checkpointInterval`. Server-rendered output is the whole document: the first 100 lines highlighted and the rest as plain escaped text, so the server's cost doesn't grow with the document. The first client render is the same, so hydration keeps it, and the windowed view takes over on mount. A page that opens at the top shows highlighted code from the first paint; one that opens scrolled past line 100 shows plain text there until hydration. The container already needs an explicit size (`style`/`class`/`$$restProps`, above); reserving that same `min-height`/`height` up front also prevents layout shift when the windowed view takes over.
+The rendered `<pre>` is the scroll container itself -- size it with `style` or `class`, same as `Highlight`, but `white-space` can't be overridden this way: it's pinned to `pre` because the windowing math depends on a uniform line height. Content doesn't wrap (uniform line height is a v1 constraint, measured once from a rendered probe line). `overscan` (default `12`) controls how many extra lines render above/below the viewport; `checkpointInterval` (default `100`) controls how often the engine snapshots its parse state, trading a little memory for cheaper random access. Concretely, memory scales with `document lines / checkpointInterval` retained checkpoints, each holding a full engine snapshot plus open-scope/pending-HTML state -- and checkpoints are never evicted: they're retained for the entire lifetime of the `TokenizedDocument` instance, across any number of `append()` calls, until a `setCode()` call with unrelated content triggers a full reset. This is fine for the target "huge static document" use case, since checkpoints are bounded by that one document's size, but worth knowing for a long-lived instance that's repeatedly `setCode()`-reset with genuinely new documents rather than recreated. A consumer worried about retained memory can call `doc.checkpointCount()` directly rather than estimating it from `lineCount()`/`checkpointInterval`. Server-rendered output is the whole document: the first 100 lines highlighted and the rest as plain escaped text, so the server's cost doesn't grow with the document. The first client render is the same, so hydration keeps it, and the windowed view takes over on mount. A page that opens at the top shows highlighted code from the first paint; one that opens scrolled past line 100 shows plain text there until hydration. The container already needs an explicit size (`style` or `class`, above); reserving that same `min-height`/`height` up front also prevents layout shift when the windowed view takes over.
 
-`on:windowchange` fires with `{ start, end, lineCount }` whenever the rendered window moves, once the new rows are in the DOM, so you can show something like "lines *N*-*M* of *T*" or paint into the rows (as `highlightMatches` does) without counting DOM nodes yourself. `bind:this`, then call `scrollToLine(line, { align })` to scroll a given line into view -- useful for a "jump to line" control -- without guessing at the line height yourself.
+`onwindowchange` is called with `{ start, end, lineCount }` whenever the rendered window moves, once the new rows are in the DOM, so you can show something like "lines *N*-*M* of *T*" or paint into the rows (as `highlightMatches` does) without counting DOM nodes yourself. `bind:this`, then call `scrollToLine(line, { align })` to scroll a given line into view -- useful for a "jump to line" control -- without guessing at the line height yourself.
 
 For custom virtualization, servers, or tests, `svelte-highlight/tokenized-document` exposes the same windowing primitive headlessly:
 
@@ -2365,15 +2408,22 @@ For documents in the low thousands to tens of thousands of lines (roughly 2,000-
 
 ```svelte
 <script>
-  import { createRegistry, registerAll, tokenLines } from "svelte-highlight/engine";
+  import {
+    createRegistry,
+    registerAll,
+    tokenLines,
+  } from "svelte-highlight/engine";
   import typescript from "svelte-highlight/languages/typescript";
 
   const registry = createRegistry();
   registerAll(registry, typescript);
 
-  export let code;
-  const { events } = registry.highlight(code, { language: "typescript" });
-  const lines = tokenLines(events); // [[{ text, scopes }, …], …]
+  const { code } = $props();
+
+  // [[{ text, scopes }, …], …]
+  const lines = $derived(
+    tokenLines(registry.highlight(code, { language: "typescript" }).events),
+  );
 
   function scopeClass(scope) {
     return scope
@@ -2383,10 +2433,17 @@ For documents in the low thousands to tens of thousands of lines (roughly 2,000-
   }
 </script>
 
-<div class="hljs" style="content-visibility: auto; contain-intrinsic-size: auto 1000px;">
+<div
+  class="hljs"
+  style="content-visibility: auto; contain-intrinsic-size: auto 1000px;"
+>
   {#each lines as line}
-    <div style="white-space: pre; content-visibility: auto; contain-intrinsic-size: auto 20px;">
-      {#each line as token}<span class={token.scopes.map(scopeClass).join(" ")}>{token.text}</span>{/each}
+    <div
+      style="white-space: pre; content-visibility: auto; contain-intrinsic-size: auto 20px;"
+    >
+      {#each line as token}<span class={token.scopes.map(scopeClass).join(" ")}
+          >{token.text}</span
+        >{/each}
     </div>
   {/each}
 </div>
@@ -2406,8 +2463,8 @@ Browser Cmd+F can't see rows a virtualized view (`HighlightVirtual`, `HighlightS
   import typescript from "svelte-highlight/languages/typescript";
   import { createSearch, highlightMatches } from "svelte-highlight/search";
   import "svelte-highlight/search.css";
+  import code from "./large-file.ts?raw";
 
-  export let code;
   const search = createSearch(code);
 
   /** @type {HighlightVirtual} */
@@ -2435,17 +2492,22 @@ Browser Cmd+F can't see rows a virtualized view (`HighlightVirtual`, `HighlightS
   }
 </script>
 
-<input on:input={onInput} />
-<button on:click={next}>Next ({search.count()})</button>
+<input oninput={onInput} />
+<button onclick={next}>Next ({search.count()})</button>
 
 <div bind:this={root}>
-  <HighlightVirtual bind:this={ref} language={typescript} {code} on:windowchange={repaint} />
+  <HighlightVirtual
+    bind:this={ref}
+    language={typescript}
+    {code}
+    onwindowchange={repaint}
+  />
 </div>
 ```
 
 `query(text, options)` runs a search; `options.caseSensitive` and `options.wholeWord` (wraps the pattern in `\b...\b`) both default to `false`. `options.regex` treats `text` as a regular expression source instead of literal text -- capped at 256 characters and compiled in a `try`/`catch`, so an over-long or invalid pattern yields zero matches and sets `error()` rather than throwing. Empty `text` clears matches without an error. `matches()` returns every `{ line, start, end }` match in document order (never spanning a line); `count()` is its length. `current()`/`next()`/`prev()` return the selected match plus its `index` into `matches()`, wrapping around the ends; all return `undefined` before any query or with zero matches. `setSource(source)` swaps the document and re-runs an already-active query as a full rescan. `onChange(callback)` fires after every mutating call and returns an unsubscribe function.
 
-`highlightMatches(root, matches, { current, name })` paints `matches` into `root`, restricted to whatever rows are currently rendered there -- resolved per match's line via `[data-line]` (the row shape `HighlightVirtual`/`HighlightStream` render), then the `line`-th `.line` element (the shape `highlightFence`/fenced code renders), then the whole `<code>` split on `"\n"`; matches whose line resolves to nothing are skipped. It uses the CSS Custom Highlight API when available (two `Highlight`s: `name`, defaulting to `"shl-search"`, and `${name}-current` for the match at index `current`), or falls back to wrapping text in `<mark data-shl-search>` (plus `data-shl-search-current`) when it isn't. It paints once per call and returns `{ dispose() }` -- there's no diffing against a previous call, so a consumer disposes and re-runs it after the rendered window changes (`on:windowchange`) or the query changes (`onChange`), as in the example above. It's a no-op on the server. `import "svelte-highlight/search.css"` is optional and styles both highlight names via the `--search-match-background`/`--search-current-background` CSS variables; passing a custom `name` bypasses it, since the stylesheet only targets the default names.
+`highlightMatches(root, matches, { current, name })` paints `matches` into `root`, restricted to whatever rows are currently rendered there -- resolved per match's line via `[data-line]` (the row shape `HighlightVirtual`/`HighlightStream` render), then the `line`-th `.line` element (the shape `highlightFence`/fenced code renders), then the whole `<code>` split on `"\n"`; matches whose line resolves to nothing are skipped. It uses the CSS Custom Highlight API when available (two `Highlight`s: `name`, defaulting to `"shl-search"`, and `${name}-current` for the match at index `current`), or falls back to wrapping text in `<mark data-shl-search>` (plus `data-shl-search-current`) when it isn't. It paints once per call and returns `{ dispose() }` -- there's no diffing against a previous call, so a consumer disposes and re-runs it after the rendered window changes (`onwindowchange`) or the query changes (`onChange`), as in the example above. It's a no-op on the server. `import "svelte-highlight/search.css"` is optional and styles both highlight names via the `--search-match-background`/`--search-current-background` CSS variables; passing a custom `name` bypasses it, since the stylesheet only targets the default names.
 
 ## Diffs
 
@@ -2457,8 +2519,7 @@ Browser Cmd+F can't see rows a virtualized view (`HighlightVirtual`, `HighlightS
   import typescript from "svelte-highlight/languages/typescript";
   import atomOneDark from "svelte-highlight/styles/atom-one-dark";
 
-  export let before;
-  export let after;
+  const { before, after } = $props();
 </script>
 
 <svelte:head>
@@ -2538,20 +2599,20 @@ const preview = streamEditPrefix(source, partialOutput, { done });
 
 ### Review
 
-With `review`, each change gets Accept and Reject buttons. With the diff focused, `a`, `r`, and `u` accept, reject, or undo the current change. `on:review` fires on every decision with `{ decisions, text }`. `text` is `after` with the rejected changes reverted.
+With `review`, each change gets Accept and Reject buttons. With the diff focused, `a`, `r`, and `u` accept, reject, or undo the current change. `onreview` is called on every decision with `{ decisions, text }`. `text` is `after` with the rejected changes reverted.
 
 ```svelte
 <HighlightDiff
-  bind:this={diff}
+  bind:this={ref}
   {before}
   {after}
   language={typescript}
   review
-  on:review={(e) => (result = e.detail.text)}
+  onreview={(e) => (result = e.text)}
 />
 ```
 
-`bind:this` gives you `decideAll("accepted" | "rejected")`, `getResult()`, and `getPatch({ oldPath, newPath })`. The patch is a unified diff that `git apply` accepts.
+`bind:this` gives you the controller as `ref.diff`: call `ref.diff.decideAll("accepted" | "rejected")`, `ref.diff.result()`, and `ref.diff.patch({ oldPath, newPath })`. The patch is a unified diff that `git apply` accepts.
 
 ### Git patches
 
@@ -2584,24 +2645,30 @@ const files = parsePatch(gitDiffOutput);
   } from "svelte-highlight";
   import typescript from "svelte-highlight/languages/typescript";
 
+  const { before, after } = $props();
+
   const diff = createDiffController({ language: typescript, view: "split" });
-  $: diff.update(before, after);
+  $effect.pre(() => diff.update(before, after));
 </script>
 
 <DiffStats {diff} />
-<button on:click={() => diff.nextChange()}>Next change</button>
+<button onclick={() => diff.nextChange()}>Next change</button>
 
 <div style="display: flex; height: 480px">
   <DiffView {diff} style="flex: 1">
-    <div slot="note" let:note>{note.author}: {note.body}</div>
-    <button slot="actions" let:change on:click={() => comment(change)}>Comment</button>
+    {#snippet note({ note })}
+      <div>{note.author}: {note.body}</div>
+    {/snippet}
+    {#snippet actions({ change })}
+      <button onclick={() => comment(change)}>Comment</button>
+    {/snippet}
   </DiffView>
   <DiffMinimap {diff} />
 </div>
 ```
 
 - `createDiffController(options)` holds the diff state: the diff, highlighting, folds, review decisions, and navigation. Use it as a Svelte store (`$diff`), or call it from anywhere. `update(before, after, { streaming })` and `setPatch(file)` set the input. `setOptions({ view, context, … })` changes options. `on("navigate" | "review" | …, listener)` subscribes to events.
-- `DiffView` renders the rows. Its slots replace fold rows (`fold`), note cards (`note`), and the controls on each change (`actions`).
+- `DiffView` renders the rows. Its snippets replace fold rows (`fold`), note cards (`note`), and the controls on each change (`actions`).
 - `DiffMinimap` shows the change marks and the area a `DiffView` on the same controller shows. Click it to scroll there.
 - `DiffStats` shows the counts and, after you navigate, "change *N* of *M*".
 
@@ -2615,12 +2682,14 @@ Every part on a controller stays in sync. For example, a toolbar button that cal
 <script>
   import { DiffFileList, parsePatch } from "svelte-highlight";
 
-  $: files = parsePatch(gitDiffOutput).map((file) => ({
-    path: file.newPath,
-    oldPath: file.oldPath,
-    status: file.status,
-    patch: file,
-  }));
+  const files = $derived(
+    parsePatch(gitDiffOutput).map((file) => ({
+      path: file.newPath,
+      oldPath: file.oldPath,
+      status: file.status,
+      patch: file,
+    })),
+  );
 </script>
 
 <DiffFileList {files} />
@@ -2630,7 +2699,7 @@ Every part on a controller stays in sync. For example, a toolbar button that cal
 - It loads each file's language by extension the first time the file mounts. Pass `languageFor(path)` to choose another way, or set `language` on a file.
 - `windowing` is `"windowed"` (default), `"lazy"` (mount near the view, never unmount), or `"none"` (mount everything, for printing or browser find).
 - `maxHeight` (default `640`) caps each file's height before it scrolls on its own. `null` shows every file in full.
-- Click a header to collapse its file. Replace the header with the `header` slot.
+- Click a header to collapse its file. Replace the header with the `header` snippet.
 - `bind:this`, then `scrollToFile(index)` jumps to a file. The files around it mount first, so they have real heights before you scroll to them.
 - Set `root` if the list scrolls inside an element instead of the page.
 
@@ -2754,7 +2823,7 @@ segments.push(...changed);
 
 ## File Tabs
 
-`FileTabs` groups code snippets behind a tab strip, like files in an editor. Pass file names as `files`, then use `let:active` in the default slot to render the matching snippet.
+`FileTabs` groups code snippets behind a tab strip, like files in an editor. Pass file names as `files`, then use `active` in the `children` snippet to render the matching code.
 
 Arrow keys move between tabs; `Home` and `End` jump to the first and last. The markup follows the WAI-ARIA tabs pattern (`role="tablist"`, `role="tab"`, `role="tabpanel"`).
 
@@ -2777,20 +2846,25 @@ Arrow keys move between tabs; `Home` and `End` jump to the first and last. The m
   {@html github}
 </svelte:head>
 
-<FileTabs {files} let:active>
-  <Highlight language={sources[active].language} code={sources[active].code} />
+<FileTabs {files}>
+  {#snippet children({ active })}
+    <Highlight
+      language={sources[active].language}
+      code={sources[active].code}
+    />
+  {/snippet}
 </FileTabs>
 ```
 
-`bind:active` sets the open tab from your code. `on:change` fires when the user picks a different one.
+`bind:active` sets the open tab from your code. `onchange` is called when the user picks a different one.
 
 ```svelte
-<FileTabs {files} bind:active on:change={(e) => console.log(e.detail.active)}>
+<FileTabs {files} bind:active onchange={(e) => console.log(e.active)}>
   <Highlight language={sources[active].language} code={sources[active].code} />
 </FileTabs>
 ```
 
-`active` is reconciled whenever `files` changes: an unknown or stale value (including a `bind:active` set before `files` loads) falls back to `files[0]`; removing the active file selects its former neighbor (same index, clamped to the new length), like closing a tab in an editor; an empty `files` array sets `active` to `undefined` and the tab panel omits `aria-labelledby`. `on:change` fires once whenever this reconciliation actually changes `active`.
+`active` is reconciled whenever `files` changes: an unknown or stale value (including a `bind:active` set before `files` loads) falls back to `files[0]`; removing the active file selects its former neighbor (same index, clamped to the new length), like closing a tab in an editor; an empty `files` array sets `active` to `undefined` and the tab panel omits `aria-labelledby`. `onchange` is called once whenever this reconciliation actually changes `active`.
 
 When the tab strip overflows, its overflowing edge fades to signal there's more to scroll to; changing `active` (by click, keyboard, or `bind:active`) scrolls that tab into view.
 
@@ -2798,7 +2872,7 @@ The active tab's `--tab-active-color` and `--tab-active-background` are resolved
 
 ## Custom renderers
 
-Svelte 5.59 added [custom renderers](https://svelte.dev/docs/svelte/custom-renderers), which render components to terminals, canvas, PDF or native views instead of the DOM. The components above render HTML, so they only work with the DOM. `HighlightTokens` works anywhere: it has no markup of its own, and renders styled tokens only through your snippets. Import it by path. It's Svelte 5 only, so it isn't in the package's main entry.
+Svelte 5.59 added [custom renderers](https://svelte.dev/docs/svelte/custom-renderers), which render components to terminals, canvas, PDF or native views instead of the DOM. The components above render HTML, so they only work with the DOM. `HighlightTokens` works anywhere: it has no markup of its own, and renders styled tokens only through your snippets. Import it by path.
 
 ```svelte
 <svelte:options customRenderer="terminal-renderer" />
@@ -2873,29 +2947,29 @@ See [examples/terminal](examples/terminal) for a complete terminal renderer that
 | wrap     | `boolean`                                      | `false`        |
 | label    | `string`                                       | `"Code"`       |
 
-`$$restProps` are forwarded to the top-level `pre` element. `label` names the focusable code region (see [Accessibility](#accessibility)).
+Other attributes are forwarded to the top-level `pre` element. `label` names the focusable code region (see [Accessibility](#accessibility)).
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:highlight**: fired after `code` is highlighted, once per change (not on unrelated re-renders), including when the result is empty (empty `code`)
+- **onhighlight**: called after `code` is highlighted, once per change (not on unrelated re-renders), including when the result is empty (empty `code`)
 
 ```svelte
 <Highlight
   language={typescript}
   {code}
-  on:highlight={(e) => {
+  onhighlight={(e) => {
     /**
      * The highlighted HTML as a string.
      * @example "<span>...</span>"
      */
-    console.log(e.detail.highlighted);
+    console.log(e.highlighted);
 
     /**
      * The scope-event stream behind `highlighted`. See "Headless usage"
      * below for consuming it directly (tokenLines, toRanges, custom
      * renderers) instead of re-parsing the HTML.
      */
-    console.log(e.detail.events);
+    console.log(e.events);
   }}
 />
 ```
@@ -2913,7 +2987,7 @@ See [examples/terminal](examples/terminal) for a complete terminal renderer that
 | scopeClass | `string`                | hash of `theme`           |
 | nonce      | `string`                | N/A                       |
 
-The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the top-level `div` element.
+The `children` snippet gets `{ scopeClass }`. Other attributes are forwarded to the top-level `div` element.
 
 ### `LineNumbers`
 
@@ -2924,16 +2998,14 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 | highlighted        | `string`                                                     | N/A (required unless `lines` is set) |
 | lines              | `string[]`                                                   | `undefined`                          |
 | lineCount          | `number`                                                     | `undefined`                          |
-| hideBorder         | `boolean`                                                    | `false`                              |
-| wrapLines          | `boolean`                                                    | `false`                              |
+| wrap               | `boolean`                                                    | `false`                              |
 | startingLineNumber | `number`                                                     | `1`                                  |
-| highlightedLines   | `number[]`                                                   | `[]`                                 |
 | lineStates         | `Record<number, "highlighted" \| "focus" \| "added" \| "removed">` | `{}`                           |
 | langtag            | `boolean`                                                    | `false`                              |
 | languageName       | `string`                                                     | `"plaintext"`                        |
 | label              | `string`                                                     | `"Code with line numbers"`           |
 
-`$$restProps` are forwarded to the top-level `div` element. `label` names the focusable code region.
+Other attributes are forwarded to the top-level `div` element. `label` names the focusable code region.
 
 ### `CopyButton`
 
@@ -2945,12 +3017,12 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 | copy       | `(code: string) => void \| Promise<void>`  | `(code) => navigator.clipboard.writeText(code)` |
 | transform  | `(code: string) => string`                 | `(code) => code`                             |
 | timeout    | `number`                                   | `2000`                                       |
-| text       | `string`                                   | `"Copy"`                                     |
+| label      | `string`                                   | `"Copy"`                                     |
 | copiedText | `string`                                   | `"Copied!"`                                  |
 | errorText  | `string`                                   | `"Copy failed"`                              |
 | absolute   | `boolean`                                  | `true` (`false` inside `CodeToolbar`)        |
 
-`$$restProps` are forwarded to the top-level `button` element. A visually-hidden `role="status"` region after the button announces `copiedText` on success and `errorText` on failure.
+Other attributes are forwarded to the top-level `button` element. A visually-hidden `role="status"` region after the button announces `copiedText` on success and `errorText` on failure.
 
 ```svelte
 <CopyButton {code} copiedText="Copied to clipboard" errorText="Could not copy" />
@@ -2971,18 +3043,18 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 | --copy-border        | Border of the button                 | `none`        |
 | --copy-z-index       | Stacking order of the button         | `2`           |
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:copy**: fired after a successful copy, with `{ code }` -- the `transform`-applied string, not the original `code` prop
-- **on:error**: fired if the copy behavior throws, with `{ error }`
-- **on:mouseenter**: forwarded `MouseEvent`, useful for prefetching an async copy on hover
-- **on:mouseleave**: forwarded `MouseEvent`
+- **oncopy**: called after a successful copy, with `{ code }` -- the `transform`-applied string, not the original `code` prop
+- **onerror**: called if the copy behavior throws, with `{ error }`
+
+Other handlers, such as `onmouseenter` to prefetch an async copy on hover, go to the `button`.
 
 ```svelte
 <CopyButton
   {code}
-  on:copy={(e) => console.log(e.detail.code)}
-  on:error={(e) => console.error(e.detail.error)}
+  oncopy={(e) => console.log(e.code)}
+  onerror={(e) => console.error(e.error)}
 />
 ```
 
@@ -2996,7 +3068,7 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 | title   | `string`                           | `""`          |
 | label   | `string`                           | `undefined`   |
 
-`$$restProps` are forwarded to the top-level `div` element. The code block inside the window takes `title`, or `label` when there is no title, as its region name.
+Other attributes are forwarded to the top-level `div` element. The code block inside the window takes `title`, or `label` when there is no title, as its region name.
 
 ```svelte
 <CodeWindow variant="terminal" label="Install output">
@@ -3004,9 +3076,9 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 </CodeWindow>
 ```
 
-#### Slots
+#### Snippets
 
-- **titlebar**: optional content rendered in the mirrored trailing region of the title bar (empty by default, which keeps the title centered)
+- **titlebar**: content rendered in the mirrored trailing region of the title bar (empty by default, which keeps the title centered)
 
 #### CSS Variables
 
@@ -3043,12 +3115,12 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 | sticky       | `boolean` | `true`         |
 | label        | `string`  | `undefined`    |
 
-`$$restProps` are forwarded to the top-level `div` element.
+Other attributes are forwarded to the top-level `div` element.
 
-#### Slots
+#### Snippets
 
 - **start**: rendered next to the language badge/title
-- default: rendered in the trailing/"end" region
+- **children**: rendered in the trailing/"end" region
 
 #### CSS Variables
 
@@ -3076,13 +3148,13 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 | Name        | Type      | Default value |
 | :---------- | :-------- | :------------- |
 | wrap        | `boolean` | `false`        |
-| text        | `string`  | `"Wrap"`       |
+| label       | `string`  | `"Wrap"`       |
 
-`wrap` is bindable (`bind:wrap`). `$$restProps` are forwarded to the `ToolbarButton`.
+`wrap` is bindable (`bind:wrap`). Other attributes are forwarded to the `ToolbarButton`.
 
-#### Slots
+#### Snippets
 
-- default: exposes `wrap`, falls back to a wrap icon (`text` is the `aria-label` and `title`)
+- **children**: replaces the wrap icon, with `{ wrap }`
 
 #### CSS Variables
 
@@ -3098,15 +3170,11 @@ The default slot exposes `{ scopeClass }`. `$$restProps` are forwarded to the to
 | pressed | `boolean \| undefined` | `undefined`    |
 | href    | `string \| undefined`  | `undefined`    |
 
-`label` is the `aria-label` and the `title` tooltip. Set `pressed` to make a toggle button. Set `href` to render a link instead of a button. `$$restProps` are forwarded to the `button` or `a` element, and `class` is merged with the button's own class.
+`label` is the `aria-label` and the `title` tooltip. Set `pressed` to make a toggle button. Set `href` to render a link instead of a button. Other attributes are forwarded to the `button` or `a` element, and `class` is merged with the button's own class.
 
-#### Slots
+#### Snippets
 
-- default: the icon or text
-
-#### Events
-
-- `on:click`
+- **children**: the icon or text
 
 #### CSS Variables
 
@@ -3123,40 +3191,7 @@ See [`ToolbarButton` variables](#toolbarbutton-variables).
 | wrap         | `boolean` | `false`        |
 | label        | `string`  | `"Terminal output"` |
 
-`$$restProps` are forwarded to the top-level `pre` element. `label` names the focusable output region.
-
-### `HighlightSvelte`
-
-#### Props
-
-| Name    | Type      | Default value  |
-| :------ | :-------- | :------------- |
-| code    | `any`     | N/A (required) |
-| langtag | `boolean` | `false`        |
-| wrap    | `boolean` | `false`        |
-| label   | `string`  | `"Code"`       |
-
-`$$restProps` are forwarded to the top-level `pre` element.
-
-#### Dispatched Events
-
-- **on:highlight**: fired after `code` is highlighted, once per change (not on unrelated re-renders), including when the result is empty (empty `code`)
-
-```svelte
-<HighlightSvelte
-  {code}
-  on:highlight={(e) => {
-    /**
-     * The highlighted HTML as a string.
-     * @example "<span>...</span>"
-     */
-    console.log(e.detail.highlighted);
-
-    /** The scope-event stream behind `highlighted`. See "Headless usage" below. */
-    console.log(e.detail.events);
-  }}
-/>
-```
+Other attributes are forwarded to the top-level `pre` element. `label` names the focusable output region.
 
 ### `HighlightAuto`
 
@@ -3170,7 +3205,7 @@ See [`ToolbarButton` variables](#toolbarbutton-variables).
 | wrap          | `boolean`        | `false`        |
 | label         | `string`         | `"Code"`       |
 
-`$$restProps` are forwarded to the top-level `pre` element.
+Other attributes are forwarded to the top-level `pre` element.
 
 **Note:** `LanguageName` is a union type of all supported language names, providing autocomplete and type safety. You can import it from `svelte-highlight`:
 
@@ -3178,51 +3213,42 @@ See [`ToolbarButton` variables](#toolbarbutton-variables).
 import type { LanguageName } from "svelte-highlight";
 ```
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:highlight**: fired after `code` is highlighted, once per change (not on unrelated re-renders), including when the result is empty (empty `code`, or no candidate language matches)
+- **onhighlight**: called once per detection result, after the grammars load. Not called for the plain-text placeholder.
 
 ```svelte
 <HighlightAuto
   {code}
-  on:highlight={(e) => {
+  onhighlight={(e) => {
     /**
      * The highlighted HTML as a string.
      * @example "<span>...</span>"
      */
-    console.log(e.detail.highlighted);
+    console.log(e.highlighted);
 
     /**
      * The inferred language name
      * @example "css"
      */
-    console.log(e.detail.language);
+    console.log(e.language);
 
     /** The scope-event stream behind `highlighted`. See "Headless usage" below. */
-    console.log(e.detail.events);
+    console.log(e.events);
 
     /**
      * The runner-up candidate and its relevance, for surfacing detection
      * confidence. `undefined` when no other candidate scored above zero.
      * @example { language: "typescript", relevance: 6 }
      */
-    console.log(e.detail.secondBest);
+    console.log(e.secondBest);
   }}
 />
 ```
 
-### `HighlightAutoLazy`
+### `HighlightAutoSync`
 
-Same props, slot props, and `on:highlight` detail as [`HighlightAuto`](#highlightauto). See [Lazy auto-highlighting](#lazy-auto-highlighting) for how it differs.
-
-| Name          | Type             | Default value  |
-| :------------ | :--------------- | :------------- |
-| code          | `any`            | N/A (required) |
-| languageNames | `LanguageName[]` | `undefined`    |
-| langtag       | `boolean`        | `false`        |
-| wrap          | `boolean`        | `false`        |
-
-- **on:highlight**: fired once per detection result, after the grammars load. Not fired for the plain-text placeholder.
+Same props, `children` snippet and `onhighlight` detail as [`HighlightAuto`](#highlightauto). Import from `svelte-highlight/HighlightAutoSync.svelte`. See [Detecting on the server](#detecting-on-the-server).
 
 ### `HighlightEditable`
 
@@ -3237,7 +3263,7 @@ Same props, slot props, and `on:highlight` detail as [`HighlightAuto`](#highligh
 | readonly     | `boolean`                                      | `false`        |
 | label        | `string`                                       | `"Code editor"` |
 
-`$$restProps` are forwarded to the top-level `pre` element. The editor is a `role="textbox"` with `aria-multiline`, and `label` is its accessible name. `readonly` also sets `aria-readonly`.
+Other attributes are forwarded to the top-level `pre` element. The editor is a `role="textbox"` with `aria-multiline`, and `label` is its accessible name. `readonly` also sets `aria-readonly`.
 
 ```svelte
 <HighlightEditable language={typescript} bind:code label="Query editor" />
@@ -3247,20 +3273,20 @@ Same props, slot props, and `on:highlight` detail as [`HighlightAuto`](#highligh
 
 #### Methods
 
-Use `bind:this`, then call `undo()`, `redo()`, `focus()`, `selectAll()`, `insert(text)`, `indent()`, `outdent()`, `setCode(value)`, `clear()`, `getCode()`, `canUndo()`, or `canRedo()`.
+Use `bind:this`, then call `undo()`, `redo()`, `focus()`, `selectAll()`, `insert(text)`, `indent()`, `outdent()`, `setCode(value)`, `clear()`, `canUndo()`, or `canRedo()`.
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:change**: fired on every edit, with `{ code }`
-- **on:blur**: fired when the editor loses focus, with `{ code }`
-- **on:history**: fired when the undo/redo stack changes, with `{ entries, index, canUndo, canRedo }`
+- **onchange**: called on every edit, with `{ code }`
+- **onblur**: called when the editor loses focus, with `{ code }`
+- **onhistory**: called when the undo/redo stack changes, with `{ entries, index, canUndo, canRedo }`
 
 ```svelte
 <HighlightEditable
   language={typescript}
   bind:code
-  on:change={(e) => console.log(e.detail.code)}
-  on:history={(e) => console.log(e.detail.canUndo, e.detail.canRedo)}
+  onchange={(e) => console.log(e.code)}
+  onhistory={(e) => console.log(e.canUndo, e.canRedo)}
 />
 ```
 
@@ -3281,25 +3307,25 @@ Use `bind:this`, then call `undo()`, `redo()`, `focus()`, `selectAll()`, `insert
 | doneText           | `string`                                | `"Code finished streaming"` |
 | label              | `string`                                | `"Code"`       |
 
-`$$restProps` are forwarded to the top-level `pre` element. `label` names the focusable code region. `overscan` and `checkpointInterval` only apply when `virtualize` is set. `doneText` is announced by a visually-hidden live region once `done` becomes `true`; set it to `""` to disable the announcement.
+Other attributes are forwarded to the top-level `pre` element. `label` names the focusable code region. `overscan` and `checkpointInterval` only apply when `virtualize` is set. `doneText` is announced by a visually-hidden live region once `done` becomes `true`; set it to `""` to disable the announcement.
 
 #### Methods
 
 Use `bind:this`, then call `scrollToLine(line)` -- works in both `virtualize` and default modes.
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:highlight**: fired after each highlight pass, with `{ highlighted }` -- not dispatched when `virtualize` is set
-- **on:done**: fired after the final full highlight once `done` is set
-- **on:windowchange**: fired with `{ start, end, lineCount }` whenever the rendered window moves, once the new rows are in the DOM -- only dispatched when `virtualize` is set
+- **onhighlight**: called after each highlight pass, with `{ highlighted }` -- not called when `virtualize` is set
+- **ondone**: called after the final full highlight once `done` is set
+- **onwindowchange**: called with `{ start, end, lineCount }` whenever the rendered window moves, once the new rows are in the DOM -- only called when `virtualize` is set
 
 ```svelte
 <HighlightStream
   language={typescript}
   {code}
   {done}
-  on:highlight={(e) => console.log(e.detail.highlighted)}
-  on:done={() => console.log("stream finished")}
+  onhighlight={(e) => console.log(e.highlighted)}
+  ondone={() => console.log("stream finished")}
 />
 ```
 
@@ -3316,19 +3342,19 @@ Use `bind:this`, then call `scrollToLine(line)` -- works in both `virtualize` an
 | autoScroll      | `boolean`                                                                  | `true`                                |
 | doneText        | `string`                                                                   | `"Code finished streaming"`           |
 
-`$$restProps` are forwarded to the top-level `div` element. `resolveLanguage` results are cached per canonical language name for the component's lifetime. `doneText` is announced once, by the last fence only, once `done` becomes `true`; set it to `""` to disable the announcement. Each fence's code region is named for its language (`"js code"`), or `"Code"` when the fence has none.
+Other attributes are forwarded to the top-level `div` element. `resolveLanguage` results are cached per canonical language name for the component's lifetime. `doneText` is announced once, by the last fence only, once `done` becomes `true`; set it to `""` to disable the announcement. Each fence's code region is named for its language (`"js code"`), or `"Code"` when the fence has none.
 
-#### Slots
+#### Snippets
 
 | Name | Props                | Fallback                                                          |
 | :--- | :-------------------- | :----------------------------------------------------------------- |
-| text | `segment`             | `<div class="shl-md-text">{segment.text}</div>`                    |
+| prose | `segment`            | `<div class="shl-md-text">{segment.text}</div>`                    |
 | fence | `segment`, `language` | `<HighlightStream code={segment.code} {language} done={done \|\| !segment.open} caret={...} autoScroll={autoScroll} label={...} doneText={...} />` |
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:fence**: fired once, the first time a fence segment appears, with `{ id, lang }`
-- **on:done**: fired once when `done` becomes `true`
+- **onfence**: called once, the first time a fence segment appears, with `{ id, lang }`
+- **ondone**: called once when `done` becomes `true`
 
 #### CSS Variables
 
@@ -3338,7 +3364,7 @@ Use `bind:this`, then call `scrollToLine(line)` -- works in both `virtualize` an
 | --md-text-white-space    | `white-space` of the default prose block | `pre-wrap`   |
 
 ```svelte
-<MarkdownStream {text} {done} on:fence={(e) => console.log(e.detail.lang)} />
+<MarkdownStream {text} {done} onfence={(e) => console.log(e.lang)} />
 ```
 
 ### `HighlightVirtual`
@@ -3354,16 +3380,16 @@ Use `bind:this`, then call `scrollToLine(line)` -- works in both `virtualize` an
 | tokenizeAhead      | `boolean`                                      | `false`        |
 | label              | `string`                                       | `"Code"`       |
 
-`label` names the focusable scroll region. `$$restProps` are forwarded to the top-level `pre` element (the scroll container -- size it with `style`/`class`, but `white-space` is pinned to `pre` and can't be overridden this way).
+`label` names the focusable scroll region. Other attributes are forwarded to the top-level `pre` element (the scroll container -- size it with `style`/`class`, but `white-space` is pinned to `pre` and can't be overridden this way).
 
 #### Methods
 
 Use `bind:this`, then call `scrollToLine(line, { align })`. It jumps without animation. `align` is `"start"` (default, line at the top edge) or `"center"` (line in the middle of the viewport).
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:windowchange**: fired whenever the rendered window changes, once the new rows are in the DOM, with `{ start, end, lineCount }`
-- **on:tokenize**: fired after each idle slice of `tokenizeAhead`, with `{ through, lineCount }`; `through === lineCount` once the whole document is tokenized
+- **onwindowchange**: called whenever the rendered window changes, once the new rows are in the DOM, with `{ start, end, lineCount }`
+- **ontokenize**: called after each idle slice of `tokenizeAhead`, with `{ through, lineCount }`; `through === lineCount` once the whole document is tokenized
 
 ```svelte
 <HighlightVirtual language={json} code={hugeLogDump} style="height: 480px" />
@@ -3397,17 +3423,17 @@ See [Large documents](#large-documents) above.
 | overscan         | `number`                                     | `10`           |
 | tabSize          | `number`                                     | `4`            |
 
-`patch` takes precedence over `before`/`after`. `view` supports `bind:view`. `class` and `style` go on the outer element; size the diff with them (it's `400px` tall by default). Other `$$restProps` are forwarded to the inner `DiffView`.
+`patch` takes precedence over `before`/`after`. `view` supports `bind:view`. `class` and `style` go on the outer element; size the diff with them (it's `400px` tall by default). Other attributes are forwarded to the inner `DiffView`.
 
 #### Methods
 
-Use `bind:this`, then call `nextChange()`, `prevChange()`, `expandAll()`, `collapseAll()`, `decideAll("accepted" | "rejected")`, `getResult()`, or `getPatch({ oldPath, newPath })`. The `diff` property is the underlying controller.
+Use `bind:this`, then use its `diff` property, the underlying controller: `diff.nextChange()`, `diff.prevChange()`, `diff.expandAll()`, `diff.collapseAll()`, `diff.decideAll("accepted" | "rejected")`, `diff.result()`, or `diff.patch({ oldPath, newPath })`.
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:stats**: fired when the counts change, with `{ additions, deletions, changes }`
-- **on:navigate**: fired on `nextChange`/`prevChange`, with `{ change, index, count }`
-- **on:review**: fired on every accept or reject, with `{ decisions, text }`
+- **onstats**: called when the counts change, with `{ additions, deletions, changes }`
+- **onnavigate**: called on `diff.nextChange()` and `diff.prevChange()`, with `{ change, index, count }`
+- **onreview**: called on every accept or reject, with `{ decisions, text }`
 
 See [Diffs](#diffs) above.
 
@@ -3426,17 +3452,17 @@ See [Diffs](#diffs) above.
 | overscan   | `number`                     | `10`           |
 | keyboard   | `boolean`                    | `true`         |
 
-`$$restProps` are forwarded to the top-level `section` element.
+Other attributes are forwarded to the top-level `section` element.
 
-#### Slots
+#### Snippets
 
 - **fold**: replaces a fold row, with `{ fold, count, toggle }`
 - **note**: replaces an annotation card, with `{ note }`
-- **actions**: controls on the first row of each change, with `{ change, decision, decide }`. Filling it shows it even without `review`.
+- **actions**: controls on the first row of each change, with `{ change, decision, decide }`. It shows even without `review`.
 
 ### `DiffMinimap` and `DiffStats`
 
-Both take one prop, `diff` (a `DiffController`). `$$restProps` are forwarded to the top-level element. `DiffMinimap` fills its parent's height, so give it one.
+Both take one prop, `diff` (a `DiffController`). Other attributes are forwarded to the top-level element. `DiffMinimap` fills its parent's height, so give it one.
 
 ### `DiffFileList`
 
@@ -3459,9 +3485,9 @@ Both take one prop, `diff` (a `DiffController`). `$$restProps` are forwarded to 
 | root             | `Element \| null`                                 | `null` (the page scrolls) |
 | collapsible      | `boolean`                                         | `true`                    |
 
-A `DiffFile` is `{ key?, path, oldPath?, status?, patch?, before?, after?, language? }`. `$$restProps` are forwarded to the top-level `div` element.
+A `DiffFile` is `{ key?, path, oldPath?, status?, patch?, before?, after?, language? }`. Other attributes are forwarded to the top-level `div` element.
 
-#### Slots
+#### Snippets
 
 - **header**: replaces a file's header, with `{ file, index, stats, collapsed, toggle }`. `stats` comes from the patch, or from the file's diff once it has mounted.
 
@@ -3478,21 +3504,26 @@ Use `bind:this`, then call `scrollToFile(index, options)`. `options` are `scroll
 | files  | `string[]` | N/A (required) |
 | active | `string`   | `files[0]`     |
 
-`$$restProps` are forwarded to the top-level `div` element. `active` supports `bind:active` and is reconciled against `files`: an unknown value falls back to `files[0]`, removing the active file selects its former neighbor, and an empty `files` array sets `active` to `undefined`.
+Other attributes are forwarded to the top-level `div` element. `active` supports `bind:active` and is reconciled against `files`: an unknown value falls back to `files[0]`, removing the active file selects its former neighbor, and an empty `files` array sets `active` to `undefined`.
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:change**: fired when the user picks a tab, with `{ active }`
+- **onchange**: called when the user picks a tab, with `{ active }`
 
 ```svelte
-<FileTabs {files} on:change={(e) => console.log(e.detail.active)} let:active>
-  <Highlight language={sources[active].language} code={sources[active].code} />
+<FileTabs {files} onchange={(e) => console.log(e.active)}>
+  {#snippet children({ active })}
+    <Highlight
+      language={sources[active].language}
+      code={sources[active].code}
+    />
+  {/snippet}
 </FileTabs>
 ```
 
 ### `HighlightTokens`
 
-Svelte 5 only. Import from `svelte-highlight/HighlightTokens.svelte`. See [Custom renderers](#custom-renderers).
+Import from `svelte-highlight/HighlightTokens.svelte`. See [Custom renderers](#custom-renderers).
 
 #### Props
 
@@ -3518,26 +3549,26 @@ Without `theme`, tokens carry only `text` and `scopes`. `color` is the text colo
 | play        | `boolean`                | `true`        |
 | easing      | `(t: number) => number`  | `linear`      |
 | granularity | `"char" \| "word"`       | `"char"`      |
-| revealed    | `number`                 | `0`           |
-| total       | `number`                 | `0`           |
 | label       | `string`                 | `"Code"`      |
 
-`$$restProps` are forwarded to the top-level `pre` element. `label` names the focusable code region. `revealed`/`total` are read-only in practice (overwritten every frame) but exposed for `bind:revealed`/`bind:total`.
+Other attributes are forwarded to the top-level `pre` element. `label` names the focusable code region.
 
-#### Dispatched Events
+#### Callbacks
 
-- **on:done**: fires when typing finishes
-- **on:progress**: fires whenever `revealed` advances, with `{ revealed, total }`
+- **ondone**: called when typing finishes
+- **onprogress**: called each time more characters show, with `{ revealed, total }`
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted>
-  <Typewriter {highlighted} on:done={() => console.log("revealed")} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted })}
+    <Typewriter {highlighted} ondone={() => console.log("revealed")} />
+  {/snippet}
 </Highlight>
 ```
 
 ## Headless usage
 
-The highlighting engine's output is a flat scope-event stream (`ScopeEvent[]`): a sequence of `TEXT`/`OPEN`/`CLOSE` events that `renderHtml`, `toRanges`, and `tokenLines` each render differently. Every `<Highlight>`-family component exposes this stream (as `events`, in the default slot and the `highlight` event detail — see [Component API](#component-api) above), and `svelte-highlight/engine` + `svelte-highlight/registry` expose it directly, so highlighting can be consumed headlessly: server routes, build pipelines, tests, or any non-component context. `svelte-highlight/engine` has zero Svelte dependency and works in any JS runtime.
+The highlighting engine's output is a flat scope-event stream (`ScopeEvent[]`): a sequence of `TEXT`/`OPEN`/`CLOSE` events that `renderHtml`, `toRanges`, and `tokenLines` each render differently. Every `<Highlight>`-family component exposes this stream (as `events`, in the `children` snippet and the `onhighlight` detail — see [Component API](#component-api) above), and `svelte-highlight/engine` + `svelte-highlight/registry` expose it directly, so highlighting can be consumed headlessly: server routes, build pipelines, tests, or any non-component context. `svelte-highlight/engine` has zero Svelte dependency and works in any JS runtime.
 
 ### Zero-bundler usage from a CDN
 
@@ -3657,12 +3688,18 @@ Grammars load lazily inside the worker, per language, the first time each is see
 ### Reaching the stream from a component — no HTML re-parsing
 
 ```svelte
-<Highlight language={typescript} {code} let:highlighted let:events>
-  <pre><code>{@html highlighted}</code></pre>
-  <TokenMinimap {events} />
+<Highlight language={typescript} {code}>
+  {#snippet children({ highlighted, events })}
+    <pre><code>{@html highlighted}</code></pre>
+    <TokenMinimap {events} />
+  {/snippet}
 </Highlight>
 
-<Highlight language={typescript} {code} on:highlight={(e) => analyze(e.detail.events)} />
+<Highlight
+  language={typescript}
+  {code}
+  onhighlight={(e) => analyze(e.events)}
+/>
 ```
 
 ### A third-party render target
@@ -3734,8 +3771,6 @@ A grammar's `illegal` pattern only aborts `tokenizeAuto`/`highlightAuto`: a cand
 
 ## Examples
 
-By default, example set-ups use Svelte 5. The exception is `examples/vite@svelte-4`, which uses Svelte 4.
-
 - [examples/rollup](examples/rollup)
 - [examples/cdn](examples/cdn): no bundler, no Svelte
 - [examples/opentui](examples/opentui): an opentui terminal view, through a custom renderer
@@ -3744,7 +3779,6 @@ By default, example set-ups use Svelte 5. The exception is `examples/vite@svelte
 - [examples/sveltekit](examples/sveltekit)
 - [examples/terminal](examples/terminal): a Svelte custom renderer for terminals
 - [examples/vite](examples/vite)
-- [examples/vite@svelte-4](examples/vite@svelte-4)
 - [examples/webpack](examples/webpack)
 - [examples/worker](examples/worker)
 
