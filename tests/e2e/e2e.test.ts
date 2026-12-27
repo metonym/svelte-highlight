@@ -139,9 +139,8 @@ test("HighlightStyle - applies the light-dark() @supports override for a light/d
 
   // atom-one-dark background is #282c34, resolved via light-dark() under
   // mode="dark" — Chromium supports light-dark(), so the @supports override
-  // applies and matches the same value dualPaletteStyle would have resolved
-  // pre-fallback, not the plain light baseline (#fafafa) inlined as a
-  // fallback for unsupporting browsers.
+  // applies, not the plain light baseline (#fafafa) inlined as a fallback
+  // for unsupporting browsers.
   await expect(pair).toHaveCSS("background-color", "rgb(40, 44, 52)");
 });
 
