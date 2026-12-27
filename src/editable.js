@@ -173,7 +173,7 @@ export function createEditor(element, options) {
 
   function syncCaretToHistory() {
     if (!element.contains(doc.activeElement)) return;
-    if (restoringSelection || composing || history.isEmpty) return;
+    if (restoringSelection || composing) return;
     const sel = getSelectionRange();
     if (sel) history.moveCaret(code.length, sel);
   }
@@ -499,22 +499,9 @@ export function createEditor(element, options) {
       return code;
     },
 
-    canUndo() {
-      return history.canUndo();
-    },
-
-    canRedo() {
-      return history.canRedo();
-    },
-
-    /**
-     * The engine on screen. `"css-highlights"` once it paints. `"dom"`
-     * where `CSS.highlights` is missing, while a theme's color resolver
-     * loads, and while that load has failed.
-     */
-    resolvedEngine() {
-      return painter.paintedEngine();
-    },
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
+    resolvedEngine: painter.paintedEngine,
 
     /** Removes listeners and this editor's CSS highlights. */
     destroy() {
