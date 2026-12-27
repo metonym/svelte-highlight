@@ -54,11 +54,11 @@ test("choicescript highlights *comment lines as comments", () => {
 test("choicescript does not treat a Markdown bullet as a command", () => {
   const result = highlight("* just a list item");
 
-  expect(result).not.toContain('class="hljs-keyword"');
+  expect(result).toBe("* just a list item");
 });
 
 test("choicescript does not treat Markdown emphasis as a command", () => {
   const result = highlight("*text*");
 
-  expect(result).not.toContain('class="hljs-keyword"');
+  expect(result).toBe("*text*");
 });

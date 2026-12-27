@@ -25,7 +25,9 @@ test("baml highlights attributes", () => {
 test("baml highlights a prompt raw string as the relevance carrier", () => {
   const result = highlight('prompt #"hello"#');
 
-  expect(result).toContain('<span class="hljs-string">');
+  expect(result).toContain(
+    '<span class="hljs-string"><span class="language-jinja"><span class="language-html">#&quot;hello&quot;#</span></span></span>',
+  );
 });
 
 test("baml highlights keywords and literals", () => {

@@ -310,7 +310,7 @@ describe("detectMoves", () => {
     const state = diffTexts(`${before.join("\n")}\n`, `${after.join("\n")}\n`);
     const { oldMoves, newMoves, groups } = detectMoves(state);
     expect(groups).toBe(1);
-    expect(oldMoves.size).toBeGreaterThanOrEqual(3);
+    expect(oldMoves.size).toBe(4);
     for (const [i, { to }] of oldMoves) {
       expect(state.beforeLines[i]?.trim()).toBe(
         state.afterLines[to ?? -1]?.trim(),

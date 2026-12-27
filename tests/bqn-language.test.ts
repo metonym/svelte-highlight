@@ -48,7 +48,5 @@ test("bqn does not treat a bare identifier as a system value", () => {
   const result = highlight("Show ← 1\nfile ← 2");
 
   expect(result).toContain('<span class="hljs-title function_">Show</span>');
-  expect(result).not.toContain('<span class="hljs-built_in">•Show</span>');
-  expect(result).toContain("file");
-  expect(result).not.toContain('<span class="hljs-built_in">•file</span>');
+  expect(result).toContain('\nfile <span class="hljs-operator">←</span>');
 });

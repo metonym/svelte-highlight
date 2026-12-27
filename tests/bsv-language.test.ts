@@ -56,5 +56,5 @@ test("bsv highlights action/endaction and method/endmethod", () => {
 test("bsv does not treat Verilog's `wire` as a keyword", () => {
   const result = highlight("wire foo;");
 
-  expect(result).not.toContain('<span class="hljs-keyword">wire</span>');
+  expect(result).toBe("wire foo;");
 });

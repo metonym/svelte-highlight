@@ -12,7 +12,9 @@ const highlight = (code: string) =>
 test("csv highlights quoted fields with doubled-quote escapes", () => {
   const result = highlight('"Alice ""Al"" Smith"');
 
-  expect(result).toContain('<span class="hljs-string">');
+  expect(result).toBe(
+    '<span class="hljs-string">&quot;Alice &quot;&quot;Al&quot;&quot; Smith&quot;</span>',
+  );
 });
 
 test("csv highlights numeric fields", () => {
@@ -49,7 +51,9 @@ test("csv highlights separators as punctuation", () => {
 });
 
 test("csv keeps relevance at zero so auto-detect never picks it", () => {
-  const result = highlight("id,name\n1,Alice");
+  const { relevance } = registry.highlight("id,name\n1,Alice", {
+    language: "csv",
+  });
 
-  expect(result).toBeTruthy();
+  expect(relevance).toBe(0);
 });

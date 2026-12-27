@@ -45,7 +45,7 @@ describe("detectCandidates", () => {
   test("returns at most k known grammar names, best first", () => {
     const names = new Set(DETECT_INDEX.map(([name]) => name));
     const candidates = detectCandidates("body { color: red; }", 3);
-    expect(candidates.length).toBeLessThanOrEqual(3);
+    expect(candidates).toHaveLength(3);
     for (const name of candidates) expect(names.has(name)).toBe(true);
   });
 
