@@ -62,8 +62,6 @@
   const decisions = $derived($diff.decisions());
   const current = $derived($diff.current());
 
-  // --- row heights ---
-  //
   // Rows are estimated, then measured once rendered. Measured heights are
   // cached by row key until something that changes them does: wrapping,
   // the view, the width, notes, or a new (not just grown) document.
@@ -308,8 +306,6 @@
     onmousedown?.(event);
   }
 
-  // --- copy ---
-
   /**
    * Copies one file's text: in split view, the side the selection started
    * on; in unified view, the new text, or the old text if only removed lines
@@ -447,18 +443,6 @@
     return undefined;
   }
 
-  /**
-   * Without `wrap`, code rows are exactly one line tall.
-   * @param {import("./diff-controller.js").ViewRow} row
-   * @param {boolean} wrapped
-   * @param {number} height
-   */
-  function rowStyle(row, wrapped, height) {
-    return wrapped || row.note
-      ? `min-height: ${height}px;`
-      : `height: ${height}px;`;
-  }
-
   $effect(() => diff.on("reveal", ({ row, align }) => scrollToRow(row, align)));
 
   // Last, so the effects above run again once the container is measured.
@@ -542,7 +526,9 @@
                 row.old === undefined}
               class:shl-diff-unpaired-new={row.kind === "change" &&
                 row.new === undefined}
-              style={rowStyle(row, wrap, lineHeight)}
+              style="{wrap || row.note
+                ? 'min-height'
+                : 'height'}: {lineHeight}px;"
               data-key={row.key}
               data-index={item.index}
               role="row"
