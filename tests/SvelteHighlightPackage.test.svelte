@@ -62,14 +62,14 @@
   <CopyButton
     code=""
     timeout={3000}
-    text="Copy"
+    label="Copy"
     copiedText="Copied!"
     copy={(code) => navigator.clipboard.writeText(code)}
-    on:copy={(e) => {
-      console.log(e.detail.code);
+    oncopy={(e) => {
+      console.log(e.code);
     }}
-    on:error={(e) => {
-      console.error(e.detail.error);
+    onerror={(e) => {
+      console.error(e.error);
     }}
     --copy-top="0.5em"
     --copy-right="0.5em"
@@ -80,10 +80,10 @@
     --copy-border-radius="4px"
     --copy-border="none"
     --copy-z-index={2}
-    let:copied
-    let:copying
   >
-    {copying ? "…" : copied ? "Copied!" : "Copy"}
+    {#snippet children({ copied, copying })}
+      {copying ? "…" : copied ? "Copied!" : "Copy"}
+    {/snippet}
   </CopyButton>
 </div>
 

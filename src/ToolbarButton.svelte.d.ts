@@ -1,4 +1,4 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type {
   HTMLAnchorAttributes,
   HTMLButtonAttributes,
@@ -23,6 +23,9 @@ export type ToolbarButtonProps = Omit<HTMLButtonAttributes, "type"> &
      * @default undefined
      */
     href?: string;
+
+    /** The icon or text inside the button. */
+    children?: Snippet | undefined;
 
     /**
      * Width and height of the button.
@@ -85,22 +88,11 @@ export type ToolbarButtonProps = Omit<HTMLButtonAttributes, "type"> &
     "--toolbar-button-font-size"?: string;
   };
 
-export type ToolbarButtonEvents = {
-  click: WindowEventMap["click"];
-};
-
-export type ToolbarButtonSlots = {
-  /** The icon or text inside the button. */
-  default: Record<string, never>;
-};
-
 /**
  * An icon button styled to match `CodeToolbar`. Use it for custom
  * actions such as a download or a link to a playground. `WrapToggle`
  * is built on it.
  */
-export default class ToolbarButton extends SvelteComponentTyped<
-  ToolbarButtonProps,
-  ToolbarButtonEvents,
-  ToolbarButtonSlots
-> {}
+declare const ToolbarButton: Component<ToolbarButtonProps>;
+type ToolbarButton = ReturnType<typeof ToolbarButton>;
+export default ToolbarButton;

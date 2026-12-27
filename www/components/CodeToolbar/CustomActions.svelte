@@ -40,8 +40,10 @@
   <Highlight language={typescript} {code}>
     {#snippet children({ highlighted, languageName })}
       <CodeToolbar {languageName} title="config.ts">
-        <span slot="start" class="status">Edited</span>
-        <ToolbarButton label="Download config.ts" on:click={download}>
+        {#snippet start()}
+          <span class="status">Edited</span>
+        {/snippet}
+        <ToolbarButton label="Download config.ts" onclick={download}>
           <svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true">
             <!-- download icon -->
           </svg>
@@ -81,8 +83,10 @@
   <Highlight language={typescript} {code}>
     {#snippet children({ highlighted, languageName })}
       <CodeToolbar {languageName} title="config.ts">
-        <span slot="start" class="status">Edited</span>
-        <ToolbarButton label="Download config.ts" on:click={download}>
+        {#snippet start()}
+          <span class="status">Edited</span>
+        {/snippet}
+        <ToolbarButton label="Download config.ts" onclick={download}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 32 32"

@@ -44,8 +44,10 @@
   {@html github}
 </svelte:head>
 
-<FileTabs {files} let:active>
-  <Highlight language={sources[active].language} code={sources[active].code} />
+<FileTabs {files}>
+  {#snippet children({ active })}
+    <Highlight {...sources[active]} />
+  {/snippet}
 </FileTabs>`;
 </script>
 
@@ -55,14 +57,16 @@
 
 <p class="mb-5">Pick a tab, or use the arrow keys:</p>
 
-<FileTabs {files} bind:active let:active>
-  {#if active}
-    <Highlight
-      language={sources[active].language}
-      code={sources[active].code}
-      class={THEME_MODULE_NAME}
-    />
-  {/if}
+<FileTabs {files} bind:active>
+  {#snippet children({ active })}
+    {#if active}
+      <Highlight
+        language={sources[active].language}
+        code={sources[active].code}
+        class={THEME_MODULE_NAME}
+      />
+    {/if}
+  {/snippet}
 </FileTabs>
 
 <p class="label-01 mb-3" style="margin-top: 1.5rem">

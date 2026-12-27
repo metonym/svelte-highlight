@@ -1,76 +1,61 @@
-<script context="module">
-  let uid = 0;
-</script>
-
 <script>
-  /** @type {string[]} */
-  export let files;
+  import { untrack } from "svelte";
 
-  /** @type {string | undefined} */
-  export let active = files[0];
+  /** @type {import("./FileTabs.svelte.d.ts").FileTabsProps} */
+  let { files, active = $bindable(), onchange, children, ...rest } = $props();
 
-  import { afterUpdate, createEventDispatcher, tick } from "svelte";
+  const id = $props.id();
+  const baseId = `svelte-highlight-file-tabs-${id}`;
 
-  const dispatch = createEventDispatcher();
-
-  const baseId = `svelte-highlight-file-tabs-${uid}`;
-  uid += 1;
-
-  /** @type {HTMLDivElement} */
-  let root;
+  /** @type {HTMLDivElement | undefined} */
+  let root = $state.raw();
 
   /** @type {HTMLButtonElement[]} */
-  const tabs = [];
+  const tabs = $state([]);
 
-  // Used to pick a neighbor when the active file disappears from `files`.
-  let lastValidIndex = -1;
+  // Not a `$bindable` fallback: that throws on `bind:active={undefined}`.
+  // Picking the first file isn't a change, so `onchange` stays quiet.
+  if (active === undefined) active = untrack(() => files[0]);
 
-  $: {
-    const index = files.indexOf(/** @type {string} */ (active));
+  // Picks a neighbor when the active file disappears from `files`.
+  let lastIndex = 0;
 
-    if (index === -1) {
-      if (files.length === 0) {
-        if (active !== undefined) active = undefined;
-        lastValidIndex = -1;
-      } else {
-        const nextIndex =
-          lastValidIndex === -1
-            ? 0
-            : Math.min(lastValidIndex, files.length - 1);
-        const next = files[nextIndex];
+  /** `active`, or the file that replaces it when `files` doesn't have it. */
+  const current = $derived(
+    active !== undefined && files.includes(active)
+      ? active
+      : files[Math.min(lastIndex, files.length - 1)],
+  );
+  const activeIndex = $derived(
+    current === undefined ? -1 : files.indexOf(current),
+  );
 
-        lastValidIndex = nextIndex;
-
-        if (next !== active) {
-          active = next;
-          dispatch("change", { active });
-        }
-      }
-    } else {
-      lastValidIndex = index;
+  $effect.pre(() => {
+    lastIndex = Math.max(0, activeIndex);
+    if (current === active) return;
+    active = current;
+    if (current !== undefined) {
+      untrack(() => onchange?.({ active: current }));
     }
-  }
+  });
 
-  $: activeIndex = files.indexOf(/** @type {string} */ (active));
+  // Seeded to `current` so mount doesn't scroll the page to the active tab.
+  let scrolledTo = untrack(() => current);
 
-  // Seeded to `active` so mount doesn't scroll the page to the active tab.
-  let previousActive = active;
-
-  $: if (typeof document !== "undefined" && active !== previousActive) {
-    previousActive = active;
-    scrollActiveIntoView();
-  }
-
-  async function scrollActiveIntoView() {
-    await tick();
-    tabs[activeIndex]?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }
+  $effect(() => {
+    if (current === scrolledTo) return;
+    scrolledTo = current;
+    untrack(() => tabs[activeIndex])?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  });
 
   /** @param {string} file */
   function selectTab(file) {
-    if (file === active) return;
+    if (file === current) return;
     active = file;
-    dispatch("change", { active });
+    onchange?.({ active: file });
   }
 
   /**
@@ -107,10 +92,11 @@
   }
 
   // Match active tab colors to `.hljs`; transparent/inherit at SSR.
-  afterUpdate(() => {
+  $effect(() => {
+    void current;
     const code = root?.querySelector(".tabpanel .hljs");
 
-    if (code) {
+    if (root && code) {
       const { backgroundColor, color } = getComputedStyle(code);
       root.style.setProperty(
         "--tab-active-resolved-background",
@@ -121,7 +107,7 @@
   });
 </script>
 
-<div class="file-tabs" bind:this={root} {...$$restProps}>
+<div class="file-tabs" bind:this={root} {...rest}>
   <div role="tablist" class="tablist">
     {#each files as file, index (file)}
       <button
@@ -130,12 +116,12 @@
         role="tab"
         id="{baseId}-tab-{index}"
         class="tab"
-        class:active={file === active}
+        class:active={file === current}
         aria-controls="{baseId}-panel"
-        tabindex={file === active ? 0 : -1}
-        aria-selected={file === active}
-        on:click={() => selectTab(file)}
-        on:keydown={(event) => handleKeydown(event, index)}
+        tabindex={file === current ? 0 : -1}
+        aria-selected={file === current}
+        onclick={() => selectTab(file)}
+        onkeydown={(event) => handleKeydown(event, index)}
       >
         {file}
       </button>
@@ -150,7 +136,7 @@
       ? undefined
       : `${baseId}-tab-${activeIndex}`}
   >
-    <slot {active} />
+    {@render children?.({ active: current })}
   </div>
 </div>
 

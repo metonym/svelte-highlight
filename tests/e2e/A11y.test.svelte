@@ -112,7 +112,7 @@
       <Highlight language={typescript} {code} label="Broken copy" />
       <CopyButton
         {code}
-        text="Copy, fails"
+        label="Copy, fails"
         copy={() => {
           throw new Error("denied");
         }}
@@ -123,7 +123,7 @@
     <Highlight language={typescript} {code} {wrap}>
       {#snippet children({ highlighted })}
         <CodeToolbar languageName="TypeScript" title="app.ts">
-          <ToolbarButton label="Download" on:click={() => {}}>
+          <ToolbarButton label="Download" onclick={() => {}}>
             <svg aria-hidden="true" width="16" height="16"></svg>
           </ToolbarButton>
           <ToolbarButton label="Open in playground" href="#playground">
@@ -195,11 +195,13 @@
   {:else if component === "diff-file-list"}
     <DiffFileList {files} style="height: 400px" />
   {:else if component === "file-tabs"}
-    <FileTabs files={tabFiles} bind:active let:active>
-      <Highlight
-        language={active === "index.js" ? javascript : typescript}
-        {code}
-      />
+    <FileTabs files={tabFiles} bind:active>
+      {#snippet children({ active })}
+        <Highlight
+          language={active === "index.js" ? javascript : typescript}
+          {code}
+        />
+      {/snippet}
     </FileTabs>
   {/if}
 </main>

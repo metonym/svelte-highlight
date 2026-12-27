@@ -1,36 +1,31 @@
 <script>
-  /**
-   * Accessible name and tooltip. Required for an icon-only button.
-   * @type {string}
-   */
-  export let label;
-
-  /**
-   * Set for a toggle button. Sets `aria-pressed` and the pressed style.
-   * @type {boolean | undefined}
-   */
-  export let pressed = undefined;
-
-  /**
-   * Renders a link instead of a button.
-   * @type {string | undefined}
-   */
-  export let href = undefined;
+  /** @type {import("./ToolbarButton.svelte.d.ts").ToolbarButtonProps} */
+  const {
+    label,
+    pressed,
+    href,
+    class: className,
+    children,
+    ...rest
+  } = $props();
 
   // A link can't be pressed, so only a button gets aria-pressed.
-  $: stateAttrs = href ? {} : { type: "button", "aria-pressed": pressed };
+  const attrs = $derived(
+    /** @type {Record<string, unknown>} */ ({
+      ...(href ? {} : { type: "button", "aria-pressed": pressed }),
+      title: label,
+      ...rest,
+    }),
+  );
 </script>
 
 <svelte:element
   this={href ? "a" : "button"}
   {href}
   aria-label={label}
-  {...stateAttrs}
-  title={label}
-  on:click
-  {...$$restProps}
-  class={["shl-toolbar-button", $$restProps.class].filter(Boolean).join(" ")}
-  ><slot /></svelte:element
+  {...attrs}
+  class={["shl-toolbar-button", className]}
+  >{@render children?.()}</svelte:element
 >
 
 <style>

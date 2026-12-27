@@ -1,28 +1,27 @@
 <script>
-  /** @type {"macos" | "terminal" | "plain"} */
-  export let variant = "macos";
-
-  /** @type {string} */
-  export let title = "";
-
-  /**
-   * Accessible name for the code region inside the window. `title` wins
-   * when set. Without either, the inner block keeps its own default.
-   * @type {string | undefined}
-   */
-  export let label = undefined;
-
   import { setContext } from "svelte";
-  import { writable } from "svelte/store";
   import { CODE_REGION } from "./code-region.js";
 
-  /** @type {import("svelte/store").Writable<string | undefined>} */
-  const regionLabel = writable(undefined);
-  setContext(CODE_REGION, regionLabel);
-  $: regionLabel.set(title || label);
+  /** @type {import("./CodeWindow.svelte.d.ts").CodeWindowProps} */
+  const {
+    variant = "macos",
+    title = "",
+    label,
+    titlebar,
+    children,
+    ...rest
+  } = $props();
+
+  /** @type {import("./code-region.d.ts").CodeRegion} */
+  const region = {
+    get label() {
+      return title || label;
+    },
+  };
+  setContext(CODE_REGION, region);
 </script>
 
-<div class="code-window {variant}" {...$$restProps}>
+<div class="code-window {variant}" {...rest}>
   <div class="titlebar">
     {#if variant === "macos"}
       <span class="titlebar-lead">
@@ -43,14 +42,14 @@
     {/if}
 
     {#if variant !== "plain"}
-      <span class="titlebar-end"><slot name="titlebar" /></span>
+      <span class="titlebar-end">{@render titlebar?.()}</span>
     {:else}
-      <slot name="titlebar" />
+      {@render titlebar?.()}
     {/if}
   </div>
 
   <div class="content">
-    <slot />
+    {@render children?.()}
   </div>
 </div>
 

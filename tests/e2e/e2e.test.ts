@@ -80,6 +80,7 @@ import LineNumbersRtl from "./LineNumbers.rtl.test.svelte";
 import LineNumbers from "./LineNumbers.test.svelte";
 import LineNumbersWrap from "./LineNumbers.wrap.test.svelte";
 import MarkdownStream from "./MarkdownStream.test.svelte";
+import RunesConsumer from "./RunesConsumer.test.svelte";
 import ScopedStyle from "./ScopedStyle.test.svelte";
 import SvelteHighlight from "./SvelteHighlight.test.svelte";
 import Typewriter from "./Typewriter.test.svelte";
@@ -442,7 +443,7 @@ test("CodeWindow - long title never overlaps the leading chrome at narrow widths
   }
 });
 
-test("CodeWindow - titlebar slot renders custom content in the title bar", async ({
+test("CodeWindow - titlebar snippet renders custom content in the title bar", async ({
   mount,
   page,
 }) => {
@@ -2189,7 +2190,7 @@ test("CopyButton - dedupes clicks while an async copy is in flight", async ({
   const button = component.getByRole("button");
   await button.click();
 
-  // The copy is in flight (slot exposes `copying`); clicking again is ignored.
+  // The copy is in flight (`children` gets `copying`); clicking again is ignored.
   await expect(page.getByTestId("pending")).toBeVisible();
   await expect(page.getByTestId("count")).toHaveText("1");
   await button.click();
@@ -2204,7 +2205,7 @@ test("CopyButton - dedupes clicks while an async copy is in flight", async ({
   });
 });
 
-test("CopyButton - transform strips decoration before copying and reporting on:copy", async ({
+test("CopyButton - transform strips decoration before copying and calling oncopy", async ({
   mount,
   page,
   browserName,
@@ -4072,6 +4073,20 @@ test("createEditor - destroy removes the listeners", async ({
   await expect(page.getByTestId("changes")).toHaveText("0");
 });
 
+test("bindings that start undefined work, and onclick adds to a button's own click", async ({
+  mount,
+  page,
+}) => {
+  await mount(RunesConsumer);
+
+  await expect(page.getByTestId("active")).toHaveText("a.ts");
+  await page.getByRole("button", { name: "Wrap" }).click();
+  await expect(page.getByTestId("wrap")).toHaveText("true");
+  await page.getByRole("button", { name: "Copy" }).click();
+  await expect(page.getByTestId("copied")).toHaveText("const a = 1;");
+  await expect(page.getByTestId("clicks")).toHaveText("2");
+});
+
 test("FileTabs - renders a tab per file with the first active", async ({
   mount,
   page,
@@ -4092,7 +4107,7 @@ test("FileTabs - renders a tab per file with the first active", async ({
   await expect(page.getByRole("tabpanel")).toContainText("const answer = 42;");
 });
 
-test("FileTabs - clicking a tab switches the active file and dispatches change", async ({
+test("FileTabs - clicking a tab switches the active file and calls onchange", async ({
   mount,
   page,
 }) => {
@@ -4117,7 +4132,7 @@ test("FileTabs - clicking a tab switches the active file and dispatches change",
     /active/,
   );
 
-  // The slot prop and the `change` event both reflect the new file.
+  // The snippet's `active` and `onchange` both reflect the new file.
   await expect(page.getByTestId("active")).toHaveText("index.js");
   await expect(page.getByTestId("last-change")).toHaveText("index.js");
   await expect(page.getByRole("tabpanel")).toContainText(

@@ -45,18 +45,19 @@
   <FileTabs
     {files}
     bind:active
-    on:change={(event) => {
-      lastChange = event.detail.active;
+    onchange={(event) => {
+      lastChange = event.active;
       changeCount += 1;
     }}
-    let:active
   >
-    {#if active && sources[active]}
-      <Highlight
-        language={sources[active].language}
-        code={sources[active].code}
-      />
-    {/if}
+    {#snippet children({ active })}
+      {#if active && sources[active]}
+        <Highlight
+          language={sources[active].language}
+          code={sources[active].code}
+        />
+      {/if}
+    {/snippet}
   </FileTabs>
 </div>
 

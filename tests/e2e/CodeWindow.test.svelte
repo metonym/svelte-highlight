@@ -42,5 +42,7 @@
 
 <CodeWindow variant="macos" title="example.ts" data-testid="with-toolbar">
   <Highlight language={typescript} {code} />
-  <span slot="titlebar" data-testid="toolbar-slot">tools</span>
+  {#snippet titlebar()}
+    <span data-testid="toolbar-slot">tools</span>
+  {/snippet}
 </CodeWindow>

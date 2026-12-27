@@ -1,7 +1,10 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLButtonAttributes } from "svelte/elements";
 
-export type CopyButtonProps = HTMLButtonAttributes & {
+export type CopyButtonProps = Omit<
+  HTMLButtonAttributes,
+  "children" | "oncopy" | "onerror"
+> & {
   /** Text to copy. */
   code: string;
 
@@ -12,7 +15,7 @@ export type CopyButtonProps = HTMLButtonAttributes & {
   copy?: (code: string) => void | Promise<void>;
 
   /**
-   * Transform `code` before `copy`; the result is reported in `on:copy`.
+   * Transform `code` before `copy`; `oncopy` gets the result.
    * @default (code) => code
    */
   transform?: (code: string) => string;
@@ -21,7 +24,7 @@ export type CopyButtonProps = HTMLButtonAttributes & {
   timeout?: number;
 
   /** Button `aria-label`. @default "Copy" */
-  text?: string;
+  label?: string | undefined;
 
   /**
    * Button `aria-label` while copied. Also announced to screen readers.
@@ -37,7 +40,33 @@ export type CopyButtonProps = HTMLButtonAttributes & {
    * Defaults to `false` inside `CodeToolbar`.
    * @default true
    */
-  absolute?: boolean;
+  absolute?: boolean | undefined;
+
+  /** Called after a successful copy. */
+  oncopy?:
+    | ((detail: {
+        /** The code that was copied, after `transform` is applied. */
+        code: string;
+      }) => void)
+    | undefined;
+
+  /** Called when `transform` or `copy` throws or rejects. */
+  onerror?: ((detail: { error: unknown }) => void) | undefined;
+
+  /** Replaces the icon. */
+  children?:
+    | Snippet<
+        [
+          state: {
+            /** `true` while the "copied" state is active. */
+            copied: boolean;
+
+            /** `true` while async `copy` is in flight. */
+            copying: boolean;
+          },
+        ]
+      >
+    | undefined;
 
   /** Top offset. @default "0.5em" */
   "--copy-top"?: string;
@@ -70,35 +99,6 @@ export type CopyButtonProps = HTMLButtonAttributes & {
   "--copy-z-index"?: string | number;
 };
 
-export type CopyButtonEvents = {
-  copy: CustomEvent<{
-    /** The code that was copied, after `transform` is applied. */
-    code: string;
-  }>;
-  error: CustomEvent<{
-    /** The error thrown by the copy behavior. */
-    error: unknown;
-  }>;
-
-  /** Useful for prefetching an async copy on hover. */
-  mouseenter: MouseEvent;
-
-  /** Forwarded from the `button` element. */
-  mouseleave: MouseEvent;
-};
-
-export type CopyButtonSlots = {
-  default: {
-    /** `true` while the "copied" state is active. */
-    copied: boolean;
-
-    /** `true` while async `copy` is in flight. */
-    copying: boolean;
-  };
-};
-
-export default class CopyButton extends SvelteComponentTyped<
-  CopyButtonProps,
-  CopyButtonEvents,
-  CopyButtonSlots
-> {}
+declare const CopyButton: Component<CopyButtonProps>;
+type CopyButton = ReturnType<typeof CopyButton>;
+export default CopyButton;

@@ -18,10 +18,12 @@
 
 <div style="position: relative">
   <Highlight language={typescript} {code} />
-  <CopyButton {code} {copy} timeout={1000} let:copying>
-    {#if copying}
-      <span data-testid="pending">…</span>
-    {/if}
+  <CopyButton {code} {copy} timeout={1000}>
+    {#snippet children({ copying })}
+      {#if copying}
+        <span data-testid="pending">…</span>
+      {/if}
+    {/snippet}
   </CopyButton>
 </div>
 

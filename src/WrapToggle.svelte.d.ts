@@ -1,39 +1,28 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { ToolbarButtonProps } from "./ToolbarButton.svelte";
 
 export type WrapToggleProps = Omit<
   ToolbarButtonProps,
-  "label" | "pressed" | "href"
+  "label" | "pressed" | "href" | "children"
 > & {
   /**
    * Whether wrapping is enabled. Bindable.
    * @default false
    */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
 
   /**
-   * `aria-label` and `title`. The default slot shows a wrap icon. The
-   * label stays the same when pressed; `aria-pressed` carries the state.
+   * `aria-label` and `title`. The label stays the same when pressed; `aria-pressed` carries the state.
    * @default "Wrap"
    */
-  text?: string;
+  label?: string | undefined;
+
+  /** Replaces the wrap icon. */
+  children?: Snippet<[state: { wrap: boolean }]> | undefined;
 
   /* Style it with the `--toolbar-button-*` variables of `ToolbarButton`. */
 };
 
-export type WrapToggleEvents = {};
-
-export type WrapToggleSlots = {
-  default: {
-    /**
-     * Current wrap state.
-     */
-    wrap: boolean;
-  };
-};
-
-export default class WrapToggle extends SvelteComponentTyped<
-  WrapToggleProps,
-  WrapToggleEvents,
-  WrapToggleSlots
-> {}
+declare const WrapToggle: Component<WrapToggleProps, {}, "wrap">;
+type WrapToggle = ReturnType<typeof WrapToggle>;
+export default WrapToggle;

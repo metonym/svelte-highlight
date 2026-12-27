@@ -1,42 +1,28 @@
 <script>
-  /** @type {string} */
-  export let code;
+  import { getContext } from "svelte";
 
-  import { createEventDispatcher, getContext, onMount } from "svelte";
+  /** @type {import("./CopyButton.svelte.d.ts").CopyButtonProps} */
+  const {
+    code,
+    copy = (text) => navigator.clipboard.writeText(text),
+    transform = (text) => text,
+    timeout = 2_000,
+    label = "Copy",
+    copiedText = "Copied!",
+    errorText = "Copy failed",
+    absolute,
+    oncopy,
+    onerror,
+    onclick,
+    children,
+    ...rest
+  } = $props();
 
   const inToolbar = getContext("svelte-highlight:code-toolbar") === true;
 
-  /** @type {boolean} */
-  export let absolute = !inToolbar;
-
-  /** @type {(code: string) => void | Promise<void>} */
-  export let copy = (code) => navigator.clipboard.writeText(code);
-
-  /** @type {(code: string) => string} */
-  export let transform = (code) => code;
-
-  /** @type {number} */
-  export let timeout = 2_000;
-
-  /** @type {string} */
-  export let text = "Copy";
-
-  /** @type {string} */
-  export let copiedText = "Copied!";
-
-  /** @type {string} */
-  export let errorText = "Copy failed";
-
-  const dispatch = createEventDispatcher();
-
-  /** @type {boolean} */
-  let copied = false;
-
-  /** @type {boolean} */
-  let copying = false;
-
-  /** @type {boolean} */
-  let failed = false;
+  let copied = $state(false);
+  let copying = $state(false);
+  let failed = $state(false);
 
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timeoutId;
@@ -51,7 +37,7 @@
       const transformed = transform(code);
       await copy(transformed);
       copied = true;
-      dispatch("copy", { code: transformed });
+      oncopy?.({ code: transformed });
       timeoutId = setTimeout(() => {
         copied = false;
       }, timeout);
@@ -60,58 +46,59 @@
       timeoutId = setTimeout(() => {
         failed = false;
       }, timeout);
-      dispatch("error", { error });
+      onerror?.({ error });
     } finally {
       copying = false;
     }
   }
 
-  onMount(() => () => clearTimeout(timeoutId));
+  $effect(() => () => clearTimeout(timeoutId));
 </script>
 
 <button
   type="button"
-  aria-label={copied ? copiedText : text}
-  title={inToolbar ? (copied ? copiedText : text) : undefined}
-  on:click={handleClick}
-  on:mouseenter
-  on:mouseleave
-  class:static={!absolute}
+  aria-label={copied ? copiedText : label}
+  title={inToolbar ? (copied ? copiedText : label) : undefined}
+  onclick={(event) => {
+    handleClick();
+    onclick?.(event);
+  }}
+  class:static={!(absolute ?? !inToolbar)}
   class:toolbar={inToolbar}
   class:copied
-  {...$$restProps}
+  {...rest}
 >
-  <slot {copied} {copying}>
-    {#if copied}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 32 32"
-        width="16"
-        height="16"
-        fill="currentColor"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <path d="M13 24 4 15 5.414 13.586 13 21.171 26.586 7.586 28 9 13 24z"
-        ></path>
-      </svg>
-    {:else}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 32 32"
-        width="16"
-        height="16"
-        fill="currentColor"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <path
-          d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"
-        ></path>
-        <path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"></path>
-      </svg>
-    {/if}
-  </slot>
+  {#if children}
+    {@render children({ copied, copying })}
+  {:else if copied}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 32 32"
+      width="16"
+      height="16"
+      fill="currentColor"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      <path d="M13 24 4 15 5.414 13.586 13 21.171 26.586 7.586 28 9 13 24z"
+      ></path>
+    </svg>
+  {:else}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 32 32"
+      width="16"
+      height="16"
+      fill="currentColor"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      <path
+        d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"
+      ></path>
+      <path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"></path>
+    </svg>
+  {/if}
 </button>
 <!-- Screen readers skip aria-label changes, so announce the result here. -->
 <span class="visually-hidden" role="status"

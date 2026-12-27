@@ -1,7 +1,10 @@
-import type { SvelteComponentTyped } from "svelte";
+import type { Component, Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
-export type FileTabsProps = HTMLAttributes<HTMLDivElement> & {
+export type FileTabsProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onchange"
+> & {
   /**
    * Tab labels.
    * @example ["App.svelte", "index.js"]
@@ -13,7 +16,16 @@ export type FileTabsProps = HTMLAttributes<HTMLDivElement> & {
    * the same index (clamped) is selected; unknown values select `files[0]`.
    * @default files[0]
    */
-  active?: string;
+  active?: string | undefined;
+
+  /**
+   * Called when the reader picks a tab, and when `active` moves because
+   * `files` no longer has it.
+   */
+  onchange?: ((detail: { active: string }) => void) | undefined;
+
+  /** The active file's code. `active` is `undefined` without `files`. */
+  children?: Snippet<[props: { active: string | undefined }]> | undefined;
 
   /** Gap between tabs. @default 0 */
   "--file-tabs-gap"?: string | number;
@@ -46,22 +58,6 @@ export type FileTabsProps = HTMLAttributes<HTMLDivElement> & {
   "--tab-focus-outline"?: string;
 };
 
-export type FileTabsEvents = {
-  change: CustomEvent<{
-    /** The newly active file. */
-    active: string;
-  }>;
-};
-
-export type FileTabsSlots = {
-  default: {
-    /** The active file. */
-    active: string;
-  };
-};
-
-export default class FileTabs extends SvelteComponentTyped<
-  FileTabsProps,
-  FileTabsEvents,
-  FileTabsSlots
-> {}
+declare const FileTabs: Component<FileTabsProps, {}, "active">;
+type FileTabs = ReturnType<typeof FileTabs>;
+export default FileTabs;

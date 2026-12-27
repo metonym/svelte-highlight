@@ -1,28 +1,28 @@
 <script>
-  /** @type {string | undefined} */
-  export let languageName = undefined;
-
-  /** @type {string} */
-  export let title = "";
-
-  /** @type {boolean} */
-  export let sticky = true;
-
-  /** @type {string | undefined} */
-  export let label = undefined;
-
   import { setContext } from "svelte";
 
-  // CopyButton and WrapToggle read this to switch to the toolbar's
-  // inline icon-button style.
+  /** @type {import("./CodeToolbar.svelte.d.ts").CodeToolbarProps} */
+  const {
+    languageName,
+    title = "",
+    sticky = true,
+    label,
+    class: className,
+    start,
+    children,
+    ...rest
+  } = $props();
+
+  // CopyButton reads this to switch to the toolbar's inline icon-button
+  // style.
   setContext("svelte-highlight:code-toolbar", true);
 </script>
 
 <div
   role="toolbar"
   aria-label={label}
-  {...$$restProps}
-  class={["shl-toolbar hljs", $$restProps.class].filter(Boolean).join(" ")}
+  {...rest}
+  class={["shl-toolbar hljs", className]}
   class:shl-toolbar-sticky={sticky}
 >
   <div class="shl-toolbar-start">
@@ -34,9 +34,9 @@
         >{languageName}</span
       >
     {/if}
-    <slot name="start" />
+    {@render start?.()}
   </div>
-  <div class="shl-toolbar-end"><slot /></div>
+  <div class="shl-toolbar-end">{@render children?.()}</div>
 </div>
 
 <style>
