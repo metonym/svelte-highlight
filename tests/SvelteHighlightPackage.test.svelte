@@ -30,7 +30,7 @@
   {/snippet}
 </Highlight>
 
-<svelte:component this={Highlight2} code="" language={typescript} />
+<Highlight2 code="" language={typescript} />
 
 {_3024}
 {github}

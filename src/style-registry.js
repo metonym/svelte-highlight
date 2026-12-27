@@ -4,8 +4,8 @@
 
 /**
  * A minimal store. It follows the Svelte store contract (`subscribe` calls
- * back at once and returns an unsubscriber), so `$owners` works in Svelte 4
- * and 5, but needs no framework.
+ * back at once and returns an unsubscriber), so `$owners` works in a
+ * component, but needs no framework.
  * @typedef {{
  *   subscribe(run: (value: symbol[]) => void): () => void,
  *   update(fn: (value: symbol[]) => symbol[]): void,

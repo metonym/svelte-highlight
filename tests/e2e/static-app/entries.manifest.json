@@ -4,6 +4,6 @@
   "multiple-snippets-same-language",
   "multiple-snippets-various-languages",
   "scoped-styles-multiple-themes",
-  "highlight-auto",
-  "highlight-auto-lazy"
+  "highlight-auto-sync",
+  "highlight-auto"
 ]

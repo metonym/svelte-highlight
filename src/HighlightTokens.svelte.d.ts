@@ -43,7 +43,6 @@ export interface HighlightTokensProps {
  * Highlights `code` into styled tokens and renders them only through your
  * snippets. It has no markup of its own, so it works with Svelte custom
  * renderers (terminals, canvas, PDF, native views) as well as the DOM.
- * Svelte 5 only.
  */
 declare const HighlightTokens: Component<HighlightTokensProps>;
 export default HighlightTokens;

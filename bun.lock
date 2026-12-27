@@ -27,6 +27,12 @@
         "svelte-lint": "^0.9.0",
         "svelte-typecheck": "^0.10.0",
       },
+      "peerDependencies": {
+        "svelte": "^5.26.0",
+      },
+      "optionalPeers": [
+        "svelte",
+      ],
     },
   },
   "packages": {

@@ -24,6 +24,14 @@
     "fix:changed": "bun fmt --changed=master && bun lint --changed=master --fix && svelte-lint --changed=master --fix",
     "upgrade-examples": "bun scripts/upgrade-examples.ts"
   },
+  "peerDependencies": {
+    "svelte": "^5.26.0"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@jridgewell/trace-mapping": "^0.3.31",
     "@types/bun": "^1.5.0",
