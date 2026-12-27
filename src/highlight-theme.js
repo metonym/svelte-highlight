@@ -10,13 +10,7 @@ const SIMPLE_SCOPE_SELECTOR = /^\.hljs-([\w-]+)$/;
 const SUPPORTED_PROPERTIES = new Set(["color", "background-color"]);
 
 // Base `.hljs` vars: not a scope.
-const BASE_VAR_NAMES = new Set([
-  "--shl-fg",
-  "--shl-bg",
-  "--shl-font-style",
-  "--shl-font-weight",
-  "--shl-text-decoration",
-]);
+const BASE_VAR_NAMES = new Set(["--shl-fg", "--shl-bg"]);
 
 /** @type {Array<[string, string]>} */
 const SUFFIX_PROPERTY = [
