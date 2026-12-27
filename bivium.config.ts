@@ -28,8 +28,8 @@ export default {
       root: "tests/e2e",
       // The host page every fixture mounts into, and the statius harness.
       wiring: [...BUILD, "tests/e2e/host/**"],
-      // A standalone app with its own install, run by `test:static-app`,
-      // which CI doesn't run.
+      // A standalone app with its own install. CI's unit-tests job always
+      // runs it.
       nonInputs: ["tests/e2e/static-app/**"],
       types: false,
     },
