@@ -1,9 +1,9 @@
-import hljsFactory from "highlight.js/lib/core";
 import hljsMathematica from "highlight.js/lib/languages/mathematica";
-import { createRegistry, registerAll } from "../src/engine.js";
+import { registerAll } from "../src/engine.js";
 import allLanguages from "../src/languages/all.js";
 import mathematica from "../src/languages/mathematica.js";
 import { registry } from "../src/registry.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // mathematica's "builtin-symbol" rule matches any identifier
 // (`[a-zA-Z$][a-zA-Z0-9$]*`) but hljs guards it with an `on:begin` callback
@@ -14,20 +14,7 @@ import { registry } from "../src/registry.js";
 // src/convert-language.js's `extractBeginWordSet`) since the word list lives
 // in an outer module scope the compiled callback's own `toString()` can't
 // reach.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("mathematica", hljsMathematica);
-
-const engineRegistry = createRegistry();
-engineRegistry.register(mathematica.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "mathematica" }).value;
-  const actual = engineRegistry.highlight(code, {
-    language: "mathematica",
-  }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(hljsMathematica, mathematica);
 
 describe("mathematica builtin-symbol word-list guard (beginWordSet)", () => {
   it("a recognized system symbol opens built_in", () => {

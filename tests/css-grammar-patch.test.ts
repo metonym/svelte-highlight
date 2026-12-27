@@ -1,21 +1,9 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedCss from "../scripts/hljs-patches/css.js";
-import { createRegistry } from "../src/engine.js";
 import css from "../src/languages/css.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/css.js: properties missing from the stock list.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("css", patchedCss.register);
-
-const registry = createRegistry();
-registry.register(css.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "css" }).value;
-  const actual = registry.highlight(code, { language: "css" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedCss.register, css);
 
 function attribute(name: string) {
   return `<span class="hljs-attribute">${name}</span>`;

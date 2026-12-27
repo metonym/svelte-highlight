@@ -1,22 +1,10 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedRust from "../scripts/hljs-patches/rust.js";
-import { createRegistry } from "../src/engine.js";
 import rust from "../src/languages/rust.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/rust.js: `drop` built-in (stock spelled it "drop "),
 // extra std macros, and Rust 1.77 C-string literals.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("rust", patchedRust.register);
-
-const registry = createRegistry();
-registry.register(rust.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "rust" }).value;
-  const actual = registry.highlight(code, { language: "rust" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedRust.register, rust);
 
 describe("rust grammar patch", () => {
   it("styles a bare drop reference as a built-in", () => {

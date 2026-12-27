@@ -1,22 +1,10 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedJavascript from "../scripts/hljs-patches/javascript.js";
-import { createRegistry } from "../src/engine.js";
 import javascript from "../src/languages/javascript.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/javascript.js: `globalThis` and the modern runtime
 // globals `fetch` / `queueMicrotask` / `structuredClone`.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("javascript", patchedJavascript.register);
-
-const registry = createRegistry();
-registry.register(javascript.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "javascript" }).value;
-  const actual = registry.highlight(code, { language: "javascript" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedJavascript.register, javascript);
 
 describe("javascript grammar patch", () => {
   it("styles globalThis like window and self", () => {

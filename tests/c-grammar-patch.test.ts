@@ -1,21 +1,9 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedC from "../scripts/hljs-patches/c.js";
-import { createRegistry } from "../src/engine.js";
 import c from "../src/languages/c.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/c.js: C23 `nullptr` and `wb` bit-precise suffixes.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("c", patchedC.register);
-
-const registry = createRegistry();
-registry.register(c.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "c" }).value;
-  const actual = registry.highlight(code, { language: "c" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedC.register, c);
 
 describe("c grammar patch", () => {
   it("styles nullptr as a literal", () => {

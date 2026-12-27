@@ -1,22 +1,10 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedGo from "../scripts/hljs-patches/go.js";
-import { createRegistry } from "../src/engine.js";
 import go from "../src/languages/go.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/go.js: Go 1.18 `any`/`comparable`, Go 1.21
 // `min`/`max`/`clear`, and a keyword-aware `[T any]` type-parameter list.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("go", patchedGo.register);
-
-const registry = createRegistry();
-registry.register(go.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "go" }).value;
-  const actual = registry.highlight(code, { language: "go" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedGo.register, go);
 
 describe("go grammar patch", () => {
   it("styles any and comparable as types", () => {

@@ -1,22 +1,10 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedKotlin from "../scripts/hljs-patches/kotlin.js";
-import { createRegistry } from "../src/engine.js";
 import kotlin from "../src/languages/kotlin.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/kotlin.js: unsigned integer literal suffixes,
 // context parameters, and multi-dollar interpolation.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("kotlin", patchedKotlin.register);
-
-const registry = createRegistry();
-registry.register(kotlin.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "kotlin" }).value;
-  const actual = registry.highlight(code, { language: "kotlin" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedKotlin.register, kotlin);
 
 describe("kotlin grammar patch", () => {
   it("includes u and UL suffixes in decimal literals", () => {

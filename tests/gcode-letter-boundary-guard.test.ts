@@ -1,7 +1,6 @@
-import hljsFactory from "highlight.js/lib/core";
 import hljsGcode from "highlight.js/lib/languages/gcode";
-import { createRegistry } from "../src/engine.js";
 import gcode from "../src/languages/gcode.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // gcode's G/M/T/O/axis/parameter rules use `\b` for the common case, plus a
 // second begin-only variant guarded by an `on:begin` callback
@@ -10,18 +9,7 @@ import gcode from "../src/languages/gcode.js";
 // reject otherwise. The engine reproduces it declaratively as
 // `letterBoundaryGuard` (Tokenizer#beginGuard in src/engine.js). See
 // src/convert-language.js's `recognizeCallbacks` for the conversion.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("gcode", hljsGcode);
-
-const registry = createRegistry();
-registry.register(gcode.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "gcode" }).value;
-  const actual = registry.highlight(code, { language: "gcode" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(hljsGcode, gcode);
 
 describe("gcode letter-boundary guard (letterBoundaryGuard)", () => {
   it("a G-code directly after a digit (no space) still opens title.function", () => {

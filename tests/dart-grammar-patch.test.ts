@@ -1,21 +1,9 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedDart from "../scripts/hljs-patches/dart.js";
-import { createRegistry } from "../src/engine.js";
 import dart from "../src/languages/dart.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/dart.js: `with` / `on` inside a class header.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("dart", patchedDart.register);
-
-const registry = createRegistry();
-registry.register(dart.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "dart" }).value;
-  const actual = registry.highlight(code, { language: "dart" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedDart.register, dart);
 
 describe("dart grammar patch", () => {
   it("styles with as a keyword in a class header", () => {

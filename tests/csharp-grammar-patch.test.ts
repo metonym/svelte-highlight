@@ -1,22 +1,10 @@
-import hljsFactory from "highlight.js/lib/core";
 import patchedCsharp from "../scripts/hljs-patches/csharp.js";
-import { createRegistry } from "../src/engine.js";
 import csharp from "../src/languages/csharp.js";
+import { matchesHljs } from "./_hljs-parity.ts";
 
 // scripts/hljs-patches/csharp.js: `checked`, C# 13 `allows`, and the C# 11
 // `u8` string suffix.
-const hljs = hljsFactory.newInstance();
-hljs.registerLanguage("csharp", patchedCsharp.register);
-
-const registry = createRegistry();
-registry.register(csharp.register);
-
-function expectMatchesHljs(code: string) {
-  const expected = hljs.highlight(code, { language: "csharp" }).value;
-  const actual = registry.highlight(code, { language: "csharp" }).value;
-  expect(actual).toEqual(expected);
-  return actual;
-}
+const expectMatchesHljs = matchesHljs(patchedCsharp.register, csharp);
 
 describe("csharp grammar patch", () => {
   it("styles checked like unchecked", () => {
