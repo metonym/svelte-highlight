@@ -1,5 +1,6 @@
 import { $ } from "bun";
 import hljs from "highlight.js";
+import type { GrammarIR } from "../src/engine.d.ts";
 import type { ModuleNames } from "./build-styles.ts";
 import { createMarkdown } from "./utils/create-markdown.ts";
 import { CONTAINS_DASH, STARTS_WITH_DIGIT } from "./utils/regexes.ts";
@@ -302,6 +303,17 @@ export function buildLanguageEntries(): LanguageEntry[] {
       customPath: path,
     })),
   ].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Direct `subLanguage` names, without the grammar itself. */
+export function collectSubLanguages(ir: GrammarIR): string[] {
+  const names = new Set<string>();
+  for (const { subLanguage } of ir.states) {
+    for (const name of [subLanguage ?? []].flat()) {
+      if (name !== ir.name) names.add(name);
+    }
+  }
+  return [...names];
 }
 
 export async function buildLanguages() {

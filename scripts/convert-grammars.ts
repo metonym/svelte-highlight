@@ -3,7 +3,10 @@ import hljsCore from "highlight.js/lib/core";
 import hljsPackageJson from "highlight.js/package.json" with { type: "json" };
 import { convertLanguage } from "../src/convert-language.js";
 import type { GrammarIR } from "../src/engine.d.ts";
-import { buildLanguageEntries } from "./build-languages.ts";
+import {
+  buildLanguageEntries,
+  collectSubLanguages,
+} from "./build-languages.ts";
 import { writeTo } from "./utils/write-to.ts";
 
 interface LanguageModule {
@@ -72,21 +75,6 @@ function compactIR({
     })),
     ...(keywordTables.length > 0 && { keywordTables }),
   };
-}
-
-function collectSubLanguageDependencies(ir: GrammarIR): string[] {
-  const names = new Set<string>();
-  for (const state of ir.states) {
-    const subLanguage = state.subLanguage;
-    if (typeof subLanguage === "string") {
-      if (subLanguage !== ir.name) names.add(subLanguage);
-    } else if (Array.isArray(subLanguage)) {
-      for (const name of subLanguage) {
-        if (name !== ir.name) names.add(name);
-      }
-    }
-  }
-  return [...names];
 }
 
 /** Names in a highlight.js grammar's `Requires: xml.js, ruby.js` header. */
@@ -180,7 +168,7 @@ export async function convertGrammars() {
       let importLines = "";
       const depNames =
         entry.kind === "custom"
-          ? collectSubLanguageDependencies(ir)
+          ? collectSubLanguages(ir)
           : hljsRequires(hljsSources.get(entry.name));
       const depEntries = depNames
         .map((name) => entryByName.get(name))
