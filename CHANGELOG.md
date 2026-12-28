@@ -44,6 +44,15 @@ The components are written in Svelte 5 runes. See [MIGRATION.md](https://github.
 - importing `HighlightAuto` adds 79 KB gzipped instead of 446 KB
 - `DiffView` no longer renders rows again while the same rows are in range (about 6% faster scrolling on a 50,000-line diff)
 
+## [7.28.3](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.3) - 2026-12-27
+
+**Fixes**
+
+- `DiffView` and `DiffFileList` compile with Svelte 3 and 4; since 7.24.0, importing anything from `svelte-highlight` failed to build there
+- `createEditor` with `readonly` blocks typing, deleting and undo, which still changed the text and called `onChange` ([#718](https://github.com/metonym/svelte-highlight/pull/718))
+- `parseEdits` reads a whole file from a fenced block, not only its first line, and allows fences longer than three backticks ([#716](https://github.com/metonym/svelte-highlight/pull/716))
+- `parsePatch` and `parseEdits` keep removed lines that start with `-- ` and added lines that start with `++ `, which they read as file headers ([#717](https://github.com/metonym/svelte-highlight/pull/717))
+
 ## [7.28.2](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.2) - 2026-12-26
 
 **Fixes**
