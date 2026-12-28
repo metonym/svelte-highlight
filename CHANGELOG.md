@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.28.3](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.3) - 2026-12-27
+
+**Fixes**
+
+- `DiffView` and `DiffFileList` compile with Svelte 3 and 4; since 7.24.0, importing anything from `svelte-highlight` failed to build there
+- `createEditor` with `readonly` blocks typing, deleting and undo, which still changed the text and called `onChange` ([#718](https://github.com/metonym/svelte-highlight/pull/718))
+- `parseEdits` reads a whole file from a fenced block, not only its first line, and allows fences longer than three backticks ([#716](https://github.com/metonym/svelte-highlight/pull/716))
+- `parsePatch` and `parseEdits` keep removed lines that start with `-- ` and added lines that start with `++ `, which they read as file headers ([#717](https://github.com/metonym/svelte-highlight/pull/717))
+
 ## [7.28.2](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.2) - 2026-12-26
 
 **Fixes**
