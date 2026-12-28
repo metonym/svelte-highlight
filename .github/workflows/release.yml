@@ -36,4 +36,4 @@ jobs:
         # https://docs.npmjs.com/generating-provenance-statements
         run: |
           cd package
-          npm publish --provenance --access public
+          npm publish --provenance --access public --tag latest-7
