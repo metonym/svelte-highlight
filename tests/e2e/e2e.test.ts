@@ -4104,6 +4104,48 @@ test("createEditor - highlights and edits a plain element", async ({
   await expect(editor).not.toContainText("let b");
 });
 
+test("createEditor - readonly blocks typing, deleting and undo", async ({
+  mount,
+  page,
+}) => {
+  await mount(CreateEditor);
+
+  const editor = page.locator("[contenteditable='true']");
+  await editor.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("2");
+  await expect(editor).toHaveText("const a = 1;2");
+  await expect(page.getByTestId("changes")).toHaveText("1");
+
+  await page.getByTestId("lock").click();
+  await editor.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("x");
+  await page.keyboard.press("Backspace");
+  await page.evaluate(() => document.execCommand("undo"));
+  await expect(editor).toHaveText("const a = 1;2");
+  await expect(page.getByTestId("changes")).toHaveText("1");
+});
+
+test("createEditor - readonly discards an IME composition", async ({
+  mount,
+  page,
+}) => {
+  await mount(CreateEditor);
+
+  await page.getByTestId("lock").click();
+  const editor = page.locator("[contenteditable='true']");
+  await editor.click();
+  await editor.evaluate((element) => {
+    element.dispatchEvent(new CompositionEvent("compositionstart"));
+    element.querySelector(".hljs-keyword")!.textContent = "constに";
+    element.dispatchEvent(new CompositionEvent("compositionend"));
+  });
+  await expect(editor).toHaveText("const a = 1;");
+  await expect(editor.locator(".hljs-keyword")).toHaveText("const");
+  await expect(page.getByTestId("changes")).toHaveText("0");
+});
+
 test("createEditor - destroy removes the listeners", async ({
   mount,
   page,
