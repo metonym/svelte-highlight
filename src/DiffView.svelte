@@ -540,12 +540,14 @@
               title={moveTitle(row)}
             >
               {#if row.kind === "fold" && row.fold}
+                <!-- Svelte 4 can't compile an inline slot prop function that reads a @const. -->
+                {@const toggleFold = () => diff.toggleFold(row.key)}
                 <span class="shl-diff-fold-cell" role="cell">
                   <slot
                     name="fold"
                     fold={row.fold}
                     count={row.count}
-                    toggle={() => diff.toggleFold(row.key)}
+                    toggle={toggleFold}
                   >
                     {#if row.fold.unknown}
                       <span class="shl-diff-fold-label">
@@ -674,15 +676,11 @@
               {/if}
               {#if row.first && row.change !== undefined && (review || $$slots.actions)}
                 {@const change = row.change}
+                {@const decide = (
+                  /** @type {"accepted" | "rejected" | undefined} */ d,
+                ) => diff.decide(change, d)}
                 <span class="shl-diff-actions" role="cell">
-                  <slot
-                    name="actions"
-                    {change}
-                    {decision}
-                    decide={(
-                      /** @type {"accepted" | "rejected" | undefined} */ d,
-                    ) => diff.decide(change, d)}
-                  >
+                  <slot name="actions" {change} {decision} {decide}>
                     {#if decision}
                       <span class="shl-diff-decision">{decision}</span>
                       <button

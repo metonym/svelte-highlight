@@ -375,6 +375,8 @@
     {@const key = keyOf(file, index)}
     {@const fileStats = statsOf(file, key, stats)}
     {@const isCollapsed = collapsed.has(key)}
+    <!-- Svelte 4 can't compile an inline slot prop function that reads a @const. -->
+    {@const toggleFile = () => toggle(key)}
     <section
       class="shl-diff-file"
       class:shl-diff-file-collapsed={isCollapsed}
@@ -388,7 +390,7 @@
         {index}
         stats={fileStats}
         collapsed={isCollapsed}
-        toggle={() => toggle(key)}
+        toggle={toggleFile}
       >
         <button
           type="button"
