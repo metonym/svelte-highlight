@@ -194,7 +194,20 @@ For maintainers.
 
 1. On `master`, commit `vX.Y.Z` with only the `CHANGELOG.md` entry and the `version` in `package.json`.
 2. Tag it with `git tag -m vX.Y.Z vX.Y.Z`. Push `master`, then the tag. `.github/workflows/release.yml` publishes to npm.
-3. Create the GitHub release as a draft, and publish it once npm has the version. The job can wait half an hour for a macOS runner, and GitHub may cancel it.
+3. Create the GitHub release as a draft, and publish it once npm has the version. The job can wait half an hour for a macOS runner, and GitHub may cancel it. If a job was canceled with no steps run, start it again with `gh run rerun <run id> --failed`.
 4. After a major version, upgrade `svelte-highlight` in `examples/*`. A `^` range doesn't cross majors, so `bun upgrade-examples` leaves them behind.
 
 The notes for a major version start with how to migrate: the Svelte version it needs, before and after samples, and a link to `MIGRATION.md` at the tag.
+
+### Backporting a fix to version 7
+
+Version 7 is for apps on Svelte 3 and 4, and lives on the `7.x` branch. It gets bug fixes only. Fix `master` first.
+
+1. On `7.x`, run `git cherry-pick <sha>` with the commit from `master`. Fixes in plain `.js` files usually apply as they are. The components are in legacy mode there, so write a fix to a `.svelte` file by hand.
+2. Run `bun test tests/svelte-4-compile.test.ts`, which compiles every component with Svelte 4. The rest of the suite uses Svelte 5 and doesn't catch syntax that Svelte 4 rejects: 7.24.0 to 7.28.2 failed to build there.
+3. Push `7.x` and start CI with `gh workflow run ci.yml --ref 7.x`. A push to this branch doesn't start it.
+4. Once CI passes, release as above, but from `7.x`. Create the GitHub release with `--latest=false`, so version 8 keeps the "Latest" label.
+5. Check that `npm view svelte-highlight dist-tags` still has version 8 as `latest`. `release.yml` on `7.x` publishes with `--tag latest-7`; a plain `npm publish` would move `latest` back to version 7.
+6. Copy the changelog entry to `master`, above the previous 7.x entry.
+
+For the next major version, cut the `8.x` branch from the last 8.x tag, and add `--tag latest-8` to `npm publish` in its `release.yml` before you release from it.
