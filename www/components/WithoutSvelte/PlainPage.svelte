@@ -12,7 +12,7 @@
   import { highlightAll } from "svelte-highlight/dom";
 
   const { ready } = highlightAll();
-  console.log(await ready); // { highlighted: 2, failed: 0 }
+  console.log(await ready); // { highlighted: 1, failed: 0 }
 <\/script>`;
 
   /** @type {HTMLElement} */
@@ -64,7 +64,7 @@
     margin-top: var(--cds-spacing-05);
   }
 
-  /* The docs' theme puts block layout on \`pre.<theme> code.hljs\`. */
+  /* The docs' theme puts block layout on `pre.<theme> code.hljs`. */
   .demo :global(pre code.hljs) {
     display: block;
     overflow-x: auto;
