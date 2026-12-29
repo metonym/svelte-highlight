@@ -31,6 +31,7 @@ const FLAGS = /** @type {const} */ ([
  */
 
 const SET_MEMBERSHIP_GUARD_RE = /(\w+)\.has\(match\[0\]\)/;
+const DIGIT_BEFORE_RE = /charBeforeMatch >= ["']0["']/;
 const LINE_BEFORE_REF_RE = /(\w+)\.test\(before\)/;
 const LINE_BEFORE_WINDOW_RE = /match\.index - (\d+)\)/;
 const REGEX_LITERAL_RE = /\/.+\/[a-z]*/;
@@ -125,6 +126,15 @@ function extractRunLimit(onBegin) {
   }
 }
 
+/**
+ * Guards on the character before the match, as a `lineBefore`: bash
+ * comments follow whitespace, ini numbers don't continue a bare token.
+ */
+const CHAR_BEFORE_GUARDS = /** @type {const} */ ([
+  ["/\\s/.test(charBeforeMatch)", { pattern: "^$|\\s$", window: 1 }],
+  ["/[\\w.]/.test(charBeforeMatch)", { pattern: "^$|[^\\w.]$", window: 1 }],
+]);
+
 /** Which probe inputs each markdown link variant accepts. */
 const LINK_KINDS = /** @type {const} */ ({
   1000: "reference",
@@ -205,13 +215,15 @@ export function convertLanguage(hljs, name, grammarSource) {
         state.onlyAtInputStart = true; // hljs SHEBANG guard
       } else if (onBegin.includes("hasClosingTag(")) {
         state.xmlTagGuard = true; // JSX opening tag vs generic/comparison
-      } else if (onBegin.includes("charBeforeMatch")) {
+      } else if (DIGIT_BEFORE_RE.test(onBegin)) {
         state.letterBoundaryGuard = true; // hljs gcode LETTER_BOUNDARY_CALLBACK
       } else if (onBegin.includes("_beginLen = m[1].length")) {
         state.endAtLeastBegin = true; // markdown fences (CommonMark 4.5)
       } else {
         const wordSet = extractBeginWordSet(onBegin, grammarSource);
-        const lineBefore = extractLineBefore(onBegin, grammarSource);
+        const lineBefore =
+          extractLineBefore(onBegin, grammarSource) ??
+          CHAR_BEFORE_GUARDS.find(([test]) => onBegin.includes(test))?.[1];
         const runLimit = extractRunLimit(onBegin);
         const linkGuard = onBegin.includes("scanLinks(")
           ? probeLinkKind(mode["on:begin"])
@@ -219,7 +231,11 @@ export function convertLanguage(hljs, name, grammarSource) {
         if (wordSet) {
           state.beginWordSet = wordSet;
         } else if (lineBefore) {
-          state.lineBefore = lineBefore;
+          state.lineBefore = { ...lineBefore };
+          if (onBegin.includes("/^\\.\\d$/.test(nextTwo)")) {
+            // ini: not the start of a dotted token like `1.2.3`
+            state.begin = `(?:${state.begin})(?![\\d_]|\\.\\d)`;
+          }
         } else if (runLimit) {
           state.runLimit = runLimit;
         } else if (linkGuard) {
