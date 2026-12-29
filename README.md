@@ -845,7 +845,7 @@ Mark the lines to highlight as `"highlighted"` in the `lineStates` prop. Indices
 </Highlight>
 ```
 
-Use `--unhighlighted-opacity` or `--unhighlighted-filter` to de-emphasize the remaining lines and focus attention on the highlighted ones. Both only take effect when a line is highlighted.
+Use `--unhighlighted-opacity` or `--unhighlighted-filter` to de-emphasize the remaining lines and focus attention on the highlighted ones. Both only take effect when some line has a state, and only on the lines without one.
 
 ```svelte
 <Highlight language={typescript} {code}>
