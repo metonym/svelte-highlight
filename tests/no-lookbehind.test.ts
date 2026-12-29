@@ -1,4 +1,4 @@
-// @reads scripts/custom-languages/*.js
+// @reads scripts/custom-languages/*.js src/*.js src/*.svelte
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -7,21 +7,22 @@ import path from "node:path";
 // hljs.registerLanguage for the offending grammar crashes the page at
 // registration rather than merely mis-highlighting. highlight.js core
 // avoids lookbehind for exactly this reason, so custom grammars must too.
-const GRAMMARS_DIR = path.join(__dirname, "../scripts/custom-languages");
+// In `src/`, a regex literal stops the whole module from loading.
+const SOURCE = /\.(js|svelte)$/;
 
-const grammarFiles = readdirSync(GRAMMARS_DIR).filter((file) =>
-  file.endsWith(".js"),
+const files = ["scripts/custom-languages", "src"].flatMap((dir) =>
+  readdirSync(path.join(__dirname, "..", dir))
+    .filter((file) => SOURCE.test(file))
+    .map((file) => `${dir}/${file}`),
 );
 
-test("custom grammars have at least one file to check", () => {
-  expect(grammarFiles.length).toBeGreaterThan(0);
+test("there are files to check", () => {
+  expect(files.length).toBeGreaterThan(0);
 });
 
-for (const file of grammarFiles) {
-  test(`${file} does not use regex lookbehind`, () => {
-    const source = readFileSync(path.join(GRAMMARS_DIR, file), "utf8");
+test.each(files)("%s does not use regex lookbehind", (file) => {
+  const source = readFileSync(path.join(__dirname, "..", file), "utf8");
 
-    expect(source).not.toContain("(?<=");
-    expect(source).not.toContain("(?<!");
-  });
-}
+  expect(source).not.toContain("(?<=");
+  expect(source).not.toContain("(?<!");
+});

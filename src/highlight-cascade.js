@@ -209,7 +209,8 @@ const CSS_WIDE = new Map([
   ["initial", false],
 ]);
 
-const CURRENT_COLOR = /(?<![\w-])currentcolor(?![\w-])/gi;
+// No lookbehind: Safari before 16.4 can't parse it.
+const CURRENT_COLOR = /(^|[^\w-])currentcolor(?![\w-])/gi;
 
 /** @type {string[]} */
 const NO_DECORATIONS = [];
@@ -275,7 +276,9 @@ function withCurrentColor(value, color, known) {
   CURRENT_COLOR.lastIndex = 0;
   if (!CURRENT_COLOR.test(value)) return value;
   const resolved = known(color);
-  return resolved === null ? value : value.replace(CURRENT_COLOR, resolved);
+  return resolved === null
+    ? value
+    : value.replace(CURRENT_COLOR, (_, before) => before + resolved);
 }
 
 /**
