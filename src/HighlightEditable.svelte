@@ -148,6 +148,10 @@
   ></pre>
 
 <style>
+  pre {
+    direction: ltr;
+  }
+
   code {
     outline: none;
   }

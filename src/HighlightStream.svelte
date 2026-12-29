@@ -297,6 +297,10 @@
 <style>
   .shl-virtual {
     display: block;
+  pre {
+    direction: ltr;
+  }
+
     position: relative;
     overflow: auto;
     /* Must beat a consumer inline style, not just cascade order. */

@@ -52,3 +52,37 @@ describe("component props (see CONTRIBUTING.md, Component API)", () => {
     });
   }
 });
+
+describe("component source", () => {
+  for (const name of components) {
+    it(name, async () => {
+      const source = await read(name);
+      const script = [...source.matchAll(/<script[^>]*>([^]*?)<\/script>/g)]
+        .map((match) => match[1])
+        .join("")
+        .replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, "");
+      // svelte-preprocess finds blocks with a regex, so it takes a tag in a
+      // string for the component's own.
+      expect(script).not.toMatch(/<\/?(style|script)\b/);
+
+      const css = compile(source, { filename: name }).css?.code ?? "";
+      if (/<pre\b/.test(source.replaceAll(/<script[^]*?<\/script>/g, "")))
+        expect(css).toMatch(/direction:\s*ltr/);
+      // Row math needs one line per row, whatever inline style an app passes.
+      if (source.includes("shl-virtual-window")) {
+        expect(css).toMatch(/white-space:\s*pre\s*!important/);
+      }
+
+      const ignored = [...source.matchAll(/svelte-ignore\s+(\w+)/g)].map(
+        (match) => match[1],
+      );
+      const { warnings } = compile(
+        source.replaceAll("svelte-ignore", "ignored"),
+        { filename: name },
+      );
+      expect(warnings.map(({ code }) => code)).toEqual(
+        expect.arrayContaining(ignored),
+      );
+    });
+  }
+});
