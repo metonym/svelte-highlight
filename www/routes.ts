@@ -209,14 +209,14 @@ export const ROUTES: Route[] = [
     path: "/",
     title: "Svelte Highlight",
     description:
-      "Syntax highlighting for Svelte using highlight.js, plus a zero-runtime-dependency headless engine. 342 languages, no bundled highlight.js at runtime.",
+      "Syntax highlighting for Svelte using highlight.js, plus a zero-runtime-dependency headless engine. 380+ languages, no bundled highlight.js at runtime.",
     load: () => import("@components/globals/Index.svelte"),
   },
   {
     path: "/languages",
     title: "Languages",
     description:
-      "Browse all 342 languages supported by svelte-highlight, with per-language import syntax and preview pages.",
+      "Browse every language supported by svelte-highlight, with per-language import syntax and preview pages.",
     load: async (): Promise<Page> => ({
       default: (await import("@components/globals/Languages.svelte")).default,
       props: { previewPaths: BY_PATH },
@@ -321,7 +321,7 @@ export const ROUTES: Route[] = [
     path: "/styles",
     title: "Styles",
     description:
-      "Browse all 348 highlight.js themes supported by svelte-highlight, rendered live against sample code.",
+      "Browse every theme supported by svelte-highlight, rendered live against sample code.",
     load: () => import("@components/globals/Styles.svelte"),
   },
   ...Object.entries(LANGUAGE_PREVIEWS).map(([language, title]) => ({
