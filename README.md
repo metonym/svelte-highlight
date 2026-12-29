@@ -742,7 +742,7 @@ result.language; // "css"
 result.value; // highlighted HTML
 ```
 
-Both accept an options object: `k` (number of candidates, default 5), `languageNames`, and `registry` (defaults to the shared registry). `highlightAutoIfLoaded(code, options)` does the same work synchronously and returns `undefined` if a grammar it needs is not registered yet.
+`detectCandidates(code, k)` takes the number of candidates (default 5). `highlightAutoLazy` takes an options object: `k`, `languageNames`, and `registry` (defaults to the shared registry). `highlightAutoIfLoaded(code, options)` does the same work synchronously and returns `undefined` if a grammar it needs is not registered yet.
 
 ## Line Numbers
 
