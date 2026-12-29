@@ -1575,7 +1575,7 @@ If a usage looks static but still fails (language module missing, the engine thr
 ```js
 highlightStatic({
   onWarn(message, { filename, line, cause }) {
-    // defaults to `console.warn(`[svelte-highlight/static] ${filename}:${line} - ${message}`)`
+    // defaults to `console.warn(`[svelte-highlight/static] ${filename}:${line} - ${message}; falling back to runtime Highlight.`)`
   },
 });
 ```
