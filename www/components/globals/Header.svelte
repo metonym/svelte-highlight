@@ -43,7 +43,12 @@
     {/each}
   </HeaderNav>
   <HeaderUtilities>
-    <HeaderActionLink icon={LogoGithub} href={PKG_REPO} target="_blank" />
+    <HeaderActionLink
+      aria-label="GitHub repository"
+      icon={LogoGithub}
+      href={PKG_REPO}
+      target="_blank"
+    />
   </HeaderUtilities>
 </Header>
 
