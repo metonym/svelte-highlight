@@ -1,0 +1,4 @@
+# `bun run build:lib` writes these. GitHub collapses their diffs.
+SUPPORTED_LANGUAGES.md linguist-generated
+SUPPORTED_STYLES.md linguist-generated
+SUPPORTED_THEMES.md linguist-generated
