@@ -82,6 +82,7 @@ export interface TokenRange {
   scope: string;
 }
 
+/** The HTML highlight.js would produce. `classPrefix` defaults to `"hljs-"`. */
 export function renderHtml(
   events: ScopeEvent[],
   options?: { classPrefix?: string },
@@ -243,6 +244,7 @@ export interface Registry {
 
 export function createRegistry(): Registry;
 
+/** Registers `language` and its dependencies, skipping ones already registered. */
 export function registerAll(
   registry: Registry,
   language: { name: string; register: GrammarIR; dependencies?: unknown[] },
