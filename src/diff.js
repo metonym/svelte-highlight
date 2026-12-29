@@ -991,20 +991,23 @@ export function wordDiff(oldText, newText) {
  * @param {Map<number, "accepted" | "rejected">} decisions
  */
 export function applyReview(state, decisions) {
-  /** @type {string[]} */
-  const out = [];
+  // Not `push(...lines)`: V8 throws past about 125,000 arguments.
+  /** @type {string[][]} */
+  const runs = [];
   for (const block of state.blocks) {
-    if (block.type === "equal") {
-      out.push(...state.afterLines.slice(block.b, block.bEnd));
-    } else if (decisions.get(/** @type {number} */ (block.id)) === "rejected") {
-      out.push(...state.beforeLines.slice(block.a, block.aEnd));
+    if (
+      block.type !== "equal" &&
+      decisions.get(/** @type {number} */ (block.id)) === "rejected"
+    ) {
+      runs.push(state.beforeLines.slice(block.a, block.aEnd));
     } else {
-      out.push(...state.afterLines.slice(block.b, block.bEnd));
+      runs.push(state.afterLines.slice(block.b, block.bEnd));
     }
   }
   if (state.streaming) {
-    out.push(...state.beforeLines.slice(state.pendingA));
+    runs.push(state.beforeLines.slice(state.pendingA));
   }
+  const out = runs.flat();
   const text = out.join("\n");
   return out.length === 0 || state.afterNoEol ? text : `${text}\n`;
 }
