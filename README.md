@@ -1288,7 +1288,7 @@ See [SUPPORTED_LANGUAGES.md](SUPPORTED_LANGUAGES.md) for a list of supported lan
 
 ## Language Tags
 
-The language tag is one badge (`LangTag.svelte`) reached three ways: automatically, via `Highlight`/`HighlightAuto`'s built-in fallback render when `langtag` is set; directly, via the standalone `LangTag` component; or via `LineNumbers`' own `langtag`/`languageName` props, which are not wired to a wrapping `Highlight` automatically and must be forwarded manually from the `children` snippet (see [Language Tag](#language-tag) under Line Numbers).
+The language tag is one badge (`LangTag.svelte`) reached three ways: automatically, via `Highlight`/`HighlightAuto`'s built-in fallback render when `langtag` is set; directly, via the standalone `LangTag` component (from `svelte-highlight/LangTag.svelte`); or via `LineNumbers`' own `langtag`/`languageName` props, which are not wired to a wrapping `Highlight` automatically and must be forwarded manually from the `children` snippet (see [Language Tag](#language-tag) under Line Numbers).
 
 Set `langtag` to `true` to display the language name in the top right corner of the code block.
 
