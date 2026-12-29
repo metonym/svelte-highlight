@@ -87,7 +87,7 @@
   <Button size="small" kind="tertiary" on:click={run}>Replay</Button>
   <div style="display: flex; align-items: flex-end; gap: 0.5rem">
     <NumberInput
-      id="jump-to-line"
+      id="stream-jump-to-line"
       size="sm"
       min={0}
       max={LINE_COUNT}
