@@ -1594,7 +1594,7 @@ highlightStatic({
 });
 ```
 
-Scope is small on purpose. Extra props on `<Highlight>` don't carry over to the emitted `<pre>`. Unused `Highlight` and language imports are left in place; bundlers drop them (`sideEffects` in `package.json` is narrow enough).
+Scope is small on purpose. Any prop other than `code`, `language`, `langtag`, and `label` keeps the runtime component. Unused `Highlight` and language imports are left in place; bundlers drop them (`sideEffects` in `package.json` is narrow enough).
 
 ### Rendering Markdown/MDX fences
 
