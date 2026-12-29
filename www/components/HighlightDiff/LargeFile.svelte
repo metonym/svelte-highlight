@@ -7,9 +7,14 @@
 
   let size = "50000";
   $: pair = generateLargePair(Number(size), Math.round(Number(size) / 150));
-  $: t0 = performance.now();
-  $: stats = diffStats(diffTexts(pair.before, pair.after));
-  $: elapsed = stats ? performance.now() - t0 : 0;
+  $: ({ stats, elapsed } = timedStats(pair));
+
+  /** @param {{ before: string; after: string }} pair */
+  function timedStats({ before, after }) {
+    const start = performance.now();
+    const stats = diffStats(diffTexts(before, after));
+    return { stats, elapsed: performance.now() - start };
+  }
 
   /** @type {HighlightDiff} */
   let ref;
