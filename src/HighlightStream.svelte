@@ -349,6 +349,7 @@
     margin-left: var(--caret-gap, 1px);
     vertical-align: text-bottom;
     background: var(--caret-color, currentColor);
+    /* Blinks under prefers-reduced-motion too: it shows the stream is live. */
     animation: highlight-stream-blink var(--caret-blink, 1s) step-end infinite;
   }
 
