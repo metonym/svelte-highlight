@@ -64,6 +64,15 @@ The components are written in Svelte 5 runes. See [MIGRATION.md](https://github.
 - importing `HighlightAuto` adds 79 KB gzipped instead of 446 KB
 - `DiffView` no longer renders rows again while the same rows are in range (about 6% faster scrolling on a 50,000-line diff)
 
+## [7.28.4](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.4) - 2026-12-28
+
+**Fixes**
+
+- `svelte-highlight/dom` loads on Safari before 16.4, which rejects lookbehind in a regex ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+- `applyReview`, `toUnifiedPatch` and `applyEdits` take files over 125,000 lines, which threw a `RangeError` in Chrome and Node ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+- the worker highlighter loads a grammar again after a failed load, which left that language broken until the page reloaded ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+- the `Typewriter` and `DiffView` carets keep blinking under `prefers-reduced-motion`, as `HighlightStream`'s does ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+
 ## [7.28.3](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.3) - 2026-12-27
 
 **Fixes**
