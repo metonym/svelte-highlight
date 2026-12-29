@@ -426,7 +426,7 @@ export function locate(lines, search, from = 0) {
   ];
   for (const [norm, strategy] of passes) {
     const target = search.map(norm);
-    for (const start of [from, 0]) {
+    for (const start of from > 0 ? [from, 0] : [0]) {
       for (let i = start; i + k <= lines.length; i++) {
         let ok = true;
         for (let j = 0; j < k; j++) {
