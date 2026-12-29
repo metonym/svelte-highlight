@@ -2958,6 +2958,8 @@ See [examples/terminal](examples/terminal) for a complete terminal renderer that
 | langtag  | `boolean`                                      | `false`        |
 | wrap     | `boolean`                                      | `false`        |
 | label    | `string`                                       | `"Code"`       |
+| engine   | `"dom" \| "css-highlights"`                    | `"dom"`        |
+| theme    | `string \| ThemePalette`                       | `undefined`    |
 
 Other attributes are forwarded to the top-level `pre` element. `label` names the focusable code region (see [Accessibility](#accessibility)).
 
@@ -3274,6 +3276,8 @@ Same props, `children` snippet and `onhighlight` detail as [`HighlightAuto`](#hi
 | historyLimit | `number`                                       | `200`          |
 | readonly     | `boolean`                                      | `false`        |
 | label        | `string`                                       | `"Code editor"` |
+| engine       | `"dom" \| "css-highlights"`                    | `"dom"`        |
+| theme        | `string \| ThemePalette`                       | `undefined`    |
 
 Other attributes are forwarded to the top-level `pre` element. The editor is a `role="textbox"` with `aria-multiline`, and `label` is its accessible name. `readonly` also sets `aria-readonly`.
 
