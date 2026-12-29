@@ -12,7 +12,9 @@
   const output = createAnsiOutput();
   // `update` patches and returns one array, so copy it: `$derived` skips
   // updates when the reference is the same.
-  const segments = $derived([...output.update(text, autoContrast)]);
+  const segments = $derived([
+    ...output.update(String(text ?? ""), autoContrast),
+  ]);
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -41,9 +43,9 @@
 
   .ansi {
     margin: 0;
+    direction: ltr;
     overflow: auto;
     padding: var(--ansi-padding, 1em);
-    direction: ltr;
     background: var(--ansi-background, #1e1e1e);
     color: var(--ansi-foreground, #d4d4d4);
     font-family: var(

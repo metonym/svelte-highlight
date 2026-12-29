@@ -167,7 +167,7 @@ Components use Svelte 5 runes, but the app that renders them can be in legacy mo
 
 `tests/components-runes.test.ts` checks the last two, and that every component compiles in runes mode without a warning.
 
-**Svelte version.** The lowest version in `peerDependencies` is one where the components compile and also render on the server. The two differ: 5.20 compiles `Highlight`, then throws when it renders it. CI only runs the latest Svelte, so before you use a newer Svelte feature or change the range, render `Highlight` on the server with the lowest version.
+**Svelte version.** The lowest version in `peerDependencies` is one where the components compile and also render on the server. The two differ: 5.20 compiles `Highlight`, then throws when it renders it. `tests/components-ssr.test.ts` renders every component with that version, installed as `svelte-min`, so change both together.
 
 ### Breaking changes
 

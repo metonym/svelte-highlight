@@ -31,7 +31,7 @@
   let editor;
 
   // Tracks `code` so parent updates vs local edits can be distinguished.
-  let internalCode = untrack(() => code ?? "");
+  let internalCode = untrack(() => String(code ?? ""));
 
   // The first paint's markup, rendered on the server too, so the code has its
   // colors before hydration. The editor keeps it rather than repainting.
@@ -74,7 +74,7 @@
   });
 
   $effect(() => {
-    const value = code ?? "";
+    const value = String(code ?? "");
     if (value === internalCode) return;
     internalCode = value;
     untrack(() => editor?.syncCode(value));

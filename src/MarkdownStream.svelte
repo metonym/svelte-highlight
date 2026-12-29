@@ -7,7 +7,7 @@
 
   /** @type {import("./MarkdownStream.svelte.d.ts").MarkdownStreamProps} */
   const {
-    text = "",
+    text: textProp,
     done = false,
     resolveLanguage = defaultResolveLanguage,
     caret = true,
@@ -31,6 +31,7 @@
   let previousText = "";
 
   const segments = $derived.by(() => {
+    const text = String(textProp ?? "");
     if (text.startsWith(previousText)) {
       splitter.append(text.slice(previousText.length));
     } else {
