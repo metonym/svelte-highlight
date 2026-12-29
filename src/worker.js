@@ -35,6 +35,8 @@ function createLanguageResolver(registry, loadLanguageFn) {
         return resolved;
       })();
       pending.set(resolved, promise);
+      // Lets the next request retry, e.g. after a dropped connection.
+      promise.catch(() => pending.delete(resolved));
     }
     return promise;
   };

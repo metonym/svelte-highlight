@@ -143,3 +143,26 @@ describe("createWorkerHighlighter", () => {
     h.terminate();
   });
 });
+
+describe("serveHighlighter", () => {
+  it("retries a grammar whose first load failed", async () => {
+    const { port1, port2 } = new MessageChannel();
+    let calls = 0;
+    serveHighlighter(port1 as unknown as PostMessageTarget, {
+      loadLanguage: async (name) => {
+        calls++;
+        if (calls === 1) throw new Error("offline");
+        return (await import(`../src/languages/${name}.js`)).default;
+      },
+    });
+    const h = createWorkerHighlighter(port2 as unknown as PostMessageTarget);
+
+    const error = await h.highlight("a {}", "css").catch((e) => e);
+    expect(error.message).toBe("offline");
+    expect((await h.highlight("a {}", "css")).language).toBe("css");
+    expect(calls).toBe(2);
+
+    port1.close();
+    port2.close();
+  });
+});
