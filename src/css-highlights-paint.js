@@ -2,7 +2,7 @@
  * The `"css-highlights"` engine's painting, shared by Highlight and
  * HighlightEditable: one component's scope -> `Highlight` registrations on
  * `CSS.highlights`, and token ranges over text nodes. The `::highlight()`
- * rules come from `highlight-theme.js`. Framework-free.
+ * rules come from `highlight-cascade.js`. Framework-free.
  */
 
 /**
