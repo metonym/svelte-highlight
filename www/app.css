@@ -38,6 +38,18 @@ li > .code {
   margin-bottom: var(--cds-spacing-05);
 }
 
+.mb-7 {
+  margin-bottom: var(--cds-spacing-07);
+}
+
+.mt-3 {
+  margin-top: var(--cds-spacing-03);
+}
+
+.mt-5 {
+  margin-top: var(--cds-spacing-05);
+}
+
 .mb-9 {
   margin-bottom: var(--cds-spacing-09);
 }
