@@ -2869,7 +2869,7 @@ Arrow keys move between tabs; `Home` and `End` jump to the first and last. The m
 </FileTabs>
 ```
 
-`active` is reconciled whenever `files` changes: an unknown or stale value (including a `bind:active` set before `files` loads) falls back to `files[0]`; removing the active file selects its former neighbor (same index, clamped to the new length), like closing a tab in an editor; an empty `files` array sets `active` to `undefined` and the tab panel omits `aria-labelledby`. `onchange` is called once whenever this reconciliation actually changes `active`.
+`active` is reconciled whenever `files` changes: an unknown or stale value (including a `bind:active` set before `files` loads) falls back to `files[0]`; removing the active file selects its former neighbor (same index, clamped to the new length), like closing a tab in an editor; an empty `files` array sets `active` to `undefined` and the tab panel omits `aria-labelledby`. `onchange` is called once whenever this reconciliation actually changes `active`, except when `files` is empty.
 
 When the tab strip overflows, its overflowing edge fades to signal there's more to scroll to; changing `active` (by click, keyboard, or `bind:active`) scrolls that tab into view.
 
@@ -3513,7 +3513,7 @@ Other attributes are forwarded to the top-level `div` element. `active` supports
 
 #### Callbacks
 
-- **onchange**: called when the user picks a tab, with `{ active }`
+- **onchange**: called when the user picks a tab, or when `active` moves because `files` no longer has it, with `{ active }`
 
 ```svelte
 <FileTabs {files} onchange={(e) => console.log(e.active)}>
