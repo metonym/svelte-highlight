@@ -64,6 +64,17 @@ The components are written in Svelte 5 runes. See [MIGRATION.md](https://github.
 - importing `HighlightAuto` adds 79 KB gzipped instead of 446 KB
 - `DiffView` no longer renders rows again while the same rows are in range (about 6% faster scrolling on a 50,000-line diff)
 
+## [7.28.5](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.5) - 2026-12-29
+
+**Fixes**
+
+- `bash` styles every comment, not only one at the start of the input, and `ini` styles numbers; `shell` and `crontab` had the `bash` bug too ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- about 75 custom grammars recognize comments, numbers, strings and keywords they missed, such as nested block comments in `dafny`, `odin`, `v` and `wgsl` ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- titles and variables in 16 custom grammars, such as `fish`, `prisma` and `svelte`, get a color with the `css-highlights` engine and styled tokens ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- `AnsiOutput`, `HighlightEditable`, `HighlightStream`, `HighlightVirtual` and `Typewriter` keep code left to right inside `dir="rtl"`, which moved a line's trailing punctuation to its start ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- `AnsiOutput` renders without `text`, and `HighlightStream`, `MarkdownStream` and `HighlightEditable` render `null` or a number, which threw ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- every optional prop accepts `undefined` under `exactOptionalPropertyTypes` ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+
 ## [7.28.4](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.4) - 2026-12-28
 
 **Fixes**
