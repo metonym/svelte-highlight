@@ -151,7 +151,7 @@ function windowRegExp(re, level) {
 const XML_TAG_DEFAULT_PARAM_RE = /^\s*=/;
 const XML_TAG_EXTENDS_CONSTRAINT_RE = /^\s+extends\s+/;
 // Mirror hljs markdown's `scanLinks`.
-const LINE_BREAK_RE = /[\n\r\u2028\u2029]/;
+const LINE_BREAK_RE = /[\n\r\u2028\u2029]|$/g;
 const LINK_SCHEME_RE =
   /(?:(?:data|javascript|mailto):|[A-Za-z][A-Za-z0-9+.-]*:\/\/)/y;
 const RELATIVE_LINK_START_RE = /[./?&#]/;
@@ -630,12 +630,10 @@ class Tokenizer {
     const last = { reference: -1, absolute: -1, relative: -1, any: -1 };
     const pending = { ...last };
     let end = index;
-    for (
-      ;
-      end < text.length &&
-      !LINE_BREAK_RE.test(/** @type {string} */ (text[end]));
-      end++
-    ) {
+    LINE_BREAK_RE.lastIndex = index;
+    const lineEnd = /** @type {RegExpExecArray} */ (LINE_BREAK_RE.exec(text))
+      .index;
+    for (; end < lineEnd; end++) {
       if (text[end] === "]") {
         last.reference = pending.reference;
         if (text[end + 1] === "[") pending.reference = end;
