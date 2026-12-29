@@ -26,5 +26,8 @@ export declare function dualStyle(
   nonce?: string,
 ): string;
 
-/** Hash of the theme string. Same theme gives the same class (SSR-safe). */
+/**
+ * Hash of the theme string. Same theme gives the same class (SSR-safe).
+ * `prefix` defaults to `"svh-scope"`.
+ */
 export declare function scopeClassFor(theme: string, prefix?: string): string;

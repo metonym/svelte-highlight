@@ -16,9 +16,13 @@ export function markPattern(pattern: RegExp, scope?: string): EventTransform;
 
 /** Mark tabs and/or trailing whitespace. */
 export function markWhitespace(options?: {
+  /** @default true */
   tabs?: boolean;
+  /** @default true */
   trailingSpace?: boolean;
+  /** @default "ws-tab" */
   tabScope?: string;
+  /** @default "ws-trailing" */
   trailingScope?: string;
 }): EventTransform;
 
