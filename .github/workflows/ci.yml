@@ -24,6 +24,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels the run it replaces. Other runs get a group of
+# their own, so each push to master is tested.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # PRs run only the tests the diff can reach in bivium's static dependency
   # graph (bivium.config.ts). Pushes and manual runs plan nothing, so their
