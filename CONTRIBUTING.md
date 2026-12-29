@@ -19,7 +19,7 @@ svelte-highlight ships two distinct ways to get a grammar highlighted, and it's 
 - **Consumer-facing:** [`fromHighlightJs`](README.md#custom-language) in `svelte-highlight/compat` — a runtime converter an *app* calls to highlight a language this package doesn't ship. Not what this document is about.
 - **Contributor-facing (this document):** a grammar baked into the package itself, shipped as `svelte-highlight/languages/<name>` and demoed on the docs site. This is the pipeline below.
 
-A bundled custom grammar touches 8 files across `scripts/`, `tests/`, and `www/`. `bun scripts/add-language.ts <name> "<Display Name>"` scaffolds all of them — see [Using the scaffold script](#using-the-scaffold-script) below — but you still need to author the grammar itself, its differential-corpus sample, its test assertions, and its preview snippets by hand.
+A bundled custom grammar touches 9 files across `scripts/`, `tests/`, and `www/`. `bun scripts/add-language.ts <name> "<Display Name>"` scaffolds all of them — see [Using the scaffold script](#using-the-scaffold-script) below — but you still need to author the grammar itself, its differential-corpus sample, its test assertions, and its preview snippets by hand.
 
 ### The pipeline
 
@@ -40,8 +40,10 @@ A bundled custom grammar touches 8 files across `scripts/`, `tests/`, and `www/`
    Don't use regex lookbehind (`(?<=` or `(?<!`). It throws on Safari before 16.4, and `tests/no-lookbehind.test.ts` fails the build on it. Consume the preceding text in the `begin` match instead, or split the rule into a parent mode and a child mode. This applies to hljs patches too.
 2. Append `"<name>",` to `CUSTOM_LANGUAGE_NAMES` in `scripts/build-languages.ts` (before the closing `] as const;`). *Automated by the scaffold.*
 3. Add a `<name>: \`...\`` entry to `CUSTOM_SNIPPETS` in `tests/differential-corpus.ts` — a short, multi-construct sample (keywords/punctuation, at least one nested or structural construct). This feeds `tests/differential.test.ts`, which highlights it with both real `highlight.js` (via the grammar's own `register(hljs)`) and this repo's converted engine and asserts byte-identical output. **Not automated — the scaffold writes a `// TODO` placeholder; replace it with a real sample.**
+   Then add a `<name>` row to `SYNTAX_FORMS` in `tests/syntax-forms.ts`: every form of comment, string and number in the language's reference, and its keywords. Work from the reference, not from the grammar. `tests/syntax-forms.test.ts` checks that each form is one span, and that every custom grammar has a row. **The scaffold adds an empty row, which fails until you fill it in.**
 4. Bump `tests/languages.test.ts`'s `expect(languageNames.length).toEqual(<N>)` by however many languages you added. *Automated by the scaffold.*
 5. Run `bun run build:lib` — regenerates `src/languages/<name>.js`, `SUPPORTED_LANGUAGES.md`, the alias table, and `www/data/languages.json`. Never hand-edit them. All but `SUPPORTED_LANGUAGES.md` are gitignored; that one is tracked, so commit its regenerated rows with the grammar.
+   `tests/grammar-lint.test.ts` then checks the grammar with no input from you: every keyword can match, every scope is one that themes style, and a sample leaves no mode open.
 6. Add `tests/<name>-language.test.ts`: `createRegistry()` from `../src/engine.js`, `registry.register(<name>.register)`, then 4-6 `test(...)` assertions on `registry.highlight(code, { language: "<name>" }).value` containing expected `<span class="hljs-...">` fragments (follow `tests/renpy-language.test.ts`'s shape). **Not automated — the scaffold writes a placeholder test; write real assertions.**
 7. Update the two auto-generated snapshots by running the tests with `-u`: `bun test tests/languages.test.ts tests/languages-golden.test.ts --update-snapshots` (the golden test iterates every registered language automatically — a keyword-bearing grammar just needs to produce at least one `hljs-` span on a sample built from its own keyword table; no per-language entry required unless the grammar's keyword-bearing modes are gated behind a structural anchor, in which case add a prefix to `SAMPLE_PREFIXES` in `tests/languages-golden.test.ts`).
    Then run `bun scripts/build-conformance.ts` to add the new snippet to `spec/corpus.json`, the conformance corpus for other hosts, and commit it with the grammar.
@@ -61,12 +63,12 @@ Custom grammars drift as their languages evolve (Zig removed `async`, Gleam adde
 2. **Rank what you find.** Outright bugs (a rule that swallows the wrong tokens, an entry that can never match) come first, then stable syntax the grammar predates, then holes in existing rules (a keyword table that stops at a block boundary, an operator rule missing one of its siblings). Skip proposals, nightly-only features, and anything so common as an identifier that styling it would misfire more than it helps (Kotlin's `value`, Ruby's `it`).
 3. **Change the grammar in the smallest way that fits its existing shape.** A new keyword goes in the existing keyword string. A new operator goes in the existing operator alternation. A new block construct (an embedded language like Yul inside `assembly { }`) gets its own keyword table and a mode whose `begin` consumes the opening brace and whose nested braces are balanced by a `self`-recursive block mode, so it closes at its own `}` instead of the next one in the file.
 4. **Extend the existing test file**, don't start a new one: append `test(...)` blocks to `tests/<name>-language.test.ts` for each new span, plus at least one negative case for the neighbouring syntax that must not change (an opcode name used as a plain Solidity identifier, a `<` comparison next to a new `<-` operator).
-5. **Feed the differential corpus** if the change adds a structural construct (a new block or sublanguage): extend the grammar's `CUSTOM_SNIPPETS` entry in `tests/differential-corpus.ts` so `tests/differential.test.ts` proves the converted engine reproduces it byte-for-byte. Keyword-only additions don't need this.
+5. **Add new literal forms and keywords to the grammar's row** in `tests/syntax-forms.ts`, and **feed the differential corpus** if the change adds a structural construct (a new block or sublanguage): extend the grammar's `CUSTOM_SNIPPETS` entry in `tests/differential-corpus.ts` so `tests/differential.test.ts` proves the converted engine reproduces it byte-for-byte. Keyword-only additions don't need this.
 6. **Validate with the targeted commands only:**
 
    ```sh
    bun run build:lib
-   bun test tests/<name>-language.test.ts tests/differential.test.ts tests/languages-golden.test.ts tests/languages.test.ts
+   bun test tests/<name>-language.test.ts tests/syntax-forms.test.ts tests/grammar-lint.test.ts tests/differential.test.ts tests/languages-golden.test.ts tests/languages.test.ts
    bun run test:types
    bun fix:changed
    ```
@@ -123,7 +125,7 @@ Note that custom grammars which embed an hljs built-in (`astro`, `svelte`, `vue`
 bun scripts/add-language.ts <name> "<Display Name>"
 ```
 
-`<name>` must be lowercase `[a-z][a-z0-9-]*` and must not already exist. The script writes the 3 new files (grammar stub, language test stub, preview-snippets stub) and edits the 5 existing ones (`build-languages.ts`, `differential-corpus.ts`, `languages.test.ts`, `routes.ts`, `snippet-loaders.ts`) described above, then prints a summary and the exact follow-up commands to run once you've filled in the grammar.
+`<name>` must be lowercase `[a-z][a-z0-9-]*` and must not already exist. The script writes the 3 new files (grammar stub, language test stub, preview-snippets stub) and edits the 6 existing ones (`build-languages.ts`, `differential-corpus.ts`, `syntax-forms.ts`, `languages.test.ts`, `routes.ts`, `snippet-loaders.ts`) described above, then prints a summary and the exact follow-up commands to run once you've filled in the grammar.
 
 ### Choosing a language to add
 

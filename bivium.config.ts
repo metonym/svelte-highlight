@@ -148,6 +148,7 @@ export default {
     "tests/custom-styles.test.ts",
     "tests/palette-css-parity.test.ts",
     "tests/differential.test.ts",
+    "tests/grammar-lint.test.ts",
     "tests/theme-fidelity.test.ts",
     "tests/worker.test.ts",
     // Imports a bundle it builds into a temp directory.
@@ -159,7 +160,10 @@ export default {
     // Read or import the path their caller passes.
     "src/preprocessor.js",
     "scripts/utils/inline-css-urls.ts",
+    // Edits the files of the directory it runs in. The test names them.
+    "scripts/add-language.ts",
     // Temp directories and git.
+    "tests/add-language.test.ts",
     "tests/diff-git-roundtrip.test.ts",
     "tests/inline-css-urls.test.ts",
     // Reads `package/`, the gitignored output of `bun run package`.
