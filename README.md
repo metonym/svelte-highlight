@@ -2144,7 +2144,7 @@ Use `onprogress` for a progress bar or "X% typed" indicator. It gets `{ revealed
 </Highlight>
 ```
 
-`Typewriter` doesn't gate itself on `prefers-reduced-motion` -- if you want to honor it, check `matchMedia("(prefers-reduced-motion: reduce)")` yourself and skip rendering `Typewriter` (or set a very low `speed`). The caret stops blinking under `prefers-reduced-motion: reduce`. Customize the caret with `--caret-width` (default `0.6em`), `--caret-height` (`1.1em`), `--caret-gap` (`1px`), `--caret-color` (`currentColor`), and `--caret-blink` (`1s`).
+`Typewriter` doesn't gate itself on `prefers-reduced-motion` -- if you want to honor it, check `matchMedia("(prefers-reduced-motion: reduce)")` yourself and skip rendering `Typewriter` (or set a very low `speed`). The caret keeps blinking too, since it shows where the output is. Customize the caret with `--caret-width` (default `0.6em`), `--caret-height` (`1.1em`), `--caret-gap` (`1px`), `--caret-color` (`currentColor`), and `--caret-blink` (`1s`).
 
 Screen readers get the full text at once from a visually-hidden copy. The animated layer is `aria-hidden`, so they don't read a half-typed block.
 

@@ -248,14 +248,6 @@
     user-select: none;
   }
 
-  /* The reveal itself is the consumer's call; a blinking caret is not. */
-  @media (prefers-reduced-motion: reduce) {
-    .typewriter-caret,
-    :global(.typewriter-unit.typewriter-caret)::before {
-      animation: none;
-    }
-  }
-
   @keyframes typewriter-blink {
     50% {
       opacity: 0;
