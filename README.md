@@ -1223,7 +1223,7 @@ Pass `theme` (theme CSS or a `ThemePalette`) to color the tokens. `HighlightEdit
 
 ### Without Svelte
 
-`createEditor` from `svelte-highlight/editable` runs the same editor on any element, with no framework. Use a `<code contenteditable>` inside a `<pre>`. It takes the same settings as the component and has the same methods, plus `update`, `syncCode` and `destroy`.
+`createEditor` from `svelte-highlight/editable` runs the same editor on any element, with no framework. Use a `<code contenteditable>` inside a `<pre>`. It takes the same settings as the component and has the same methods, plus `getCode`, `update`, `syncCode` and `destroy`.
 
 ```js
 import { createEditor } from "svelte-highlight/editable";
