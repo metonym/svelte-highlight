@@ -3764,7 +3764,7 @@ console.log(toAnsi(styleTokens(events, github)));
 - **`UnknownLanguageError`** (`{ language }`): thrown by `tokenize`, `highlight`, `tokenizeRanges`, and `createSession` when `language` isn't registered.
 - **`TokenizerLoopError`** (`{ grammarName, iterations }`): thrown once a parse exceeds both 500,000 tokenizer iterations and three per character consumed, guarding against a grammar bug that never advances position.
 
-Both are exported from `svelte-highlight/engine` and are distinct from `LanguageLoadError` (exported from `svelte-highlight` and `svelte-highlight/load-language`), which fires from a grammar module's *dynamic import* failure, not a registry lookup.
+Both are exported from `svelte-highlight/engine` and are distinct from `LanguageLoadError` (exported from `svelte-highlight` and `svelte-highlight/load-language`), which fires for an unknown name or a grammar module's *dynamic import* failure, not a registry lookup.
 
 ### `illegal` is enforced only during auto-detection
 
