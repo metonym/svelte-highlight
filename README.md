@@ -2423,6 +2423,7 @@ For documents in the low thousands to tens of thousands of lines (roughly 2,000-
   import {
     createRegistry,
     registerAll,
+    scopeToCssClass,
     tokenLines,
   } from "svelte-highlight/engine";
   import typescript from "svelte-highlight/languages/typescript";
@@ -2438,10 +2439,7 @@ For documents in the low thousands to tens of thousands of lines (roughly 2,000-
   );
 
   function scopeClass(scope) {
-    return scope
-      .split(".")
-      .map((piece) => `hljs-${piece}`)
-      .join(" ");
+    return scopeToCssClass(scope, "hljs-");
   }
 </script>
 
