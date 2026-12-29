@@ -278,6 +278,7 @@ const branded = extendTheme(atomOneDark, {
 **`paletteToCss()`** emits any palette as a CSS string — for build-time/global CSS instead of the `HighlightStyle` component:
 
 ```js
+import { writeFileSync } from "node:fs";
 import { paletteToCss } from "svelte-highlight/theme";
 
 writeFileSync("public/midnight.css", paletteToCss(midnight));
@@ -289,6 +290,7 @@ writeFileSync("public/midnight.css", paletteToCss(midnight));
 
 ```js
 import { validatePalette } from "svelte-highlight/theme";
+import atomOneDark from "svelte-highlight/themes/atom-one-dark";
 
 const custom = {
   ...atomOneDark,
@@ -1507,7 +1509,7 @@ The example above imports a specific language as a static string, which lets the
 `loadLanguage` accepts a [supported language name](SUPPORTED_LANGUAGES.md), dynamically imports its grammar, and resolves with the language object. It rejects with a `LanguageLoadError` for an unrecognized name, so handle the `{:catch}` block (or `.catch`) when the name comes from untrusted input. `LanguageLoadError` is importable from `svelte-highlight` for an `instanceof` check:
 
 ```js
-import { LanguageLoadError } from "svelte-highlight";
+import { LanguageLoadError, loadLanguage } from "svelte-highlight";
 
 try {
   const grammar = await loadLanguage(name);
@@ -2006,7 +2008,12 @@ Use `ToolbarButton` for your own actions. It matches the built-in buttons. Give 
 
 ```svelte
 <script>
-  import { ToolbarButton } from "svelte-highlight";
+  import {
+    CodeToolbar,
+    CopyButton,
+    ToolbarButton,
+    WrapToggle,
+  } from "svelte-highlight";
 
   function download() {
     const url = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
@@ -3717,6 +3724,7 @@ import { TEXT, OPEN, CLOSE } from "svelte-highlight/engine";
 /** @type {import("svelte-highlight/engine").Renderer<MyOutput>} */
 const myRenderer = {
   render(events) {
+    const out = [];
     for (const ev of events) {
       if (ev.t === TEXT) {
         /* ev.v */
