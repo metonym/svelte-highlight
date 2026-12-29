@@ -1314,7 +1314,7 @@ See the [Languages page](SUPPORTED_LANGUAGES.md) for a list of supported languag
 <script>
   import { HighlightAuto } from "svelte-highlight";
 
-  let code = $derived(`.body { padding: 0; margin: 0; }`);
+  const code = `.body { padding: 0; margin: 0; }`;
 </script>
 
 <HighlightAuto {code} langtag />
