@@ -15,3 +15,7 @@ Builds the project for production.
 ### `bun preview`
 
 Preview the app locally. Run `bun run build` first.
+
+### `bun start`
+
+Runs the production build with Node. Run `bun run build` first.
