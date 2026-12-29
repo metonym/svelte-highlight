@@ -1,5 +1,5 @@
 <script>
-  import { PKG_HOMEPAGE, PKG_NAME, TS } from "@www/constants";
+  import { PKG_NAME, PKG_REPO, TS } from "@www/constants";
   import { Column, Grid, Link, Row } from "carbon-components-svelte";
 </script>
 
@@ -7,7 +7,7 @@
   <Grid padding>
     <Row>
       <Column xlg={2} lg={6}>
-        <Link class="mr-3" href={PKG_HOMEPAGE} target="_blank">GitHub</Link>
+        <Link class="mr-3" href={PKG_REPO} target="_blank">GitHub</Link>
         <Link
           class="mr-3"
           href="https://www.npmjs.com/package/{PKG_NAME}"
