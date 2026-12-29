@@ -1,7 +1,7 @@
 # svelte-highlight
 
 > Svelte components for syntax highlighting, backed by a zero-runtime-dependency
-> headless highlighting engine. 342 languages ship as build-time-converted JSON
+> headless highlighting engine. 380+ languages ship as build-time-converted JSON
 > IR (`src/languages/*.js`); no `highlight.js`, TextMate grammar, or tree-sitter
 > parser is bundled or imported at runtime.
 
