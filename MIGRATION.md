@@ -67,7 +67,7 @@ To pass an event on to a parent, take the callback as a prop. A bare `on:highlig
 | Component | Callback | Argument |
 | :-- | :-- | :-- |
 | `Highlight` | `onhighlight` | `{ highlighted, events }` |
-| `HighlightAuto` | `onhighlight` | `{ highlighted, events, language, secondBest }` |
+| `HighlightAuto`, `HighlightAutoSync` | `onhighlight` | `{ highlighted, events, language, secondBest }` |
 | `HighlightStream` | `onhighlight` | `{ highlighted }` |
 | | `ondone` | none |
 | | `onwindowchange` | `{ start, end, lineCount }` |
@@ -127,7 +127,7 @@ One name changed. `MarkdownStream`'s `text` slot is now `prose`, because `text` 
 
 | Component | Snippet | Argument |
 | :-- | :-- | :-- |
-| `Highlight`, `HighlightAuto` | `children` | `{ highlighted, events, langtag, wrap, languageName }` |
+| `Highlight`, `HighlightAuto`, `HighlightAutoSync` | `children` | `{ highlighted, events, langtag, wrap, languageName }` |
 | `HighlightStyle` | `children` | `{ scopeClass }` |
 | `CopyButton` | `children` | `{ copied, copying }` |
 | `WrapToggle` | `children` | `{ wrap }` |
