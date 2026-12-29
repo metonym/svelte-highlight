@@ -1,5 +1,17 @@
 # Contributing
 
+## Setup
+
+The repo needs the [Bun](https://bun.sh) version in `.bun-version`.
+
+```sh
+bun install
+bun run build:lib   # generates the grammars, styles and themes, which git doesn't hold
+bun dev             # the docs site, at http://localhost:4321 (set PORT to change it)
+```
+
+Before you push, run the tests for what you changed, then `bun fix:changed` and `bun run test:types`.
+
 ## Adding a custom language
 
 svelte-highlight ships two distinct ways to get a grammar highlighted, and it's easy to confuse them:
