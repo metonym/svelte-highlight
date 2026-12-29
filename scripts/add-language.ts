@@ -199,4 +199,6 @@ Next steps:
   4. Add >= 3 real-world snippets to www/preview/${name}-preview-snippets.ts.
   5. Run:
      bun run build:lib && bun test tests/languages.test.ts tests/languages-golden.test.ts tests/${name}-language.test.ts --update-snapshots && bun run test:types
+  6. Add the snippet to the conformance corpus: bun scripts/build-conformance.ts
+  7. Format and lint what you changed: bun fix:changed
 `);
