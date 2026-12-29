@@ -18,8 +18,8 @@ export function buildSealedChunkHtml(lines, startLine) {
 }
 
 /**
- * Appends in place and returns the same array (for Svelte's `x = x`
- * invalidation). Don't copy: that makes sealing O(c^2) over a stream.
+ * Appends in place and returns the same array. Don't copy: that makes
+ * sealing O(c^2) over a stream.
  * @param {string[]} chunks
  * @param {string} chunk
  * @returns {string[]}

@@ -1,8 +1,7 @@
 /**
  * HighlightStream's `done` pass: a full re-parse for multi-line lookahead
- * (heredocs, etc.) the streaming parse can't resolve. Memoized: the pass
- * re-runs whenever a parent re-passes the same `language` object, since
- * Svelte's legacy equality treats objects as always changed.
+ * (heredocs, etc.) the streaming parse can't resolve. Memoized: any later
+ * update to a finished stream, such as toggling the caret, runs it again.
  */
 
 /**
