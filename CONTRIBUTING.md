@@ -185,6 +185,12 @@ Svelte keeps `@import` and `url()` as written. With injected CSS, the browser re
 
 `tests/component-css-imports.test.ts` compiles every component and fails if its CSS has an `@import` or a relative `url()`.
 
+### Reduced motion
+
+A caret keeps blinking under `prefers-reduced-motion: reduce`. The blink is a cue, not decoration: it shows where output lands and that more is coming. This covers `HighlightStream`, `stream.css`, `Typewriter` and `DiffView`, so don't add an `animation: none` rule for a caret. `Typewriter`'s reveal also ignores the setting, and the README tells users how to check it themselves.
+
+Turn off everything else that moves, such as spinners and transitions.
+
 ## Benchmarks
 
 Suites live in `bench/*.bench.ts` and run on [ostia](https://github.com/metonym/ostia).
