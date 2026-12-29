@@ -2482,8 +2482,10 @@ Browser Cmd+F can't see rows a virtualized view (`HighlightVirtual`, `HighlightS
   /** @type {HTMLElement} */
   let root;
   let dispose = () => {};
+  let count = $state(0);
 
   function repaint() {
+    count = search.count();
     dispose();
     dispose = highlightMatches(root, search.matches(), {
       current: search.current()?.index,
@@ -2503,7 +2505,7 @@ Browser Cmd+F can't see rows a virtualized view (`HighlightVirtual`, `HighlightS
 </script>
 
 <input oninput={onInput} />
-<button onclick={next}>Next ({search.count()})</button>
+<button onclick={next}>Next ({count})</button>
 
 <div bind:this={root}>
   <HighlightVirtual
