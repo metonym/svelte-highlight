@@ -75,7 +75,7 @@
   .chunk {
     padding: 0.125rem 0.5rem;
     border-radius: 4px;
-    border: 1px solid var(--cds-ui-04, #8d8d8d);
+    border: 1px solid var(--cds-border-strong-01, #8d8d8d);
     opacity: 0.5;
     font-size: 0.75rem;
   }
