@@ -2243,7 +2243,7 @@ view.destroy();
 
   const splitter = createFenceSplitter();
   let segments = $state(splitter.segments());
-  let done = false;
+  let done = $state(false);
 
   // Wire this up to your streaming source (fetch, WebSocket, SSE, ...).
   async function stream() {
@@ -2268,7 +2268,7 @@ view.destroy();
       <HighlightStream
         language={grammar}
         code={segment.code}
-        done={!segment.open}
+        done={done || !segment.open}
       />
     {/await}
   {/if}
