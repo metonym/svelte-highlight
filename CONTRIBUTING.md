@@ -37,7 +37,7 @@ A bundled custom grammar touches 8 files across `scripts/`, `tests/`, and `www/`
 9. Add `<name>: "<Display Name> language preview",` to `LANGUAGE_PREVIEWS` in `www/routes.ts` (alphabetical; quote a name with a hyphen). This adds the `/preview-<name>` page. *Automated by the scaffold.*
 10. Add `<name>: () => import("./<name>-preview-snippets"),` to `SNIPPET_LOADERS` in `www/preview/snippet-loaders.ts` (alphabetical). The preview page loads only this grammar and these snippets. *Automated by the scaffold.*
 
-Steps 1/2/6/8/9/10 are stubbed out by the scaffold script (some as working code — 2, 9, 10 — some as `// TODO` placeholders you fill in — 1, 6, 8). Steps 3, 4, 5, and 7 either need hand-authored content or are commands you run yourself.
+The scaffold script finishes steps 2, 4, 9 and 10, and writes `// TODO` placeholders for you to fill in for steps 1, 3, 6 and 8. Steps 5 and 7 are commands you run yourself.
 
 Split the work into two commits, matching how every language pair in this repo's history has landed: a `feat(languages): …` commit covering steps 1-7 (grammar, registration, differential snippet, count bump, build output, language test, updated snapshots), and a `docs(languages): …` commit covering steps 8-10 (preview snippets, preview route, `snippet-loaders.ts` entry).
 
@@ -111,7 +111,7 @@ Note that custom grammars which embed an hljs built-in (`astro`, `svelte`, `vue`
 bun scripts/add-language.ts <name> "<Display Name>"
 ```
 
-`<name>` must be lowercase `[a-z][a-z0-9-]*` and must not already exist. The script writes the 4 new files (grammar stub, language test stub, preview-snippets stub, preview page) and edits the 5 existing ones (`build-languages.ts`, `differential-corpus.ts`, `languages.test.ts`, `snippet-loaders.ts`, `Header.svelte`) described above, then prints a summary and the exact follow-up commands to run once you've filled in the grammar.
+`<name>` must be lowercase `[a-z][a-z0-9-]*` and must not already exist. The script writes the 3 new files (grammar stub, language test stub, preview-snippets stub) and edits the 5 existing ones (`build-languages.ts`, `differential-corpus.ts`, `languages.test.ts`, `routes.ts`, `snippet-loaders.ts`) described above, then prints a summary and the exact follow-up commands to run once you've filled in the grammar.
 
 ### Choosing a language to add
 
