@@ -10,35 +10,35 @@ export type LangtagProps = {
    * props. Opts out of the `svelte-highlight/static` transform.
    * @default false
    */
-  langtag?: boolean;
+  langtag?: boolean | undefined;
 
   /** Langtag top offset. @default 0 */
-  "--langtag-top"?: string | number;
+  "--langtag-top"?: string | number | undefined;
 
   /** Langtag right offset. @default 0 */
-  "--langtag-right"?: string | number;
+  "--langtag-right"?: string | number | undefined;
 
   /** Langtag background. @default "inherit" */
-  "--langtag-background"?: string;
+  "--langtag-background"?: string | undefined;
 
   /** Langtag text color. @default "inherit" */
-  "--langtag-color"?: string;
+  "--langtag-color"?: string | undefined;
 
   /** Langtag border radius. @default 0 */
-  "--langtag-border-radius"?: string;
+  "--langtag-border-radius"?: string | undefined;
 
   /** Langtag padding. @default "1em" */
-  "--langtag-padding"?: string;
+  "--langtag-padding"?: string | undefined;
 
   /** Langtag font size. @default "inherit" */
-  "--langtag-font-size"?: string;
+  "--langtag-font-size"?: string | undefined;
 
   /**
    * Wrap long lines instead of scrolling. Only affects the default slot;
    * incompatible with `HighlightVirtual` and `HighlightStream`'s `virtualize`.
    * @default false
    */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
 };
 
 export type CodeRegionProps = {
@@ -48,7 +48,7 @@ export type CodeRegionProps = {
    * `CodeWindow`, the window's `title` or `label` is the default.
    * @default "Code"
    */
-  label?: string;
+  label?: string | undefined;
 };
 
 export type HighlightProps = HTMLAttributes<HTMLPreElement> &
@@ -81,7 +81,7 @@ export type HighlightProps = HTMLAttributes<HTMLPreElement> &
      * dropped too.
      * @default "dom"
      */
-    engine?: "dom" | "css-highlights";
+    engine?: "dom" | "css-highlights" | undefined;
 
     /**
      * Theme for the `"css-highlights"` engine's `::highlight()` rules:
@@ -93,7 +93,7 @@ export type HighlightProps = HTMLAttributes<HTMLPreElement> &
      * @example
      * import github from "svelte-highlight/styles/github";
      */
-    theme?: string | ThemePalette;
+    theme?: string | ThemePalette | undefined;
   };
 
 export type HighlightEvents = {

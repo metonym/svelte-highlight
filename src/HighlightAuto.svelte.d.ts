@@ -14,7 +14,7 @@ export type HighlightAutoProps = HTMLAttributes<HTMLPreElement> &
      * Candidate languages for auto-detection (improves speed and accuracy).
      * @example ["javascript", "typescript"]
      */
-    languageNames?: (LanguageName | (string & {}))[];
+    languageNames?: (LanguageName | (string & {}))[] | undefined;
   };
 
 export type HighlightAutoEvents = {

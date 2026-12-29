@@ -9,14 +9,14 @@ export type WrapToggleProps = Omit<
    * Whether wrapping is enabled. Bindable.
    * @default false
    */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
 
   /**
    * `aria-label` and `title`. The default slot shows a wrap icon. The
    * label stays the same when pressed; `aria-pressed` carries the state.
    * @default "Wrap"
    */
-  text?: string;
+  text?: string | undefined;
 
   /* Style it with the `--toolbar-button-*` variables of `ToolbarButton`. */
 };

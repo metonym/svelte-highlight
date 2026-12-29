@@ -7,17 +7,17 @@ import type { LanguageType } from "./languages";
 
 export type HighlightDiffProps = HTMLAttributes<HTMLDivElement> & {
   /** Original text. @default "" */
-  before?: string;
+  before?: string | undefined;
 
   /** New text. With `streaming`, it may still be growing. @default "" */
-  after?: string;
+  after?: string | undefined;
 
   /**
    * A parsed file patch (from `parsePatch`) to show instead of
    * `before`/`after`. Lines outside its hunks show as folds that can't expand.
    * @default null
    */
-  patch?: FilePatch | null;
+  patch?: FilePatch | null | undefined;
 
   /**
    * highlight.js language module.
@@ -27,53 +27,53 @@ export type HighlightDiffProps = HTMLAttributes<HTMLDivElement> & {
   language: LanguageType<string>;
 
   /** Supports `bind:view` (the v key toggles it). @default "unified" */
-  view?: "unified" | "split";
+  view?: "unified" | "split" | undefined;
 
   /** Unchanged lines kept around each change. @default 3 */
-  context?: number;
+  context?: number | undefined;
 
   /** Highlight changed words inside paired lines. @default true */
-  wordDiff?: boolean;
+  wordDiff?: boolean | undefined;
 
   /** Treat lines that differ only in whitespace as unchanged. @default false */
-  ignoreWhitespace?: boolean;
+  ignoreWhitespace?: boolean | undefined;
 
   /** Show moved blocks as moves instead of delete + add. @default true */
-  detectMoves?: boolean;
+  detectMoves?: boolean | undefined;
 
   /**
    * `after` is still streaming in: the part of `before` it hasn't reached
    * shows as pending, and rows behind the last long unchanged run freeze.
    * @default false
    */
-  streaming?: boolean;
+  streaming?: boolean | undefined;
 
   /** While streaming, keep the newest row in view. @default true */
-  follow?: boolean;
+  follow?: boolean | undefined;
 
   /** Show accept/reject buttons on each change. @default false */
-  review?: boolean;
+  review?: boolean | undefined;
 
   /** Wrap long lines instead of scrolling sideways. @default false */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
 
   /** Notes shown below their lines. @default [] */
-  annotations?: Annotation[];
+  annotations?: Annotation[] | undefined;
 
   /** @default "default" */
-  palette?: "default" | "colorblind";
+  palette?: "default" | "colorblind" | undefined;
 
   /** Show the change overview strip. @default true */
-  minimap?: boolean;
+  minimap?: boolean | undefined;
 
   /** Render only the rows in view; `"auto"` virtualizes past 500 rows. @default "auto" */
-  virtualize?: "auto" | boolean;
+  virtualize?: "auto" | boolean | undefined;
 
   /** Extra rows rendered above and below the viewport. @default 10 */
-  overscan?: number;
+  overscan?: number | undefined;
 
   /** Spaces per tab. @default 4 */
-  tabSize?: number;
+  tabSize?: number | undefined;
 };
 
 export type HighlightDiffEvents = {
@@ -98,5 +98,8 @@ export default class HighlightDiff extends SvelteComponentTyped<
   decideAll(decision: "accepted" | "rejected"): void;
   /** The text with rejected changes reverted. */
   getResult(): string;
-  getPatch(paths?: { oldPath?: string; newPath?: string }): string;
+  getPatch(paths?: {
+    oldPath?: string | undefined;
+    newPath?: string | undefined;
+  }): string;
 }

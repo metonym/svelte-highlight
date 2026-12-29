@@ -11,16 +11,16 @@ export type HighlightStyleProps = HTMLAttributes<HTMLDivElement> & {
    * @example
    * import atomOneDark from "svelte-highlight/themes/atom-one-dark";
    */
-  theme?: string | ThemePalette;
+  theme?: string | ThemePalette | undefined;
 
   /**
    * Light theme; with `dark`, takes precedence over `theme`. Must be the same
    * type as `dark`.
    */
-  light?: string | ThemePalette;
+  light?: string | ThemePalette | undefined;
 
   /** Dark theme; pair with `light`. */
-  dark?: string | ThemePalette;
+  dark?: string | ThemePalette | undefined;
 
   /**
    * How to switch between `light` and `dark`: `"auto"` follows
@@ -29,16 +29,16 @@ export type HighlightStyleProps = HTMLAttributes<HTMLDivElement> & {
    * with palettes, set `color-scheme` on that selector yourself).
    * @default "auto"
    */
-  mode?: "auto" | "light" | "dark" | (string & {});
+  mode?: "auto" | "light" | "dark" | (string & {}) | undefined;
 
   /**
    * Wrapper class the scoped selectors target. Empty means auto.
    * @default hash of `theme`
    */
-  scopeClass?: string;
+  scopeClass?: string | undefined;
 
   /** CSP nonce for the injected `<style>` tag (unused by a single palette). */
-  nonce?: string;
+  nonce?: string | undefined;
 };
 
 export type HighlightStyleSlots = {

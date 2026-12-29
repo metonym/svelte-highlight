@@ -9,57 +9,59 @@ export type MarkdownStreamProps = HTMLAttributes<HTMLDivElement> & {
    * (e.g. a regenerated reply) replaces it.
    * @default ""
    */
-  text?: string;
+  text?: string | undefined;
 
   /**
    * Stream finished; a trailing unclosed fence is treated as closed.
    * @default false
    */
-  done?: boolean;
+  done?: boolean | undefined;
 
   /**
    * Resolves a fence's language, cached per name. Plaintext is used while
    * loading and when it returns `undefined` or rejects.
    * @default resolves via `loadLanguage`, falling back to plaintext
    */
-  resolveLanguage?: (
-    lang: string | undefined,
-    segment: FenceSegment,
-  ) =>
-    | LanguageType<string>
-    | Promise<LanguageType<string> | undefined>
+  resolveLanguage?:
+    | ((
+        lang: string | undefined,
+        segment: FenceSegment,
+      ) =>
+        | LanguageType<string>
+        | Promise<LanguageType<string> | undefined>
+        | undefined)
     | undefined;
 
   /**
    * Show a blinking caret in the open fence while streaming.
    * @default true
    */
-  caret?: boolean;
+  caret?: boolean | undefined;
 
   /**
    * Keep streaming fences scrolled to the bottom unless the user scrolls away.
    * @default true
    */
-  autoScroll?: boolean;
+  autoScroll?: boolean | undefined;
 
   /**
    * Screen-reader announcement (once, by the last fence) when `done`
    * becomes `true`. `""` disables it.
    * @default "Code finished streaming"
    */
-  doneText?: string;
+  doneText?: string | undefined;
 
   /**
    * Space between prose and fence segments.
    * @default "1em"
    */
-  "--md-gap"?: string;
+  "--md-gap"?: string | undefined;
 
   /**
    * `white-space` of the default prose block.
    * @default "pre-wrap"
    */
-  "--md-text-white-space"?: string;
+  "--md-text-white-space"?: string | undefined;
 };
 
 export type MarkdownStreamEvents = {

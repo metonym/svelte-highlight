@@ -15,7 +15,7 @@ export type HighlightAutoLazyProps = HTMLAttributes<HTMLPreElement> &
      * loads each named grammar on demand. Use canonical names.
      * @example ["javascript", "typescript"]
      */
-    languageNames?: (LanguageName | (string & {}))[];
+    languageNames?: (LanguageName | (string & {}))[] | undefined;
   };
 
 export type HighlightAutoLazyEvents = {

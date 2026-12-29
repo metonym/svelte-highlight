@@ -5,7 +5,7 @@ import type { ThemePalette } from "./theme.d.ts";
 
 export type HighlightEditableProps = HTMLAttributes<HTMLPreElement> & {
   /** Editable code (`bind:code`). */
-  code?: string;
+  code?: string | undefined;
 
   /**
    * Language module from `svelte-highlight/languages/*`.
@@ -18,19 +18,19 @@ export type HighlightEditableProps = HTMLAttributes<HTMLPreElement> & {
    * Number of spaces inserted by the Tab key.
    * @default 2
    */
-  tabSize?: number;
+  tabSize?: number | undefined;
 
   /**
    * Maximum number of undo snapshots retained.
    * @default 200
    */
-  historyLimit?: number;
+  historyLimit?: number | undefined;
 
   /**
    * Blocks edits while keeping highlighting, caret, and selection active.
    * @default false
    */
-  readonly?: boolean;
+  readonly?: boolean | undefined;
 
   /**
    * Rendering engine. `"css-highlights"` (experimental) paints tokens via
@@ -40,7 +40,7 @@ export type HighlightEditableProps = HTMLAttributes<HTMLPreElement> & {
    * `font-weight` and `font-style`, so bold and italic are dropped.
    * @default "dom"
    */
-  engine?: "dom" | "css-highlights";
+  engine?: "dom" | "css-highlights" | undefined;
 
   /**
    * Theme CSS (`svelte-highlight/styles/<theme>`) or `ThemePalette`
@@ -52,32 +52,32 @@ export type HighlightEditableProps = HTMLAttributes<HTMLPreElement> & {
    * @example
    * import atomOneDark from "svelte-highlight/themes/atom-one-dark";
    */
-  theme?: string | ThemePalette;
+  theme?: string | ThemePalette | undefined;
 
   /**
    * Accessible name of the editor (`aria-label`). The editor has
    * `role="textbox"`, so name it for what it edits.
    * @default "Code editor"
    */
-  label?: string;
+  label?: string | undefined;
 
   /**
    * Color of the focus outline.
    * @default "#4589ff"
    */
-  "--outline-color"?: string;
+  "--outline-color"?: string | undefined;
 
   /**
    * Width of the focus outline.
    * @default "2px"
    */
-  "--outline-width"?: string | number;
+  "--outline-width"?: string | number | undefined;
 
   /**
    * Offset of the focus outline.
    * @default "-2px"
    */
-  "--outline-offset"?: string | number;
+  "--outline-offset"?: string | number | undefined;
 };
 
 export type HighlightEditableEvents = {
