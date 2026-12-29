@@ -73,7 +73,7 @@ export const CLOSE: 2;
 
 export function escapeHtml(value: string): string;
 
-/** Scope name to CSS classes, e.g. `"title.class_"` -> `"hljs-title class_"`. */
+/** Scope name to CSS classes, e.g. `"title.class"` -> `"hljs-title class_"`. */
 export function scopeToCssClass(name: string, prefix: string): string;
 
 export interface TokenRange {
