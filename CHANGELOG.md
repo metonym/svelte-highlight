@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.28.4](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.4) - 2026-12-28
+
+**Fixes**
+
+- `svelte-highlight/dom` loads on Safari before 16.4, which rejects lookbehind in a regex ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+- `applyReview`, `toUnifiedPatch` and `applyEdits` take files over 125,000 lines, which threw a `RangeError` in Chrome and Node ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+- the worker highlighter loads a grammar again after a failed load, which left that language broken until the page reloaded ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+- the `Typewriter` and `DiffView` carets keep blinking under `prefers-reduced-motion`, as `HighlightStream`'s does ([#720](https://github.com/metonym/svelte-highlight/pull/720))
+
 ## [7.28.3](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.3) - 2026-12-27
 
 **Fixes**
