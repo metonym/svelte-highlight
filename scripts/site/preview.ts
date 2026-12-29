@@ -7,6 +7,11 @@ const BUILD = path.resolve(import.meta.dirname, "../../build");
 const isFile = (file: string) =>
   fs.statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
 
+if (!isFile(path.join(BUILD, "index.html"))) {
+  console.error("No site in build/. Run `bun run build` first.");
+  process.exit(1);
+}
+
 const server = Bun.serve({
   port: Number(process.env.PORT ?? 4321),
   fetch(request) {
