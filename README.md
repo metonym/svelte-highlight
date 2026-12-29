@@ -1005,7 +1005,7 @@ Pass a `copy` function to override the default copy behavior. It receives the `c
 <CopyButton {code} {copy} />
 ```
 
-`oncopy` is called on success, and `onerror` if the copy behavior throws.
+`oncopy` is called on success, and `onerror` if `transform` or `copy` throws or rejects.
 
 ```svelte
 <CopyButton
@@ -3046,7 +3046,7 @@ Other attributes are forwarded to the top-level `button` element. A visually-hid
 #### Callbacks
 
 - **oncopy**: called after a successful copy, with `{ code }` -- the `transform`-applied string, not the original `code` prop
-- **onerror**: called if the copy behavior throws, with `{ error }`
+- **onerror**: called if `transform` or `copy` throws or rejects, with `{ error }`
 
 Other handlers, such as `onmouseenter` to prefetch an async copy on hover, go to the `button`.
 
