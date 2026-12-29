@@ -44,7 +44,10 @@ export type DiffFileListProps = Omit<
   wrap?: boolean;
   /** @default false */
   review?: boolean;
-  /** @default "default" */
+  /**
+   * `"colorblind"` uses blue and orange instead of green and red.
+   * @default "default"
+   */
   palette?: "default" | "colorblind";
 
   /**

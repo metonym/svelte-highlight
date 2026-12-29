@@ -39,7 +39,10 @@ export type DiffViewProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
    */
   wrap?: boolean;
 
-  /** @default "default" */
+  /**
+   * `"colorblind"` uses blue and orange instead of green and red.
+   * @default "default"
+   */
   palette?: "default" | "colorblind";
 
   /**

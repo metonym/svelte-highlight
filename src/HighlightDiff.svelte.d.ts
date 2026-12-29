@@ -63,7 +63,10 @@ export type HighlightDiffProps = Omit<
   /** Notes shown below their lines. @default [] */
   annotations?: Annotation[];
 
-  /** @default "default" */
+  /**
+   * `"colorblind"` uses blue and orange instead of green and red.
+   * @default "default"
+   */
   palette?: "default" | "colorblind";
 
   /** Show the change overview strip. @default true */
