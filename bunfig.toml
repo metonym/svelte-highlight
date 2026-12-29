@@ -82,6 +82,16 @@ files = ["src/**", "tests/**"]
   { selector = ":function Literal[regex]:not([regex.flags=/[gy]/])", message = "Hoist the regular expression to the top level so it compiles once." },
 ]
 
+# An app with `exactOptionalPropertyTypes` can then pass a value that may be
+# undefined to an optional prop.
+[[lint.overrides]]
+files = ["src/*.svelte.d.ts"]
+[lint.overrides.rules]
+"no-restricted-syntax" = [
+  "error",
+  { selector = "TSPropertySignature[optional=true]:not(:has(TSUnionType > TSUndefinedKeyword))", message = "Add `| undefined` to the optional member." },
+]
+
 # Tests build regexes and namespaces inline, and use `forEach`.
 [[lint.overrides]]
 files = ["**/*.test.ts"]

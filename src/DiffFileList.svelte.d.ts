@@ -6,16 +6,16 @@ import type { LanguageType } from "./languages";
 /** One file in a `DiffFileList`: a parsed patch, or two texts. */
 export interface DiffFile {
   /** Stable identity across updates. @default index + paths */
-  key?: string;
+  key?: string | undefined;
   path: string;
-  oldPath?: string;
-  status?: "modified" | "added" | "deleted" | "renamed" | "binary";
+  oldPath?: string | undefined;
+  status?: "modified" | "added" | "deleted" | "renamed" | "binary" | undefined;
   /** A file from `parsePatch`. Takes precedence over `before`/`after`. */
-  patch?: FilePatch;
-  before?: string;
-  after?: string;
+  patch?: FilePatch | undefined;
+  before?: string | undefined;
+  after?: string | undefined;
   /** Skips `languageFor` for this file. */
-  language?: LanguageType<string>;
+  language?: LanguageType<string> | undefined;
 }
 
 export interface DiffFileHeaderProps {
@@ -33,39 +33,41 @@ export type DiffFileListProps = Omit<
 > & {
   files: DiffFile[];
   /** @default "unified" */
-  view?: "unified" | "split";
+  view?: "unified" | "split" | undefined;
   /** @default 3 */
-  context?: number;
+  context?: number | undefined;
   /** @default true */
-  wordDiff?: boolean;
+  wordDiff?: boolean | undefined;
   /** @default false */
-  ignoreWhitespace?: boolean;
+  ignoreWhitespace?: boolean | undefined;
   /** @default false */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
   /** @default false */
-  review?: boolean;
+  review?: boolean | undefined;
   /**
    * `"colorblind"` uses blue and orange instead of green and red.
    * @default "default"
    */
-  palette?: "default" | "colorblind";
+  palette?: "default" | "colorblind" | undefined;
 
   /**
    * Tallest a file's diff grows before it scrolls on its own, in pixels.
    * `null` shows every file in full.
    * @default 640
    */
-  maxHeight?: number | null;
+  maxHeight?: number | null | undefined;
 
   /**
    * Picks a language for a path. The default loads one by file extension
    * (see `languageNameForPath`) the first time the file mounts.
    */
-  languageFor?: (
-    path: string,
-  ) =>
-    | LanguageType<string>
-    | Promise<LanguageType<string> | undefined>
+  languageFor?:
+    | ((
+        path: string,
+      ) =>
+        | LanguageType<string>
+        | Promise<LanguageType<string> | undefined>
+        | undefined)
     | undefined;
 
   /**
@@ -74,16 +76,16 @@ export type DiffFileListProps = Omit<
    * file up front, for printing or browser find on short lists.
    * @default "windowed"
    */
-  windowing?: "windowed" | "lazy" | "none";
+  windowing?: "windowed" | "lazy" | "none" | undefined;
 
   /** How far outside the viewport a file mounts. @default "1500px 0px" */
-  rootMargin?: string;
+  rootMargin?: string | undefined;
 
   /** The scrolling element, if the list isn't in the page's scroll. @default null */
-  root?: Element | null;
+  root?: Element | null | undefined;
 
   /** Collapse a file by clicking its header. @default true */
-  collapsible?: boolean;
+  collapsible?: boolean | undefined;
 
   /** Replaces a file's header. */
   header?: Snippet<[props: DiffFileHeaderProps]> | undefined;

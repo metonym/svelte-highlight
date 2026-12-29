@@ -12,16 +12,16 @@ export type CopyButtonProps = Omit<
    * Copy handler.
    * @default (code) => navigator.clipboard.writeText(code)
    */
-  copy?: (code: string) => void | Promise<void>;
+  copy?: ((code: string) => void | Promise<void>) | undefined;
 
   /**
    * Transform `code` before `copy`; `oncopy` gets the result.
    * @default (code) => code
    */
-  transform?: (code: string) => string;
+  transform?: ((code: string) => string) | undefined;
 
   /** How long the "copied" state lasts (ms). @default 2000 */
-  timeout?: number;
+  timeout?: number | undefined;
 
   /** Button `aria-label`. @default "Copy" */
   label?: string | undefined;
@@ -30,10 +30,10 @@ export type CopyButtonProps = Omit<
    * Button `aria-label` while copied. Also announced to screen readers.
    * @default "Copied!"
    */
-  copiedText?: string;
+  copiedText?: string | undefined;
 
   /** Announced to screen readers when the copy fails. @default "Copy failed" */
-  errorText?: string;
+  errorText?: string | undefined;
 
   /**
    * Overlay the container (`true`) or sit in normal flow (`false`).
@@ -69,34 +69,34 @@ export type CopyButtonProps = Omit<
     | undefined;
 
   /** Top offset. @default "0.5em" */
-  "--copy-top"?: string;
+  "--copy-top"?: string | undefined;
 
   /** Right offset. @default "0.5em" */
-  "--copy-right"?: string;
+  "--copy-right"?: string | undefined;
 
   /** Button size. @default "2em" */
-  "--copy-size"?: string;
+  "--copy-size"?: string | undefined;
 
   /** Button padding. @default "0.5em" */
-  "--copy-padding"?: string;
+  "--copy-padding"?: string | undefined;
 
   /** Button background. @default "inherit" */
-  "--copy-background"?: string;
+  "--copy-background"?: string | undefined;
 
   /** Button background on hover inside `CodeToolbar`. @default "color-mix(in srgb, currentColor 12%, transparent)" */
-  "--copy-hover-background"?: string;
+  "--copy-hover-background"?: string | undefined;
 
   /** Button color. @default "inherit" */
-  "--copy-color"?: string;
+  "--copy-color"?: string | undefined;
 
   /** Button border radius. @default "4px" */
-  "--copy-border-radius"?: string;
+  "--copy-border-radius"?: string | undefined;
 
   /** Button border. @default "none" */
-  "--copy-border"?: string;
+  "--copy-border"?: string | undefined;
 
   /** Button z-index. @default 2 */
-  "--copy-z-index"?: string | number;
+  "--copy-z-index"?: string | number | undefined;
 };
 
 declare const CopyButton: Component<CopyButtonProps>;

@@ -27,16 +27,16 @@ export interface HighlightTokensProps {
    * (`svelte-highlight/themes/*`). Without it, tokens carry only `text`
    * and `scopes`.
    */
-  theme?: string | ThemePalette;
+  theme?: string | ThemePalette | undefined;
 
   /** Text color for themes that leave text uncolored. */
-  color?: string;
+  color?: string | undefined;
 
   /** Renders one line of tokens. Used when `children` is not set. */
-  line?: Snippet<[tokens: StyledToken[], index: number]>;
+  line?: Snippet<[tokens: StyledToken[], index: number]> | undefined;
 
   /** Renders the whole block. Takes precedence over `line`. */
-  children?: Snippet<[block: HighlightTokensBlock]>;
+  children?: Snippet<[block: HighlightTokensBlock]> | undefined;
 }
 
 /**

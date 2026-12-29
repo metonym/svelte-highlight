@@ -19,7 +19,7 @@ export type HighlightStreamProps = Omit<
    * Growing code buffer; chunks may split mid-token or mid-line.
    * @default ""
    */
-  code?: string;
+  code?: string | undefined;
 
   /**
    * Language module.
@@ -33,44 +33,44 @@ export type HighlightStreamProps = Omit<
    * Stream finished: hides the caret and performs one final full highlight.
    * @default false
    */
-  done?: boolean;
+  done?: boolean | undefined;
 
   /**
    * Show a blinking caret at the end of output while `!done`.
    * @default true
    */
-  caret?: boolean;
+  caret?: boolean | undefined;
 
   /**
    * Stick to the bottom while streaming, unless the user scrolls away.
    * @default false
    */
-  autoScroll?: boolean;
+  autoScroll?: boolean | undefined;
 
   /**
    * Render only the lines in the viewport (plus `overscan`). Output stays the
    * streaming parse even once `done`, and `onhighlight` is not called.
    * @default false
    */
-  virtualize?: boolean;
+  virtualize?: boolean | undefined;
 
   /**
    * Extra lines rendered above and below the viewport when `virtualize` is set.
    * @default 12
    */
-  overscan?: number;
+  overscan?: number | undefined;
 
   /**
    * Lines between engine checkpoints when `virtualize` is set.
    * @default 100
    */
-  checkpointInterval?: number;
+  checkpointInterval?: number | undefined;
 
   /**
    * Announced by a polite live region once `done`. Set to `""` to disable.
    * @default "Code finished streaming"
    */
-  doneText?: string;
+  doneText?: string | undefined;
 
   /**
    * Accessible name of the scrollable code region. The region is
@@ -93,31 +93,31 @@ export type HighlightStreamProps = Omit<
    * Width of the blinking caret.
    * @default "0.6em"
    */
-  "--caret-width"?: string;
+  "--caret-width"?: string | undefined;
 
   /**
    * Height of the blinking caret.
    * @default "1.1em"
    */
-  "--caret-height"?: string;
+  "--caret-height"?: string | undefined;
 
   /**
    * Gap before the caret.
    * @default "1px"
    */
-  "--caret-gap"?: string;
+  "--caret-gap"?: string | undefined;
 
   /**
    * Color of the blinking caret.
    * @default "currentColor"
    */
-  "--caret-color"?: string;
+  "--caret-color"?: string | undefined;
 
   /**
    * Duration of one caret blink cycle.
    * @default "1s"
    */
-  "--caret-blink"?: string;
+  "--caret-blink"?: string | undefined;
 };
 
 declare const HighlightStream: Component<
