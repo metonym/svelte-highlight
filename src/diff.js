@@ -1095,10 +1095,8 @@ export function toUnifiedPatch(
       b1 = block.bEnd;
       end = j + 1;
     }
-    lines.push(
-      `@@ -${hunkRange(a0, a1 - a0)} +${hunkRange(b0, b1 - b0)} @@`,
-      ...body,
-    );
+    lines.push(`@@ -${hunkRange(a0, a1 - a0)} +${hunkRange(b0, b1 - b0)} @@`);
+    for (const line of body) lines.push(line);
     i = Math.max(end, i + 1);
   }
   return `${lines.join("\n")}\n`;
