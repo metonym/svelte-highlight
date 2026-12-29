@@ -94,7 +94,9 @@ export interface DiffController {
 
   /** The change last navigated to or decided, or -1. */
   current(): number;
+  /** Wraps around. `undefined` when there are no changes. */
   nextChange(): DiffEvents["navigate"] | undefined;
+  /** Wraps around. `undefined` when there are no changes. */
   prevChange(): DiffEvents["navigate"] | undefined;
   /** Asks views to scroll a row into view. */
   reveal(row: number, align?: "start" | "center" | "third"): void;
@@ -107,6 +109,7 @@ export interface DiffController {
   collapseAll(): void;
 
   decisions(): Map<number, "accepted" | "rejected">;
+  /** `undefined` clears the decision. */
   decide(change: number, decision: "accepted" | "rejected" | undefined): void;
   decideAll(decision: "accepted" | "rejected"): void;
   /** The text with rejected changes reverted. */
