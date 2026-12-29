@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>svelte-highlight without a bundler</title>
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/svelte-highlight/styles/github.css"
+      href="https://cdn.jsdelivr.net/npm/svelte-highlight@8/styles/github.css"
     />
     <!--
       Maps the package to its published files, so imports read the same as
@@ -15,7 +16,7 @@
     <script type="importmap">
       {
         "imports": {
-          "svelte-highlight/": "https://cdn.jsdelivr.net/npm/svelte-highlight/"
+          "svelte-highlight/": "https://cdn.jsdelivr.net/npm/svelte-highlight@8/"
         }
       }
     </script>
