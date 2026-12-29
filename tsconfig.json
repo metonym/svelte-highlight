@@ -27,7 +27,6 @@
     "types": ["node", "bun", "jest"],
     "paths": {
       "@www/*": ["./www/*"],
-      "@layouts/*": ["./www/layouts/*"],
       "@components/*": ["./www/components/*"],
       "svelte-highlight": ["./src"],
       "svelte-highlight/*": ["./src/*"]
