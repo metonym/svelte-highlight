@@ -2963,6 +2963,10 @@ See [examples/terminal](examples/terminal) for a complete terminal renderer that
 
 Other attributes are forwarded to the top-level `pre` element. `label` names the focusable code region (see [Accessibility](#accessibility)).
 
+#### Methods
+
+Use `bind:this`, then call `resolvedEngine()`. It returns the engine on screen, `"dom"` or `"css-highlights"`.
+
 #### Callbacks
 
 - **onhighlight**: called after `code` is highlighted, once per change (not on unrelated re-renders), including when the result is empty (empty `code`)
@@ -3289,7 +3293,7 @@ Other attributes are forwarded to the top-level `pre` element. The editor is a `
 
 #### Methods
 
-Use `bind:this`, then call `undo()`, `redo()`, `focus()`, `selectAll()`, `insert(text)`, `indent()`, `outdent()`, `setCode(value)`, `clear()`, `canUndo()`, or `canRedo()`.
+Use `bind:this`, then call `undo()`, `redo()`, `focus()`, `selectAll()`, `insert(text)`, `indent()`, `outdent()`, `setCode(value)`, `clear()`, `canUndo()`, `canRedo()`, or `resolvedEngine()`.
 
 #### Callbacks
 
