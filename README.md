@@ -65,7 +65,7 @@ Don't combine `wrap` with `HighlightStream`'s `virtualize` mode or `HighlightVir
 
 ### Accessibility
 
-A long line makes the code block scroll. Keyboard users can only scroll what they can focus, so each code block is a focusable region (`tabindex="0"`, `role="region"`). Use `label` to give the region a name. It defaults to `"Code"`. A focused region shows the browser's focus ring, drawn just inside its edge so a scrolling parent can't clip it.
+A long line makes the code block scroll. Keyboard users can only scroll what they can focus, so each code block is a focusable region (`tabindex="0"`, `role="region"`). Use `label` to give the region a name. It defaults to `"Code"` (`"Code with line numbers"` for `LineNumbers`, `"Terminal output"` for `AnsiOutput`). A focused region shows the browser's focus ring, drawn just inside its edge so a scrolling parent can't clip it.
 
 ```svelte
 <Highlight language={typescript} {code} label="Add function" />
