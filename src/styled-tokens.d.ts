@@ -61,7 +61,7 @@ export function createTokenStyler(
   options?: TokenStylerOptions,
 ): TokenStyler;
 
-/** One-off `createTokenStyler(theme, options).lines(events)`. */
+/** One-off `createTokenStyler`: the styled lines, and the block's colors. */
 export function styleTokens(
   events: ScopeEvent[],
   theme: string | ThemePalette,
