@@ -1,4 +1,4 @@
-// @depends-on src/Highlight.svelte src/HighlightAuto.svelte src/HighlightSvelte.svelte
+// @depends-on src/Highlight.svelte src/HighlightAuto.svelte src/HighlightSvelte.svelte src/AnsiOutput.svelte src/HighlightEditable.svelte src/HighlightStream.svelte src/MarkdownStream.svelte
 import path from "node:path";
 import { render } from "svelte/server";
 import typescript from "../src/languages/typescript.js";
@@ -53,5 +53,22 @@ describe("non-string code does not crash hljs during SSR", () => {
         props: { code: 42 },
       }),
     ).not.toThrow();
+  });
+
+  it.each([
+    "AnsiOutput",
+    "HighlightEditable",
+    "HighlightStream",
+    "MarkdownStream",
+  ])("%s renders null, undefined and a number", async (name) => {
+    const { default: component } = await import(
+      path.join(srcDir, `${name}.svelte`)
+    );
+    for (const code of [null, undefined, 42]) {
+      const { body } = render(component, {
+        props: { language: typescript, code, text: code },
+      });
+      expect(body.replace(/<[^>]*>/g, "").includes("42")).toBe(code === 42);
+    }
   });
 });

@@ -124,13 +124,14 @@
   }
 
   $: {
-    if (text !== previousText) {
-      if (text.startsWith(previousText)) {
-        splitter.append(text.slice(previousText.length));
+    const source = String(text ?? "");
+    if (source !== previousText) {
+      if (source.startsWith(previousText)) {
+        splitter.append(source.slice(previousText.length));
       } else {
-        splitter.set(text);
+        splitter.set(source);
       }
-      previousText = text;
+      previousText = source;
       segments = splitter.segments();
     }
   }

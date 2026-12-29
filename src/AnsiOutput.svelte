@@ -30,7 +30,7 @@
 
   const output = createAnsiOutput();
   // Same array each time; legacy-mode reactivity still treats it as changed.
-  $: segments = output.update(text, autoContrast);
+  $: segments = output.update(String(text ?? ""), autoContrast);
 </script>
 
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->

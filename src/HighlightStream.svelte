@@ -132,9 +132,10 @@
 
   function renderBeforeMount() {
     if (!serverHighlighter) return;
+    const source = String(code ?? "");
     const state = done
-      ? serverHighlighter.finish(code, language)
-      : serverHighlighter.update(code, language);
+      ? serverHighlighter.finish(source, language)
+      : serverHighlighter.update(source, language);
     highlighted = state.highlighted;
     dispatch("highlight", { highlighted });
   }
@@ -150,7 +151,7 @@
     serverHighlighter = undefined;
     highlighted = "";
     view = createStreamView(element, {
-      code,
+      code: String(code ?? ""),
       language,
       done,
       caret,
@@ -310,7 +311,13 @@
   }
 
   $: attachView(virtualize ? null : codeElement);
-  $: view?.update({ code, language, done, caret, autoScroll });
+  $: view?.update({
+    code: String(code ?? ""),
+    language,
+    done,
+    caret,
+    autoScroll,
+  });
 
   // Virtual rendering is handled by the blocks below; only dispatch `done`.
   $: if (virtualize) {
@@ -332,7 +339,7 @@
     ensureVirtualDoc();
     // ensureVirtualDoc() always sets `vdoc`.
     const doc = /** @type {NonNullable<typeof vdoc>} */ (vdoc);
-    doc.setCode(code);
+    doc.setCode(String(code ?? ""));
     vLineCount = doc.lineCount();
     computeVirtualWindow();
     scheduleVirtualSync();
@@ -381,7 +388,7 @@
     aria-busy={!done}
     on:scroll={onScroll}
     {...$$restProps}><code
-      >{#if !mounted}{code}{:else}<span
+      >{#if !mounted}{code ?? ""}{:else}<span
         class="shl-virtual-sizer"
         style="height: {vLineCount * vLineHeight}px;"
         ><span

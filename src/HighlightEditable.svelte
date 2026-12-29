@@ -63,7 +63,7 @@
   // The first paint's markup, rendered on the server too, so the code has its
   // colors before hydration. The editor keeps it rather than repainting.
   // Never reassigned: the editor owns the element's content after mount.
-  const prerendered = prerenderEditor(language, code ?? "");
+  const prerendered = prerenderEditor(language, String(code ?? ""));
 
   $: editor?.update({
     language,
@@ -75,7 +75,7 @@
   });
   $: if (editor && code !== internalCode) {
     internalCode = code;
-    editor.syncCode(code);
+    editor.syncCode(String(code ?? ""));
   }
 
   export function undo() {
@@ -140,7 +140,7 @@
   onMount(() => {
     editor = createEditor(element, {
       language,
-      code,
+      code: String(code ?? ""),
       tabSize,
       historyLimit,
       readonly,
