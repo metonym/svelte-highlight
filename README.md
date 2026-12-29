@@ -229,7 +229,7 @@ Variable names are derived mechanically from the selectors found in `highlight.j
 
 `svelte-highlight/theme` exports a typed, programmatic way to build or derive `ThemePalette` objects, instead of hand-writing `--shl-*` vars against the full scope vocabulary.
 
-**`defineTheme()`** builds a complete palette from a small typed definition: a ~14-key **semantic role** layer (pick a dozen colors, get a full theme) plus optional per-scope precision overrides.
+**`defineTheme()`** builds a complete palette from a small typed definition: a 15-key **semantic role** layer (pick a dozen colors, get a full theme) plus optional per-scope precision overrides.
 
 ```js
 import { defineTheme } from "svelte-highlight/theme";
