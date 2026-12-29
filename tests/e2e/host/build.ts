@@ -74,27 +74,6 @@ document.head.append(style);`,
   },
 };
 
-// Bun leaves template-literal import() unbundled; Vite expands it into a glob.
-const langs = readdirSync(join(root, "src/languages"))
-  .filter((f) => f.endsWith(".js") && f !== "index.js")
-  .map((f) => f.slice(0, -3));
-const LOAD_LANGUAGE = /src\/load-language\.js$/;
-const lazyLanguages: Bun.BunPlugin = {
-  name: "lazy-languages",
-  setup(build) {
-    build.onLoad({ filter: LOAD_LANGUAGE }, async (args) => {
-      const map = `const __langs = {${langs
-        .map((n) => `${JSON.stringify(n)}: () => import("./languages/${n}.js")`)
-        .join(",")}};\n`;
-      const src = (await Bun.file(args.path).text()).replace(
-        "import(`./languages/${name}.js`)",
-        "__langs[name]()",
-      );
-      return { contents: map + src, loader: "js" };
-    });
-  },
-};
-
 const dist = join(import.meta.dir, "dist");
 await rm(dist, { recursive: true, force: true });
 const out = await Bun.build({
@@ -103,7 +82,7 @@ const out = await Bun.build({
   splitting: true,
   // Tests route chunks by Vite-style names, such as highlight-cascade-<hash>.js.
   naming: { chunk: "[name]-[hash].[ext]" },
-  plugins: [fixtureList, fixtureCss, alias, lazyLanguages, svelte()],
+  plugins: [fixtureList, fixtureCss, alias, svelte()],
 });
 if (!out.success) {
   console.error(out.logs);
