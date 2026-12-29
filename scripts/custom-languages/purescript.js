@@ -32,9 +32,10 @@ function definePureScript(hljs) {
 
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
-    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      { begin: /"""/, end: /"""/ },
+      { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
+    ],
   };
 
   // Hex literals and `_` digit separators (`1_000_000`, PureScript 0.13).

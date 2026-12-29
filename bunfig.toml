@@ -113,9 +113,13 @@ files = ["scripts/**"]
 files = ["tests/**", "www/preview/**"]
 rules = { "no-template-curly-in-string" = "off" }
 
-# Names from the diff and edit formats under test.
+# Names from the diff and edit formats under test, and highlight.js scopes.
 [[lint.overrides]]
-files = ["tests/diff-edits.test.ts", "www/components/HighlightDiff/samples.js"]
+files = [
+  "tests/diff-edits.test.ts",
+  "tests/syntax-forms.ts",
+  "www/components/HighlightDiff/samples.js",
+]
 rules = { "@typescript-eslint/naming-convention" = "off" }
 
 # The e2e tests and benchmarks drive the page one step at a time.

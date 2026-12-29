@@ -7,7 +7,7 @@
 const LEAN_KEYWORDS =
   "theorem lemma def example structure inductive class instance namespace section end open import variable variables where by do fun let have show from with match deriving mutual macro syntax notation attribute noncomputable partial unsafe private protected axiom constant abbrev if then else calc suffices exact " +
   "opaque universe macro_rules elab set_option initialize extends export local scoped nonrec include omit hiding renaming " +
-  "mut for in return unless break continue try catch finally throw at termination_by decreasing_by nomatch nofun";
+  "mut for in return unless break continue while repeat try catch finally throw at termination_by decreasing_by nomatch nofun";
 
 const LEAN_LITERALS = "true false sorry";
 
@@ -35,9 +35,10 @@ function defineLean(hljs) {
 
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
-    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      hljs.END_SAME_AS_BEGIN({ begin: /\br(#*)"/, end: /"(#*)/ }),
+      { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
+    ],
   };
 
   // Decimal with optional fraction/exponent (`2.5e1`), plus the `0x`/`0b`/

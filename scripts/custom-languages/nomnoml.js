@@ -1,8 +1,8 @@
 const NOMNOML_CLASSIFIERS =
   "actor database abstract frame package start end state choice input sender receiver transceiver usecase note label hidden reference table instance";
 
-/** @param {import("highlight.js").HLJSApi} _hljs */
-function defineNomnoml(_hljs) {
+/** @param {import("highlight.js").HLJSApi} hljs */
+function defineNomnoml(hljs) {
   const DIRECTIVE = {
     className: "meta",
     begin: /#[A-Za-z][\w-]*:/,
@@ -33,7 +33,13 @@ function defineNomnoml(_hljs) {
     name: "Nomnoml",
     // `[A]->[B]` is generic enough to appear in prose and other languages.
     disableAutodetect: true,
-    contains: [DIRECTIVE, CLASSIFIER, ARROW, BRACKET],
+    contains: [
+      hljs.COMMENT(/^\s*\/\//, /$/),
+      DIRECTIVE,
+      CLASSIFIER,
+      ARROW,
+      BRACKET,
+    ],
   };
 }
 

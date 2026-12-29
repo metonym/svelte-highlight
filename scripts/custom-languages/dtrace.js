@@ -75,7 +75,7 @@ function defineDtrace(hljs) {
     name: "DTrace",
     aliases: ["dtrace-script"],
     keywords: {
-      keyword: "inline translator typedef",
+      keyword: "inline translator typedef struct union enum provider",
       built_in: DTRACE_BUILT_INS,
       "variable.language": DTRACE_VARS,
     },
@@ -92,7 +92,12 @@ function defineDtrace(hljs) {
       DOLLAR_VAR,
       ARG_VAR,
       AGGREGATION,
-      hljs.C_NUMBER_MODE,
+      {
+        className: "number",
+        begin:
+          /\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?:[uU]?[lL]{0,2}|[lL]{1,2}[uU])\b/,
+        relevance: 0,
+      },
     ],
   };
 }

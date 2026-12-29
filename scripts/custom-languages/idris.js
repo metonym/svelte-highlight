@@ -1,5 +1,5 @@
 const IDRIS_KEYWORDS =
-  "module import data record interface implementation namespace where do let in case of if then else class instance mutual parameters using postulate proof rewrite with public export total covering partial infixl infixr infix auto default constructor forall as";
+  "module import data record interface implementation namespace where do let in case of if then else class instance mutual parameters using postulate proof rewrite impossible private with public export total covering partial infixl infixr infix auto default constructor forall as";
 
 const IDRIS_LITERALS = "True False";
 

@@ -76,7 +76,17 @@ function defineTraceql(hljs) {
       built_in: `${TRACEQL_AGGREGATORS} ${TRACEQL_INTRINSICS}`,
       literal: TRACEQL_LITERALS,
     },
-    contains: [COMMENT, STRING, DURATION, SPANSET_OP, PIPE, ATTR, NUMBER],
+    contains: [
+      COMMENT,
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      STRING,
+      DURATION,
+      SPANSET_OP,
+      PIPE,
+      ATTR,
+      NUMBER,
+    ],
   };
 }
 

@@ -185,7 +185,7 @@ function register(hljs) {
   };
 
   const GLOBAL_VARIABLE = {
-    className: "variable language_",
+    className: "variable.language",
     begin: /@@[A-Za-z_]+/,
     relevance: 5,
   };

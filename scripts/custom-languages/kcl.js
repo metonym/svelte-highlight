@@ -1,5 +1,6 @@
 const KCL_KEYWORDS = [
   "schema|5",
+  "is",
   "mixin",
   "protocol",
   "check|5",
@@ -40,6 +41,8 @@ function defineKcl(hljs) {
   const STRING = {
     className: "string",
     variants: [
+      { begin: /\b[rR]"/, end: /"/ },
+      { begin: /\b[rR]'/, end: /'/ },
       { begin: /"""/, end: /"""/ },
       { begin: /'''/, end: /'''/ },
       { begin: /"/, end: /"/ },
@@ -83,7 +86,7 @@ function defineKcl(hljs) {
       {
         className: "number",
         begin:
-          /-?\b(?:0[xX][0-9a-fA-F]+|0[oO][0-7]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?:n|u|m|[kKMGTP]|Ki|Mi|Gi|Ti|Pi)?\b/,
+          /-?\b(?:0[xX][0-9a-fA-F]+|0[oO][0-7]+|0[bB][01]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)(?:n|u|m|[kKMGTP]|Ki|Mi|Gi|Ti|Pi)?\b/,
         relevance: 0,
       },
     ],

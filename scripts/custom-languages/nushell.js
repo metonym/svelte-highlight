@@ -82,18 +82,17 @@ function defineNushell(hljs) {
   };
 
   const FUNCTION = {
-    // "def-env" must precede "def" in this list: regex alternation tries
-    // alternatives in order and isn't longest-match, so "def" would win the
-    // tie first and leave "-env" to be swallowed by the nested title regex
-    // below (which allows hyphens) as if it were part of the function name.
-    beginKeywords: "def-env def extern",
+    // `def-env` before `def`: the first alternative wins, and `def` would leave
+    // `-env` to the title rule.
+    begin: /\b(?:def-env|def|extern)\b/,
+    beginScope: "keyword",
     end: /[[{(]/,
     excludeEnd: true,
     contains: [
       // `def "my cmd" [...]`: a quoted, space-containing command name is one
       // title, not one per word.
-      { className: "title function_", begin: /"[^"\n]*"/ },
-      { className: "title function_", begin: /[\w-]+/ },
+      { className: "title.function", begin: /"[^"\n]*"/ },
+      { className: "title.function", begin: /[\w-]+/ },
     ],
   };
 

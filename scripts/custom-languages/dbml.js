@@ -9,6 +9,7 @@ function defineDbml(hljs) {
   const STRING = {
     className: "string",
     variants: [
+      { begin: /'''/, end: /'''/, contains: [hljs.BACKSLASH_ESCAPE] },
       { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
       { begin: /'/, end: /'/, contains: [hljs.BACKSLASH_ESCAPE] },
       { begin: /`/, end: /`/ },
@@ -67,6 +68,7 @@ function defineDbml(hljs) {
     },
     contains: [
       hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
       DECLARATION,
       REF,
       STRING,

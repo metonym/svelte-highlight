@@ -14,7 +14,7 @@ function definePikchr(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /(?:\b\d+(?:\.\d+)?|\.\d+)(?:in|cm|px|pt|%)?/,
+    begin: /\b0[xX][\da-fA-F]+\b|(?:\b\d+(?:\.\d+)?|\.\d+)(?:in|cm|px|pt|%)?/,
     relevance: 0,
   };
 
@@ -26,7 +26,13 @@ function definePikchr(hljs) {
     keywords: {
       keyword: PIKCHR_KEYWORDS,
     },
-    contains: [hljs.HASH_COMMENT_MODE, STRING, NUMBER],
+    contains: [
+      hljs.HASH_COMMENT_MODE,
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      STRING,
+      NUMBER,
+    ],
   };
 }
 

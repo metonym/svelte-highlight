@@ -113,7 +113,7 @@ function defineZig(hljs) {
         begin: [/\bfn\b/, /\s+/, /[A-Za-z_]\w*/],
         beginScope: { 1: "keyword", 3: "title.function" },
       },
-      { className: "title class_", begin: /\b[A-Z]\w*/, relevance: 0 },
+      { className: "title.class", begin: /\b[A-Z]\w*/, relevance: 0 },
     ],
   };
 }

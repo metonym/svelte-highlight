@@ -1,5 +1,6 @@
 const KOKA_KEYWORDS = [
   "module",
+  "tail",
   "import",
   "pub",
   "fun",
@@ -56,9 +57,10 @@ const KOKA_LITERALS = "True False Nothing Just";
 function defineKoka(hljs) {
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
-    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      hljs.END_SAME_AS_BEGIN({ begin: /\br(#*)"/, end: /"(#*)/ }),
+      { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
+    ],
   };
 
   const CHAR = {
@@ -87,7 +89,7 @@ function defineKoka(hljs) {
     },
     contains: [
       hljs.C_LINE_COMMENT_MODE,
-      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.COMMENT(/\/\*/, /\*\//, { contains: ["self"] }),
       STRING,
       CHAR,
       EFFECT_TYPE,
@@ -95,7 +97,7 @@ function defineKoka(hljs) {
       {
         className: "number",
         begin:
-          /-?\b(?:0x[0-9a-fA-F_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)\b/,
+          /-?\b(?:0x[0-9a-fA-F_]+(?:\.[0-9a-fA-F_]+)?(?:[pP][+-]?\d+)?|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)\b/,
         relevance: 0,
       },
     ],

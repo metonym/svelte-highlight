@@ -82,7 +82,8 @@ function defineRego(hljs) {
     keywords: {
       keyword: REGO_KEYWORDS,
       literal: REGO_LITERALS,
-      built_in: REGO_BUILTINS,
+      // Keywords are matched as `\w+`, so BUILT_IN_CALL covers dotted names.
+      built_in: REGO_BUILTINS.split(" ").filter((name) => !name.includes(".")),
     },
     contains: [
       hljs.HASH_COMMENT_MODE,

@@ -42,7 +42,7 @@ function defineMove(hljs) {
       /::/,
       /[A-Za-z_]\w*/,
     ],
-    beginScope: { 1: "keyword", 5: "title class_" },
+    beginScope: { 1: "keyword", 5: "title.class" },
   };
 
   const TYPE = {

@@ -33,8 +33,8 @@ function defineFennel(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
-      { begin: /\b0[xX][0-9a-fA-F]+\b/ },
-      { begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/ },
+      { begin: /\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\b/ },
+      { begin: /\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?\b/ },
     ],
     relevance: 0,
   };

@@ -15,7 +15,8 @@ const NICKEL_LITERALS = "true false null";
 function defineNickel(hljs) {
   const NUMBER = {
     className: "number",
-    begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/,
+    begin:
+      /\b(?:0x[\da-fA-F]+|0b[01]+|0o[0-7]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/,
     relevance: 0,
   };
 

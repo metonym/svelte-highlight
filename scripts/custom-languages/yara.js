@@ -83,7 +83,7 @@ function defineYara(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /\b0x[0-9a-fA-F]+\b|\b\d+\.\d+\b|\b\d+(?:KB|MB)?\b/,
+    begin: /\b0x[0-9a-fA-F]+\b|\b0o[0-7]+\b|\b\d+\.\d+\b|\b\d+(?:KB|MB)?\b/,
     relevance: 0,
   };
 

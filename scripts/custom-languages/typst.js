@@ -9,7 +9,7 @@ function defineTypst(hljs) {
   const NUMBER = {
     className: "number",
     begin:
-      /\b\d+(?:\.\d+)?(?:e[+-]?\d+)?(?:%|pt|mm|cm|in|em|fr|deg|rad)?(?![\w%])/,
+      /\b(?:0x[\da-f]+|0b[01]+|0o[0-7]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?)(?:%|pt|mm|cm|in|em|fr|deg|rad)?(?![\w%])/,
     relevance: 0,
   };
 

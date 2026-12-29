@@ -25,7 +25,7 @@ function defineRenpy(hljs) {
   };
 
   const DIALOGUE_SPEAKER = {
-    className: "title class_",
+    className: "title.class",
     begin: /^\s*[A-Za-z_]\w*(?=\s+")/,
     relevance: 0,
   };
@@ -44,8 +44,10 @@ function defineRenpy(hljs) {
 
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
+    variants: [
+      { begin: /"/, end: /"/ },
+      { begin: /'/, end: /'/ },
+    ],
     contains: [hljs.BACKSLASH_ESCAPE, TEXT_TAG, INTERPOLATION],
   };
 

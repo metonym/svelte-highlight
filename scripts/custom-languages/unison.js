@@ -1,5 +1,7 @@
 const UNISON_KEYWORDS = [
   "use",
+  "true",
+  "false",
   "type",
   "ability|5",
   "structural|5",
@@ -25,9 +27,10 @@ const UNISON_KEYWORDS = [
 function defineUnison(hljs) {
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
-    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      { begin: /"""/, end: /"""/ },
+      { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
+    ],
   };
 
   const CHAR = {
@@ -46,6 +49,7 @@ function defineUnison(hljs) {
     className: "comment",
     begin: /\{-/,
     end: /-\}/,
+    contains: /** @type {"self"[]} */ (["self"]),
   };
 
   const DOC_HASH = {
@@ -98,7 +102,7 @@ function defineUnison(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /[+-]?\b(?:0x[0-9a-fA-F]+|0b[01]+|\d+(?:\.\d+)?)\b/,
+    begin: /[+-]?\b(?:0xs?[0-9a-fA-F]+|0o[0-7]+|0b[01]+|\d+(?:\.\d+)?)\b/,
     relevance: 0,
   };
 

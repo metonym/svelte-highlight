@@ -6,6 +6,7 @@
 const ALLOY_KEYWORDS =
   "sig pred fun assert check run fact " +
   "module|0 open|0 abstract|0 extends|0 in|0 " +
+  "always|0 eventually|0 until|0 after|0 before|0 historically|0 once|0 releases|0 since|0 triggered|0 var|0 " +
   "all some no lone one disj let implies iff and or not for exactly";
 
 const IDENT_RE = /[A-Za-z_][A-Za-z0-9_']*/;

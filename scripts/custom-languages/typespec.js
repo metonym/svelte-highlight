@@ -1,5 +1,6 @@
 const TYPESPEC_KEYWORDS = [
   "import",
+  "init",
   "using",
   "namespace",
   "model",

@@ -93,7 +93,7 @@ function defineBqn(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /¯?\d+(?:\.\d+)?/,
+    begin: /¯?\d+(?:\.\d+)?(?:[eE]¯?\d+)?/,
     relevance: 0,
   };
 

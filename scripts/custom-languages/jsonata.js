@@ -1,4 +1,4 @@
-const JSONATA_KEYWORDS = "function";
+const JSONATA_KEYWORDS = "function and or in";
 
 const JSONATA_LITERALS = "true false null";
 
@@ -8,8 +8,10 @@ function defineJsonata(hljs) {
 
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
+    variants: [
+      { begin: /"/, end: /"/ },
+      { begin: /'/, end: /'/ },
+    ],
     contains: [hljs.BACKSLASH_ESCAPE],
   };
 
@@ -63,6 +65,12 @@ function defineJsonata(hljs) {
     },
     contains: [
       COMMENT,
+      // Regex literals are only ever arguments, so `a / b / c` stays division.
+      {
+        begin: [/[(,]\s*/, /\/(?:\\.|[^/\\\n])+\/[im]*/],
+        beginScope: { 2: "regexp" },
+        relevance: 0,
+      },
       STRING,
       QUOTED_FIELD,
       BUILT_IN,

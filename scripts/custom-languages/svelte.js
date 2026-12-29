@@ -49,7 +49,7 @@ function defineSvelte(hljs) {
       {
         begin: new RegExp(String.raw`\$(?!${RUNE_NAMES})[a-zA-Z_]\w*\s*\(`),
         end: /\(/,
-        className: "title function_",
+        className: "title.function",
         endsWithParent: true,
         returnBegin: true,
         excludeEnd: true,

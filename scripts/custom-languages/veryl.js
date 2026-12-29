@@ -1,8 +1,16 @@
 const VERYL_KEYWORDS =
-  "module interface package function enum struct modport param localparam var let const always_ff always_comb if_reset if else for in return input output inout ref import embed unsafe inst pub proto initial final case switch assign";
+  "module interface package union type export include default function enum struct modport param localparam var let const always_ff always_comb if_reset if else for in return input output inout ref import embed unsafe inst pub proto initial final case switch assign";
 
 /** @param {import("highlight.js").HLJSApi} hljs */
 function defineVeryl(hljs) {
+  // `42`, `1_000`, `8'hFF`, `'0`, `1.5e-3`
+  const NUMBER = {
+    className: "number",
+    begin:
+      /(?:\b\d[\d_]*)?'(?:s?[bodh][\da-fA-FxXzZ_]+|[01xXzZ]\b)|\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?\b/,
+    relevance: 0,
+  };
+
   // Colon-typed port/field name, e.g. `i_clk: input clock`. Only meant to
   // fire in a port-list/struct-field position; a standalone ternary
   // (`cond ? a : b`) must not trip this (see the negative test).
@@ -29,7 +37,7 @@ function defineVeryl(hljs) {
       "self",
       TYPED_PORT,
       GENERIC_TYPE,
-      hljs.C_NUMBER_MODE,
+      NUMBER,
     ]),
   };
 
@@ -46,7 +54,7 @@ function defineVeryl(hljs) {
     begin: /\?/,
     end: /:/,
     relevance: 0,
-    contains: [hljs.C_NUMBER_MODE],
+    contains: [NUMBER],
   };
 
   return {
@@ -69,7 +77,7 @@ function defineVeryl(hljs) {
       TERNARY_TRUE_BRANCH,
       GENERIC_TYPE,
       TYPED_PORT,
-      hljs.C_NUMBER_MODE,
+      NUMBER,
     ],
   };
 }

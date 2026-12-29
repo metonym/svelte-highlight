@@ -1,4 +1,4 @@
-const VRL_KEYWORDS = "if else for while abort return then";
+const VRL_KEYWORDS = "if else for_each for while abort return then";
 
 const VRL_LITERALS = "true false null";
 

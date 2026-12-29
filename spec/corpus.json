@@ -9002,7 +9002,13 @@
     ],
     "nat",
     0,
-    ") returns (result: ",
+    ") ",
+    [
+     "keyword"
+    ],
+    "returns",
+    0,
+    " (result: ",
     [
      "built_in"
     ],
@@ -11025,7 +11031,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "greet",
     0,
@@ -13067,13 +13073,13 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "vertex",
     0,
     "() {\n    ",
     [
-     "variable language_"
+     "variable.language"
     ],
     "VERTEX",
     0,
@@ -13090,7 +13096,7 @@
     0,
     "(",
     [
-     "variable language_"
+     "variable.language"
     ],
     "TIME",
     0,
@@ -13108,7 +13114,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "fragment",
     0,
@@ -13120,7 +13126,7 @@
     0,
     " color = ",
     [
-     "variable language_"
+     "variable.language"
     ],
     "ALBEDO",
     0,
@@ -13131,7 +13137,7 @@
     0,
     " * intensity;\n    ",
     [
-     "variable language_"
+     "variable.language"
     ],
     "ALBEDO",
     0,
@@ -13161,7 +13167,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "double",
     0,
@@ -13250,7 +13256,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "main",
     0,
@@ -17422,13 +17428,31 @@
     ],
     "range",
     0,
-    " 0 7\n    ",
+    " ",
+    [
+     "number"
+    ],
+    "0",
+    0,
+    " ",
+    [
+     "number"
+    ],
+    "7",
+    0,
+    "\n    ",
     [
      "keyword"
     ],
     "default",
     0,
-    " 4\n    ",
+    " ",
+    [
+     "number"
+    ],
+    "4",
+    0,
+    "\n    ",
     [
      "keyword"
     ],
@@ -19343,7 +19367,7 @@
     0,
     ": NullPointerException\n    ",
     [
-     "title function_"
+     "title.function"
     ],
     "at com.foo.Bar.process(Bar.java:10)",
     0,
@@ -20078,7 +20102,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "callout",
     0,
@@ -20157,7 +20181,7 @@
     "/",
     0,
     [
-     "title function_"
+     "title.function"
     ],
     "if",
     0,
@@ -20184,7 +20208,7 @@
     "/",
     0,
     [
-     "title function_"
+     "title.function"
     ],
     "callout",
     0,
@@ -20206,7 +20230,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "table",
     0,
@@ -20255,7 +20279,7 @@
     "/",
     0,
     [
-     "title function_"
+     "title.function"
     ],
     "table",
     0,
@@ -20277,7 +20301,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "partial",
     0,
@@ -22852,7 +22876,7 @@
     0,
     " 0x1::",
     [
-     "title class_"
+     "title.class"
     ],
     "coin",
     0,
@@ -22996,7 +23020,7 @@
     0,
     " addr::",
     [
-     "title class_"
+     "title.class"
     ],
     "Coin",
     0,
@@ -23563,7 +23587,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "greet",
     0,
@@ -25273,13 +25297,13 @@
     0,
     "\n    Source = ",
     [
-     "title function_"
+     "title.function"
     ],
     "Csv.Document",
     0,
     "(",
     [
-     "title function_"
+     "title.function"
     ],
     "File.Contents",
     0,
@@ -25297,7 +25321,7 @@
     0,
     " = ",
     [
-     "title function_"
+     "title.function"
     ],
     "Table.TransformColumnTypes",
     0,
@@ -25315,13 +25339,13 @@
     0,
     "}}),\n    Total = ",
     [
-     "title function_"
+     "title.function"
     ],
     "List.Sum",
     0,
     "(",
     [
-     "title function_"
+     "title.function"
     ],
     "Table.Column",
     0,
@@ -25399,7 +25423,7 @@
     0,
     " ",
     [
-     "title class_"
+     "title.class"
     ],
     "User",
     0,
@@ -25471,7 +25495,7 @@
     0,
     " ",
     [
-     "title class_"
+     "title.class"
     ],
     "Role",
     0,
@@ -25489,7 +25513,7 @@
     0,
     " ",
     [
-     "title class_"
+     "title.class"
     ],
     "db",
     0,
@@ -25519,7 +25543,7 @@
     0,
     " ",
     [
-     "title class_"
+     "title.class"
     ],
     "User",
     0,
@@ -26799,7 +26823,7 @@
     0,
     "\n",
     [
-     "title class_"
+     "title.class"
     ],
     "\n    e",
     0,
@@ -26823,7 +26847,7 @@
     0,
     "\n",
     [
-     "title class_"
+     "title.class"
     ],
     "    e",
     0,
@@ -27976,7 +28000,7 @@
     0,
     "\n",
     [
-     "title class_"
+     "title.class"
     ],
     "GameConfig",
     0,
@@ -29178,7 +29202,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "transfer",
     0,
@@ -29358,7 +29382,7 @@
     0,
     " ",
     [
-     "title function_"
+     "title.function"
     ],
     "transfer",
     0,
@@ -32285,7 +32309,7 @@
     0,
     " ",
     [
-     "variable language_"
+     "variable.language"
     ],
     "@@ROWCOUNT",
     0,
@@ -34540,7 +34564,7 @@
     0,
     " ",
     [
-     "title class_"
+     "title.class"
     ],
     "Foo",
     0,
@@ -34558,7 +34582,7 @@
     0,
     " ",
     [
-     "title class_"
+     "title.class"
     ],
     "ERC20",
     0,
@@ -34594,7 +34618,7 @@
     0,
     " ",
     [
-     "title class_"
+     "title.class"
     ],
     "Transfer",
     0,

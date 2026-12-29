@@ -45,7 +45,7 @@ function defineMarkdoc(hljs) {
   };
 
   const TAG_NAME = {
-    className: "title function_",
+    className: "title.function",
     begin: /(?!true\b|false\b|null\b)[A-Za-z_][\w-]*(?!\s*[=(])/,
     relevance: 0,
   };

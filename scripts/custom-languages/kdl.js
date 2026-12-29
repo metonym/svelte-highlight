@@ -71,7 +71,7 @@ function defineKdl(hljs) {
     keywords: { literal: KDL_LITERALS },
     contains: [
       hljs.C_LINE_COMMENT_MODE,
-      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.COMMENT(/\/\*/, /\*\//, { contains: ["self"] }),
       SLASHDASH,
       HASH_LITERAL,
       TYPE_ANNOTATION,
