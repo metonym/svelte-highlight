@@ -13,9 +13,9 @@
   const code = \`<script>
   let count = $state(0);
   let doubled = $derived(count * 2);
-<\/script>
+<\\/script>
 
-<button on:click={() => count++}>{doubled} (store: {$externalCount})</button>\`;
+<button on:click={() => count++}>{doubled}</button>\`;
 <\/script>
 
 <svelte:head>
