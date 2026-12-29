@@ -59,6 +59,7 @@
 
   .ansi {
     margin: 0;
+    direction: ltr;
     overflow: auto;
     padding: var(--ansi-padding, 1em);
     background: var(--ansi-background, #1e1e1e);

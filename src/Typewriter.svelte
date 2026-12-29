@@ -258,6 +258,10 @@
   ></pre>
 
 <style>
+  pre {
+    direction: ltr;
+  }
+
   /* Draw the ring inside, or a scrolling <pre> clips it in Safari. */
   code:focus-visible {
     outline-offset: -2px;

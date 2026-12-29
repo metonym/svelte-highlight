@@ -424,6 +424,10 @@
 >
 
 <style>
+  pre {
+    direction: ltr;
+  }
+
   .shl-virtual {
     display: block;
     position: relative;

@@ -26,5 +26,13 @@ describe("component styles", () => {
       expect(text).not.toContain("@import");
       expect(text).not.toMatch(/url\(\s*(?!['"]?(?:data:|https?:|#))/);
     });
+
+    test(`${file} keeps code left to right inside dir="rtl"`, async () => {
+      const source = await Bun.file(join(SRC_DIR, file)).text();
+      const markup = source.replace(/<script[^]*?<\/script>/g, "");
+      if (!/<pre\b/.test(markup)) return;
+      const { css } = compile(source, { filename: file, css: "external" });
+      expect(css?.code).toMatch(/direction:\s*ltr/);
+    });
   }
 });
