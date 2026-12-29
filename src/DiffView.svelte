@@ -1082,7 +1082,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .shl-diff-caret,
     .shl-diff-spinner {
       animation: none;
     }
