@@ -3771,9 +3771,9 @@ A grammar's `illegal` pattern only aborts `tokenizeAuto`/`highlightAuto`: a cand
 
 ## Examples
 
-- [examples/rollup](examples/rollup)
 - [examples/cdn](examples/cdn): no bundler, no Svelte
 - [examples/opentui](examples/opentui): an opentui terminal view, through a custom renderer
+- [examples/rollup](examples/rollup)
 - [examples/routify](examples/routify)
 - [examples/rust](examples/rust): the engine in Rust, through QuickJS
 - [examples/sveltekit](examples/sveltekit)
