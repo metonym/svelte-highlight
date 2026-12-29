@@ -1165,7 +1165,7 @@ Available methods: `undo`, `redo`, `focus`, `selectAll`, `insert`, `indent`, `ou
 
 ### Custom Styles
 
-Customize the focus outline with the `--outline-color`, `--outline-width`, and `--outline-offset` style props.
+Customize the focus outline with the `--outline-color` (default `#4589ff`), `--outline-width` (`2px`), and `--outline-offset` (`-2px`) style props.
 
 ```svelte
 <HighlightEditable
@@ -2144,10 +2144,9 @@ Use `onprogress` for a progress bar or "X% typed" indicator. It gets `{ revealed
 </Highlight>
 ```
 
-`Typewriter` doesn't gate itself on `prefers-reduced-motion` -- if you want to honor it, check `matchMedia("(prefers-reduced-motion: reduce)")` yourself and skip rendering `Typewriter` (or set a very low `speed`). The caret stops blinking under `prefers-reduced-motion: reduce`. Customize the caret with `--caret-width`, `--caret-height`, `--caret-gap`, `--caret-color`, and `--caret-blink`.
+`Typewriter` doesn't gate itself on `prefers-reduced-motion` -- if you want to honor it, check `matchMedia("(prefers-reduced-motion: reduce)")` yourself and skip rendering `Typewriter` (or set a very low `speed`). The caret stops blinking under `prefers-reduced-motion: reduce`. Customize the caret with `--caret-width` (default `0.6em`), `--caret-height` (`1.1em`), `--caret-gap` (`1px`), `--caret-color` (`currentColor`), and `--caret-blink` (`1s`).
 
 Screen readers get the full text at once from a visually-hidden copy. The animated layer is `aria-hidden`, so they don't read a half-typed block.
-
 
 Each tick reveals one already-rendered unit rather than re-rendering the block, so animating stays smooth up to tens of thousands of characters; past that it falls back to the coarser whole-block reveal.
 
@@ -2775,6 +2774,17 @@ Pass `--ansi-*` style props to recolor the output. The 16 base colors, default f
 ```
 
 256-color and 24-bit truecolor codes resolve to RGB.
+
+These variables set the layout and the text attributes:
+
+| Variable           | Default value |
+| :----------------- | :------------ |
+| --ansi-padding     | `1em`         |
+| --ansi-font-size   | `0.875em`     |
+| --ansi-line-height | `1.5`         |
+| --ansi-tab-size    | `4`           |
+| --ansi-bold-weight | `700`         |
+| --ansi-dim-opacity | `0.5`         |
 
 ### Readable colors
 
