@@ -184,6 +184,21 @@ describe("locate", () => {
 });
 
 describe("applyEdits", () => {
+  it("takes a file too long to spread into push()", () => {
+    const long = `first\n${"a\n".repeat(1_000_000)}`;
+    const { edits } = parseEdits(
+      "<<<<<<< SEARCH\nfirst\n=======\n1st\n>>>>>>> REPLACE\n",
+    );
+    expect(applyEdits(long, edits).text.length).toBe(long.length - 2);
+    expect(
+      streamEditPrefix(
+        long,
+        "<<<<<<< SEARCH\nfirst\n=======\n1st\n>>>>>>> REPLACE\n",
+        { done: true },
+      ).after.length,
+    ).toBe(long.length - 2);
+  });
+
   it("applies edits and reports how each one matched", () => {
     const { text, results } = applyEdits(source, [
       {
