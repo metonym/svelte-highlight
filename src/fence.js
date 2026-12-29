@@ -111,7 +111,7 @@ export async function highlightFence({ code, lang, meta }) {
     /** @type {import("./languages").LanguageName} */ (resolvedLang),
   );
   ensureRegistered(language);
-  const { events } = registry.highlight(code, { language: resolvedLang });
+  const { events } = registry.tokenize(code, resolvedLang);
   const parsedMeta = meta === undefined ? undefined : parseMeta(meta);
 
   const lines = tokenLines(events)

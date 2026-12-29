@@ -16,8 +16,7 @@
 
   const events = $derived.by(() => {
     ensureRegistered(language);
-    return registry.highlight(String(code ?? ""), { language: language.name })
-      .events;
+    return registry.tokenize(String(code ?? ""), language.name).events;
   });
 
   /** @type {import("./styled-tokens.d.ts").StyledToken[][]} */

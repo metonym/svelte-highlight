@@ -76,7 +76,7 @@ export function paintHighlights(element, options) {
     const { language, theme } = current;
     const code = String(current.code ?? originalText);
     ensureRegistered(language);
-    const { events } = registry.highlight(code, { language: language.name });
+    const { events } = registry.tokenize(code, language.name);
     element.classList.add("hljs");
 
     if (!highlights || theme === undefined) {
