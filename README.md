@@ -3347,7 +3347,7 @@ Use `bind:this`, then call `scrollToLine(line)` -- works in both `virtualize` an
 | autoScroll      | `boolean`                                                                  | `true`                                |
 | doneText        | `string`                                                                   | `"Code finished streaming"`           |
 
-Other attributes are forwarded to the top-level `div` element. `resolveLanguage` results are cached per canonical language name for the component's lifetime. `doneText` is announced once, by the last fence only, once `done` becomes `true`; set it to `""` to disable the announcement. Each fence's code region is named for its language (`"js code"`), or `"Code"` when the fence has none.
+Other attributes are forwarded to the top-level `div` element. `resolveLanguage` results are cached per canonical language name for the component's lifetime. `doneText` is announced once, by the last fence only, once `done` becomes `true`; set it to `""` to disable the announcement. Each fence's code region is named for its language (`"javascript code"`), or `"Code"` when the fence has none.
 
 #### Snippets
 
