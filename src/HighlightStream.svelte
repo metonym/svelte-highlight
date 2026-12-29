@@ -8,7 +8,7 @@
 
   /** @type {import("./HighlightStream.svelte.d.ts").HighlightStreamProps} */
   const {
-    code = "",
+    code: codeProp,
     language,
     done = false,
     caret = true,
@@ -24,6 +24,8 @@
     onscroll,
     ...rest
   } = $props();
+
+  const code = $derived(String(codeProp ?? ""));
 
   /** @type {import("./code-region.d.ts").CodeRegion | undefined} */
   const region = getContext(CODE_REGION);
@@ -295,12 +297,12 @@
 >
 
 <style>
-  .shl-virtual {
-    display: block;
   pre {
     direction: ltr;
   }
 
+  .shl-virtual {
+    display: block;
     position: relative;
     overflow: auto;
     /* Must beat a consumer inline style, not just cascade order. */
