@@ -65,8 +65,8 @@ const greet = (user: User): string => {
   <Column xlg={10} lg={10} md={12} class="mb-5">
     <div class="label-01 mb-3">
       Enter inserts newlines. Tab and Shift+Tab indent selected lines.
-      Cmd/Ctrl+Z undoes, Shift+Z or Ctrl+Y redoes. The caret and selection
-      survive re-highlight.
+      Cmd/Ctrl+Z undoes, Cmd/Ctrl+Shift+Z or Cmd/Ctrl+Y redoes. The caret and
+      selection survive re-highlight.
     </div>
 
     <div class="toolbar">

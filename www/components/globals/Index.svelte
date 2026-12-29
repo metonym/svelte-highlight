@@ -1083,7 +1083,7 @@ export { add, mul };\`,
       inserts a newline,
       <code class="code">Tab</code>/<code class="code">Shift+Tab</code>
       indent the selected lines, and <code class="code">Cmd/Ctrl+Z</code> /
-      <code class="code">Shift+Z</code>
+      <code class="code">Cmd/Ctrl+Shift+Z</code>
       undo and redo. Set <code class="code">tabSize</code> and
       <code class="code">historyLimit</code>
       to customize.
