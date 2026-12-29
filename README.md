@@ -1528,9 +1528,9 @@ A practical case is rendering Markdown, where each fenced block declares its own
 
 ## Static mode
 
-`svelte-highlight/static` is a Svelte preprocessor. At build time it replaces `<Highlight>` usages that have known `code` and `language` with pre-rendered `highlight.js` HTML, so the client never downloads `highlight.js` or that grammar module.
+`svelte-highlight/static` is a Svelte preprocessor. At build time it replaces `<Highlight>` usages that have known `code` and `language` with pre-rendered HTML, so the client never downloads the highlighting engine or that grammar module.
 
-The biggest win is on server-rendered or statically-generated pages, since a client-only SPA still ships the pre-rendered markup as a string inside the JS bundle, just without `highlight.js` and the grammar module.
+The biggest win is on server-rendered or statically-generated pages, since a client-only SPA still ships the pre-rendered markup as a string inside the JS bundle, just without the engine and the grammar module.
 
 ```js
 // vite.config.js
@@ -1569,7 +1569,7 @@ The static transform runs only when all of these are true:
 
 Dynamic `code` or `language`, `loadLanguage`, `HighlightAuto`, and `HighlightEditable` keep the runtime component. No warning. That's intentional.
 
-If a usage looks static but still fails (language module missing, `highlight.js` throws), it falls back to the runtime component and calls `onWarn`. Usually that's a typo or a resolution quirk, not a dynamic usage you meant to keep:
+If a usage looks static but still fails (language module missing, the engine throws), it falls back to the runtime component and calls `onWarn`. Usually that's a typo or a resolution quirk, not a dynamic usage you meant to keep:
 
 ```js
 highlightStatic({
