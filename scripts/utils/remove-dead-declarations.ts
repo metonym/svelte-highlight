@@ -70,14 +70,9 @@ export const removeDeadDeclarations = (
     });
 
     const deadSelectorsByRule = new Map<Rule, Set<string>>();
-    const rules = new Set(occurrences.map((o) => o.rule));
-    for (const rule of rules) {
-      const bySelector = new Map<string, Occurrence[]>();
-      for (const occ of occurrences) {
-        if (occ.rule !== rule) continue;
-        if (!bySelector.has(occ.selector)) bySelector.set(occ.selector, []);
-        bySelector.get(occ.selector)?.push(occ);
-      }
+    const byRule = Map.groupBy(occurrences, (occ) => occ.rule);
+    for (const [rule, ruleOccurrences] of byRule) {
+      const bySelector = Map.groupBy(ruleOccurrences, (occ) => occ.selector);
       for (const [selector, occs] of bySelector) {
         const allDead = occs.every((occ) => {
           const win = winner.get(occ.key);
