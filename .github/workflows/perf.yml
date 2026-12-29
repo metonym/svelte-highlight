@@ -75,6 +75,7 @@ jobs:
           path: |
             ab.md
             ab.json
+          retention-days: 14
 
       # GITHUB_TOKEN can't comment on PRs from forks; those get the job
       # summary and artifact only.
