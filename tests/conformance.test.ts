@@ -9,11 +9,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
-  buildCorpus,
   type CompactEvent,
   compactEvents,
   corpusRegistry,
+  corpusSamples,
 } from "../scripts/build-conformance.ts";
+import { SAMPLES } from "./detection-corpus.ts";
 
 type Corpus = {
   tokenize: { language: string; code: string; events: CompactEvent[] }[];
@@ -26,13 +27,10 @@ const corpus: Corpus = JSON.parse(
 const registry = corpusRegistry();
 
 test("covers the current samples", () => {
-  const fresh = buildCorpus();
   expect(
     corpus.tokenize.map(({ language, code }) => ({ language, code })),
-  ).toEqual(fresh.tokenize.map(({ language, code }) => ({ language, code })));
-  expect(corpus.detect.map(({ code }) => code)).toEqual(
-    fresh.detect.map(({ code }) => code),
-  );
+  ).toEqual(corpusSamples());
+  expect(corpus.detect.map(({ code }) => code)).toEqual(Object.values(SAMPLES));
 });
 
 describe("tokenize", () => {
