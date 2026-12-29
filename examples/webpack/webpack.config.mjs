@@ -46,7 +46,7 @@ export default {
   mode: NODE_ENV,
   plugins: [
     new MiniCssExtractPlugin({
-      filename: PROD ? "[name].[chunkhash].css" : "[name].css",
+      filename: PROD ? "[name].[contenthash].css" : "[name].css",
     }),
     new HtmlWebpackPlugin({
       templateContent: `
