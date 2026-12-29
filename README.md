@@ -1292,7 +1292,7 @@ Set `langtag` to `true` to display the language name in the top right corner of 
 
 Customize the language tag `background`, `color`, and `border-radius` using style props.
 
-Setting `langtag` opts a `<Highlight>` usage out of the [`svelte-highlight/static`](#static-mode) build-time transform, since static output can't pull in `LangTag`'s styles.
+With [`svelte-highlight/static`](#static-mode), a bare `langtag` or `langtag={true}` renders as an inline-styled badge. A dynamic `langtag` keeps the runtime component.
 
 If the highlighted output is empty (e.g. empty `code`, or code that highlights to an empty string), the badge and code block still render, but the code falls back to plain, unhighlighted text — the `hljs` class is still applied, there's just no syntax-highlighting markup inside it.
 
