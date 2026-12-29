@@ -1561,6 +1561,7 @@ At build time this becomes plain HTML:
 
 The static transform runs only when all of these are true:
 
+- `Highlight` is a default import from `svelte-highlight` or `svelte-highlight/Highlight.svelte`. A named import isn't matched.
 - `language` is a plain identifier from a static `import` of `svelte-highlight/languages/*`.
 - `code` is a string literal or a template literal with no `${...}` interpolation.
 - The element has no content, spread props, or directives (`bind:`, `on:`, etc.).
