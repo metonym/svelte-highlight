@@ -12,10 +12,8 @@
     "strict": true
   },
   "include": [
-    "src//.d.ts",
-    "src/**/.ts",
-    "src//*.js",
-    "src//.svelte",
-    "src/main.ts"
+    "src/**/*.ts",
+    "src/**/*.js",
+    "src/**/*.svelte"
   ]
 }
