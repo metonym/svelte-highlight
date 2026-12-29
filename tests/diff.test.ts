@@ -388,6 +388,11 @@ describe("applyReview", () => {
 });
 
 describe("toUnifiedPatch", () => {
+  it("takes a hunk too long to spread into push()", () => {
+    const long = "a\n".repeat(1_000_000);
+    expect(toUnifiedPatch(diffTexts("", long))).toContain("+1,1000000 @@\n+a");
+  });
+
   it("writes hunks with context that parsePatch reads back", () => {
     const before = `${Array.from({ length: 20 }, (_, i) => `l${i}`).join("\n")}\n`;
     const after = before.replace("l3\n", "L3\n").replace("l15\n", "");
