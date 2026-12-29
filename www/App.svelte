@@ -4,6 +4,7 @@
   import "@www/data/preview-scoped-styles.css";
   // Bun links only the entry's CSS, not a lazy page's.
   import "svelte-highlight/search.css";
+  import { PKG_HOMEPAGE } from "@www/constants";
   import { findRoute } from "@www/routes";
   import { onMount, tick } from "svelte";
 
@@ -23,6 +24,8 @@
     route.description ??
       `${route.title} — svelte-highlight, a zero-runtime-dependency Svelte syntax-highlighting library.`,
   );
+
+  const canonical = $derived(new URL(route.path, PKG_HOMEPAGE).href);
 
   onMount(() => {
     mounted = true;
@@ -101,6 +104,8 @@
 <svelte:head>
   <title>{route.title}</title>
   <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:url" content={canonical} />
   <meta property="og:title" content={route.title} />
   <meta property="og:description" content={description} />
 </svelte:head>
