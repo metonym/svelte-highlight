@@ -1274,7 +1274,7 @@ createEditor(element, { language: typescript, code, prerendered: prerenderEditor
 
 ## Language Targeting
 
-All `Highlight` components apply a `data-language` attribute on the codeblock containing the language name.
+`Highlight`, `HighlightAuto`, `HighlightAutoSync`, and `LineNumbers` apply a `data-language` attribute on the codeblock containing the language name.
 
 See [SUPPORTED_LANGUAGES.md](SUPPORTED_LANGUAGES.md) for a list of supported languages.
 
