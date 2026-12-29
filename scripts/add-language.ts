@@ -61,13 +61,13 @@ async function replaceOnce(
 async function insertAlphabetically(
   path: string,
   pattern: RegExp,
-  importLine: string,
+  line: string,
 ) {
   const content = await Bun.file(path).text();
   const matches = [...content.matchAll(pattern)];
 
   if (matches.length === 0) {
-    throw new Error(`no import lines matched ${pattern} in ${path}`);
+    throw new Error(`no lines matched ${pattern} in ${path}`);
   }
 
   const target = matches.find((match) => {
@@ -76,16 +76,13 @@ async function insertAlphabetically(
   });
 
   if (target) {
-    await Bun.write(
-      path,
-      content.replace(target[0], `${importLine}\n${target[0]}`),
-    );
+    await Bun.write(path, content.replace(target[0], `${line}\n${target[0]}`));
     return;
   }
 
   const last = matches.at(-1);
   if (!last) return;
-  await Bun.write(path, content.replace(last[0], `${last[0]}\n${importLine}`));
+  await Bun.write(path, content.replace(last[0], `${last[0]}\n${line}`));
 }
 
 await Bun.write(
