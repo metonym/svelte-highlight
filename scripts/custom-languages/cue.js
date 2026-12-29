@@ -1,5 +1,5 @@
 // `div mod quo rem` are CUE's word-form arithmetic operators.
-const CUE_KEYWORDS = "package import if for in let div mod quo rem";
+const CUE_KEYWORDS = "package import if for in let and or div mod quo rem";
 
 const CUE_TYPES =
   "string bytes bool int float number uint uint8 uint16 uint32 uint64 uint128 int8 int16 int32 int64 int128 float32 float64 rune";

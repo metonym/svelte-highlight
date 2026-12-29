@@ -1,7 +1,7 @@
 const MERMAID_KEYWORDS =
   "flowchart graph subgraph sequenceDiagram classDiagram stateDiagram " +
   "stateDiagram-v2 erDiagram gantt pie gitGraph journey mindmap timeline " +
-  "sankey sankey-beta quadrantChart xyChart xychart-beta block block-beta " +
+  "kanban requirementDiagram architecture-beta sankey sankey-beta quadrantChart xyChart xychart-beta block block-beta " +
   "C4Context C4Container C4Component C4Dynamic C4Deployment " +
   "participant actor activate deactivate Note loop alt else opt par and " +
   "critical break rect autonumber class namespace interface enum state " +
@@ -57,7 +57,7 @@ function register(hljs) {
   const DIAGRAM_TYPE = {
     className: "keyword",
     begin:
-      /\b(?:flowchart|sequenceDiagram|classDiagram|stateDiagram-v2|stateDiagram|erDiagram|gitGraph|quadrantChart|xychart-beta|xyChart|sankey-beta|sankey|block-beta|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|journey|gantt)\b/,
+      /\b(?:flowchart|sequenceDiagram|classDiagram|stateDiagram-v2|stateDiagram|erDiagram|gitGraph|quadrantChart|xychart-beta|xyChart|sankey-beta|sankey|block-beta|architecture-beta|requirementDiagram|kanban|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|journey|gantt)\b/,
     relevance: 10,
   };
 

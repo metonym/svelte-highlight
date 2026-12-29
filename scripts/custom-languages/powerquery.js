@@ -34,7 +34,7 @@ function register(hljs) {
   };
 
   const LIBRARY_FUNCTION = {
-    className: "title function_",
+    className: "title.function",
     begin: /[A-Z][\w]*\.[A-Z]\w*/,
     relevance: 0,
   };

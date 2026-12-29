@@ -49,7 +49,7 @@ function register(hljs) {
   // as a function title.
   const FUNCTION = {
     begin: [/\bfunction\b/, /\s+/, /[A-Za-z_][\w-]*/],
-    beginScope: { 1: "keyword", 3: "title function_" },
+    beginScope: { 1: "keyword", 3: "title.function" },
   };
 
   return {

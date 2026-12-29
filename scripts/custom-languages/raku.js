@@ -2,6 +2,8 @@ const RAKU_KEYWORDS = [
   "use",
   "unit",
   "module",
+  "enum",
+  "subset",
   "class",
   "role",
   "grammar|5",
@@ -122,8 +124,10 @@ function register(hljs) {
 
   const Q_STRING = {
     className: "string",
-    begin: /\b[qQ]\{/,
-    end: /\}/,
+    variants: [
+      { begin: /\b[qQ]\{/, end: /\}/ },
+      { begin: /\b[qQ]\[/, end: /\]/ },
+    ],
     contains: [
       hljs.BACKSLASH_ESCAPE,
       {
@@ -187,7 +191,7 @@ function register(hljs) {
   const NUMBER = {
     className: "number",
     begin:
-      /\b(?:0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][-+]?\d+)?)\b/,
+      /\b(?:0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+|0d[\d_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][-+]?\d+)?)\b/,
     relevance: 0,
   };
 

@@ -84,14 +84,15 @@ function register(hljs) {
   const FUNCTION = {
     // `def-env` before `def`: the first alternative wins, and `def` would leave
     // `-env` to the title rule.
-    beginKeywords: "def-env def extern",
+    begin: /\b(?:def-env|def|extern)\b/,
+    beginScope: "keyword",
     end: /[[{(]/,
     excludeEnd: true,
     contains: [
       // `def "my cmd" [...]`: a quoted, space-containing command name is one
       // title, not one per word.
-      { className: "title function_", begin: /"[^"\n]*"/ },
-      { className: "title function_", begin: /[\w-]+/ },
+      { className: "title.function", begin: /"[^"\n]*"/ },
+      { className: "title.function", begin: /[\w-]+/ },
     ],
   };
 

@@ -151,6 +151,7 @@ function register(hljs) {
     keywords: { keyword: RAZOR_DIRECTIVES },
     contains: [
       hljs.COMMENT(/@\*/, /\*@/),
+      hljs.COMMENT(/<!--/, /-->/),
       NAMED_CODE_BLOCK,
       DIRECTIVE,
       CODE_BLOCK,

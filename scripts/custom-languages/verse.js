@@ -57,6 +57,7 @@ function register(hljs) {
     className: "comment",
     begin: /<#/,
     end: /#>/,
+    contains: /** @type {"self"[]} */ (["self"]),
   };
 
   const SPECIFIER = {

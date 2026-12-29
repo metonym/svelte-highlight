@@ -85,7 +85,7 @@ function register(hljs) {
     },
     contains: [
       hljs.C_LINE_COMMENT_MODE,
-      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.COMMENT(/\/\*/, /\*\//, { contains: ["self"] }),
       ATTRIBUTE,
       VAR_ADDRESS_SPACE,
       PTR_ADDRESS_SPACE,

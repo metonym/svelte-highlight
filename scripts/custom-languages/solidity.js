@@ -134,7 +134,7 @@ function register(hljs) {
         },
         contains: [
           NUMBER,
-          { className: "title class_", begin: /\b[A-Z]\w*/, relevance: 0 },
+          { className: "title.class", begin: /\b[A-Z]\w*/, relevance: 0 },
         ],
       },
       {
@@ -142,10 +142,10 @@ function register(hljs) {
           "function modifier event error constructor fallback receive",
         end: /[({]/,
         excludeEnd: true,
-        contains: [{ className: "title function_", begin: /[A-Za-z_]\w*/ }],
+        contains: [{ className: "title.function", begin: /[A-Za-z_]\w*/ }],
         keywords: SOLIDITY_KEYWORDS,
       },
-      { className: "title class_", begin: /\b[A-Z]\w*/, relevance: 0 },
+      { className: "title.class", begin: /\b[A-Z]\w*/, relevance: 0 },
     ],
   };
 }

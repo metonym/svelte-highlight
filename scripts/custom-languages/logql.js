@@ -21,7 +21,7 @@ function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
-      { begin: /\b\d+(?:\.\d+)?(?:ms|[smhdwy])\b/ },
+      { begin: /\b(?:\d+(?:\.\d+)?(?:ms|[smhdwy]))+\b/ },
       // Byte literals in label filters and unwrap thresholds: `10MB`, `1KiB`.
       { begin: /\b\d+(?:\.\d+)?(?:[KMGTPEkmgtpe]i?[Bb]|[Bb])\b/ },
       { begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/ },

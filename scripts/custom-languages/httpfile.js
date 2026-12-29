@@ -4,7 +4,7 @@ import javascriptRegister from "highlight.js/lib/languages/javascript";
 // JetBrains HTTP Client. `GRAPHQL` and `WEBSOCKET` are JetBrains request
 // kinds; `MKCOL` and the rest come from WebDAV.
 const HTTPFILE_METHODS =
-  "GET HEAD POST PUT DELETE CONNECT OPTIONS TRACE PATCH " +
+  "GET QUERY HEAD POST PUT DELETE CONNECT OPTIONS TRACE PATCH " +
   "PROPFIND PROPPATCH MKCOL COPY MOVE LOCK UNLOCK GRAPHQL WEBSOCKET";
 
 /** @type {import("highlight.js").LanguageFn} */

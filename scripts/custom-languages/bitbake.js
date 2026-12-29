@@ -61,8 +61,10 @@ function register(hljs) {
 
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
+    variants: [
+      { begin: /"/, end: /"/ },
+      { begin: /'/, end: /'/ },
+    ],
     contains: [hljs.BACKSLASH_ESCAPE, PY_EXPANSION, EXPANSION],
   };
 

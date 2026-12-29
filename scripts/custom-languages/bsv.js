@@ -3,7 +3,7 @@
 // contain a module/interface block.
 const BSV_KEYWORDS =
   "module|0 interface|0 endmodule|0 endinterface|0 if|0 else|0 for|0 case|0 endcase|0 begin|0 end|0 " +
-  "package import export method endmethod rule endrule rules action endaction actionvalue endactionvalue function endfunction typeclass endtypeclass instance endinstance deriving provisos return let while";
+  "package endpackage typedef import export method endmethod rule endrule rules action endaction actionvalue endactionvalue function endfunction typeclass endtypeclass instance endinstance deriving provisos return let while";
 
 /** @type {import("highlight.js").LanguageFn} */
 function register(hljs) {
@@ -43,7 +43,7 @@ function register(hljs) {
   // Verilog-style sized literal: 8'hFF, 32'd10, 1'b0.
   const SIZED_LITERAL = {
     className: "number",
-    begin: /\b\d+'[bBoOdDhH][0-9a-fA-F_xXzZ]+\b/,
+    begin: /(?:\b\d+)?'[bBoOdDhH][0-9a-fA-F_xXzZ]+\b/,
     relevance: 0,
   };
 

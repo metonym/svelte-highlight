@@ -75,7 +75,7 @@ function register(hljs) {
     },
     contains: [
       hljs.C_LINE_COMMENT_MODE,
-      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.COMMENT(/\/\*/, /\*\//, { contains: ["self"] }),
       {
         className: "string",
         begin: /"/,

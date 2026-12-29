@@ -1,5 +1,5 @@
 const SPADE_KEYWORDS =
-  "entity fn pipeline decl inst let mut if else match mod use impl trait where struct enum pub";
+  "entity fn pipeline decl inst let mut if else match mod use impl trait where struct enum pub inout stage for in";
 
 /** @type {import("highlight.js").LanguageFn} */
 function register(hljs) {
@@ -26,7 +26,7 @@ function register(hljs) {
   // Spade allows `_` digit separators, e.g. `100_000_000`.
   const NUMBER = {
     className: "number",
-    begin: /\b\d[\d_]*\b/,
+    begin: /\b(?:0x[\da-fA-F_]+|0b[01_]+|\d[\d_]*)(?:[iu]\d+)?\b/,
     relevance: 0,
   };
 

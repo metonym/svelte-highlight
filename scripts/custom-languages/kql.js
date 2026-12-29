@@ -31,17 +31,17 @@ function register(hljs) {
     className: "string",
     variants: [
       {
-        begin: /@"/,
+        begin: /[hH]?@"/,
         end: /"/,
       },
       {
-        begin: /@'/,
+        begin: /[hH]?@'/,
         end: /'/,
       },
       // Multi-line string literals.
       { begin: /```/, end: /```/ },
-      { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
-      { begin: /'/, end: /'/, contains: [hljs.BACKSLASH_ESCAPE] },
+      { begin: /\b[hH]"|"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
+      { begin: /\b[hH]'|'/, end: /'/, contains: [hljs.BACKSLASH_ESCAPE] },
     ],
   };
 

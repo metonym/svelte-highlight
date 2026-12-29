@@ -2,6 +2,9 @@ const BPFTRACE_KEYWORDS = [
   "if",
   "else",
   "while",
+  "for",
+  "break",
+  "continue",
   "unroll",
   "return",
   "config",
@@ -90,7 +93,12 @@ function register(hljs) {
       MAP,
       SCRATCH_VAR,
       PREDICATE,
-      hljs.C_NUMBER_MODE,
+      {
+        className: "number",
+        begin:
+          /\b(?:0[xX][\da-fA-F]+|\d[\d_]*(?:\.\d+)?(?:[eE]\d+)?)(?:ns|us|ms|s|hz|m|h|d)?\b/,
+        relevance: 0,
+      },
     ],
   };
 }

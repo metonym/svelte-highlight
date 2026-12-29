@@ -122,7 +122,7 @@ function register() {
   };
 
   const STACK_FRAME = {
-    className: "title function_",
+    className: "title.function",
     begin: /\bat\s+[\w$]+(?:\.[\w$]+)*\([^)\n]*\)/,
     relevance: 0,
   };

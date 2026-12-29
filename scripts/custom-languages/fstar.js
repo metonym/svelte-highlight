@@ -9,7 +9,7 @@
 const FSTAR_KEYWORDS =
   "noeq|3 unfold|2 irreducible|2 inline_for_extraction|2 total|2 ghost|2 admit|2 " +
   "assume|2 assert|2 requires|3 ensures|3 decreases|2 reflectable|2 reifiable|2 " +
-  "let|0 rec|0 and|0 in|0 fun|0 match|0 with|0 type|0 val|0 module|0 open|0 private|0 abstract|0 as|0 if|0 then|0 else|0";
+  "noextract|2 effect|0 class|0 instance|0 forall|0 exists|0 let|0 rec|0 and|0 in|0 fun|0 match|0 with|0 type|0 val|0 module|0 open|0 private|0 abstract|0 as|0 if|0 then|0 else|0";
 
 const FSTAR_LITERALS = "true false";
 
@@ -71,7 +71,8 @@ function register(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b/,
+    begin:
+      /\b(?:(?:0x[\da-fA-F]+|0o[0-7]+|0b[01]+|\d+)(?:u?[ysl]|uL|L|sz)?|\d+\.\d+)\b/,
     relevance: 0,
   };
 

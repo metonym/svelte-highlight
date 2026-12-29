@@ -15,8 +15,10 @@ function register(hljs) {
   const NUMBER = {
     className: "number",
     variants: [
-      { begin: /\b0[xX][0-9a-fA-F]+\b/ },
-      { begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/ },
+      { begin: /\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\b/ },
+      { begin: /\b0[bB][01][01_]*\b/ },
+      { begin: /\b0[oO][0-7][0-7_]*\b/ },
+      { begin: /\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?\b/ },
     ],
     relevance: 0,
   };
@@ -59,7 +61,9 @@ function register(hljs) {
     },
     contains: [
       hljs.HASH_COMMENT_MODE,
-      { className: "string", begin: /"""/, end: /"""/ },
+      { className: "string", begin: /\b[rt]"""|"""/, end: /"""/ },
+      { className: "string", begin: /\b[rt]"/, end: /"/ },
+      { className: "string", begin: /\b[rt]'/, end: /'/ },
       { className: "string", begin: /'''/, end: /'''/ },
       hljs.QUOTE_STRING_MODE,
       hljs.APOS_STRING_MODE,

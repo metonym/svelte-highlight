@@ -7,7 +7,7 @@
 const DAFNY_KEYWORDS =
   "method function predicate lemma constructor ghost " +
   "requires ensures modifies reads invariant decreases datatype " +
-  "assert assume print forall exists opened refines abstract " +
+  "assert assume print calc yield codatatype returns then forall exists opened refines abstract " +
   "class|0 trait|0 var|0 const|0 static|0 match|0 case|0 if|0 else|0 while|0 for|0 " +
   "return|0 break|0 new|0 this|0 null|0 include|0 import|0 module|0 export|0 " +
   "in|0 as|0 is|0 set|0 seq|0 map|0 multiset|0 array|0 extends|0";
@@ -23,9 +23,11 @@ const IDENT_RE = /[A-Za-z_][A-Za-z0-9_']*/;
 function register(hljs) {
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
-    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      { begin: /@"/, end: /"/, contains: [{ begin: /""/ }] },
+      { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
+      { begin: /'(?:\\[^\n]|[^'\\\n])'/ },
+    ],
   };
 
   // `method`/`function`/`predicate`/`lemma` signatures. `requires`/`ensures`
@@ -56,7 +58,7 @@ function register(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b/,
+    begin: /\b(?:0x[\da-fA-F][\da-fA-F_]*|\d[\d_]*(?:\.\d[\d_]*)?)\b/,
     relevance: 0,
   };
 
@@ -70,7 +72,7 @@ function register(hljs) {
     },
     contains: [
       hljs.COMMENT(/\/\//, /$/),
-      hljs.COMMENT(/\/\*/, /\*\//),
+      hljs.COMMENT(/\/\*/, /\*\//, { contains: ["self"] }),
       STRING,
       METHOD_HEADER,
       CLASS_HEADER,

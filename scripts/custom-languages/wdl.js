@@ -52,7 +52,8 @@ function register(hljs) {
   // WDL (e.g. HCL's `output "x" {}` uses a quoted label, not this shape).
   const SECTION = {
     className: "keyword",
-    begin: /\b(?:input|output|runtime|meta|parameter_meta)\b(?=\s*\{)/,
+    begin:
+      /\b(?:input|output|runtime|requirements|hints|meta|parameter_meta)\b(?=\s*\{)/,
     relevance: 0,
   };
 
@@ -86,7 +87,7 @@ function register(hljs) {
       CALL,
       {
         className: "number",
-        begin: /\b\d+(?:\.\d+)?\b/,
+        begin: /\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/,
         relevance: 0,
       },
     ],

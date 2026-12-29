@@ -105,6 +105,7 @@ function register(hljs) {
     contains: [
       QLDOC,
       hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
       STRING,
       PLACEHOLDER,
       DOUBLE_COLON,

@@ -4,7 +4,7 @@ import javascriptRegister from "highlight.js/lib/languages/javascript";
 const IMBA_KEYWORDS =
   "def tag prop attr get set let const if elif else unless for of in do self " +
   "import export from class extend global declare rescue return switch while until " +
-  "try catch finally throw break continue static async await super new is and " +
+  "when isnt try catch finally throw break continue static async await super new is and " +
   "or not";
 
 const IMBA_LITERALS = "yes no true false null undefined";
@@ -23,8 +23,10 @@ function register(hljs) {
 
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
+    variants: [
+      { begin: /"/, end: /"/ },
+      { begin: /'/, end: /'/ },
+    ],
     contains: [hljs.BACKSLASH_ESCAPE, INTERPOLATION],
   };
 
@@ -95,7 +97,12 @@ function register(hljs) {
       CSS_BLOCK,
       TAG_LITERAL,
       STRING,
-      hljs.C_NUMBER_MODE,
+      {
+        className: "number",
+        begin:
+          /\b(?:0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)\b/,
+        relevance: 0,
+      },
     ],
   };
 }
