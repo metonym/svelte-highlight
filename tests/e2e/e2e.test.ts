@@ -3958,6 +3958,10 @@ test("Typewriter - ignores prefers-reduced-motion, animation is left to the cons
   await expect(
     tw.locator(".typewriter-unit.typewriter-hidden").first(),
   ).toBeAttached();
+  const blink = await tw
+    .locator(".typewriter-unit.typewriter-caret")
+    .evaluate((el) => getComputedStyle(el, "::before").animationName);
+  expect(blink).not.toBe("none");
 });
 
 test("Typewriter - revealed DOM nodes stay connected across ticks (no per-tick rebuild)", async ({
