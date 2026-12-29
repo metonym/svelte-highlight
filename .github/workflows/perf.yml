@@ -2,6 +2,8 @@
 # with `bun bench:ab` (ostia ab), then posts the table to the job summary
 # and a single updated PR comment. ostia alternates base and candidate in
 # one process, so shared-runner noise mostly cancels out.
+name: Perf
+
 on:
   pull_request:
     paths:

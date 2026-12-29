@@ -1,3 +1,5 @@
+name: CI
+
 on:
   # `paths`, not `paths-ignore`, so the docs files a test reads can opt back
   # in. Which suites run is bivium's to decide, in the plan job.
