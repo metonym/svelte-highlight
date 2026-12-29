@@ -7,7 +7,8 @@ import type { ThemePalette } from "./theme.d.ts";
 export type LangtagProps = {
   /**
    * Show the language name at the top right. Style with the `--langtag-*`
-   * props. Opts out of the `svelte-highlight/static` transform.
+   * props. A dynamic value opts out of the `svelte-highlight/static`
+   * transform.
    * @default false
    */
   langtag?: boolean;
