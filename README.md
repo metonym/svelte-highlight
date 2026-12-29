@@ -349,7 +349,7 @@ There are two ways to apply `highlight.js` styles.
 
 ### Injected Styles
 
-This component exports `highlight.js` themes in JavaScript. Import the theme from `svelte-highlight/styles` and inject it using the [svelte:head](https://svelte.dev/docs#svelte_head) API.
+This package exports `highlight.js` themes in JavaScript. Import the theme from `svelte-highlight/styles` and inject it using the [svelte:head](https://svelte.dev/docs#svelte_head) API.
 
 ```svelte
 <script>
