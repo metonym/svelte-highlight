@@ -379,6 +379,12 @@ describe("applyReview", () => {
       ),
     ).toBe(before);
   });
+
+  it("takes a file too long to spread into push()", () => {
+    const long = "a\n".repeat(1_000_000);
+    const result = applyReview(diffTexts(long, `${long}b\n`), new Map());
+    expect(result.length).toBe(long.length + 2);
+  });
 });
 
 describe("toUnifiedPatch", () => {
