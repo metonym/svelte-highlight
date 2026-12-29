@@ -11,7 +11,7 @@ export type HighlightVirtualProps = Omit<
   code: any;
 
   /**
-   * highlight.js language module.
+   * Language module.
    * Import languages from `svelte-highlight/languages/*`.
    * @example
    * import typescript from "svelte-highlight/languages/typescript";

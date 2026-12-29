@@ -23,7 +23,7 @@ export type HighlightDiffProps = Omit<
   patch?: FilePatch | null;
 
   /**
-   * highlight.js language module.
+   * Language module.
    * @example
    * import typescript from "svelte-highlight/languages/typescript";
    */
