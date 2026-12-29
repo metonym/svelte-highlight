@@ -43,6 +43,7 @@
     margin: 0;
     overflow: auto;
     padding: var(--ansi-padding, 1em);
+    direction: ltr;
     background: var(--ansi-background, #1e1e1e);
     color: var(--ansi-foreground, #d4d4d4);
     font-family: var(
