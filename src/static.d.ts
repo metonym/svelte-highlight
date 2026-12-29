@@ -29,7 +29,7 @@ export interface HighlightStaticOptions {
  *
  * @example
  * ```js
- * // vite.config.js / svelte.config.js
+ * // vite.config.js
  * import { svelte } from "@sveltejs/vite-plugin-svelte";
  * import { highlightStatic } from "svelte-highlight/static";
  *
