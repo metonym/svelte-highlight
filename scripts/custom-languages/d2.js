@@ -69,6 +69,7 @@ function register(hljs) {
     },
     contains: [
       hljs.HASH_COMMENT_MODE,
+      hljs.COMMENT(/^\s*"""/, /"""/),
       BLOCK_STRING,
       STRING,
       INTERPOLATION,

@@ -1,5 +1,7 @@
 const SLINT_KEYWORDS = [
   "export",
+  "public",
+  "return",
   "component",
   "inherits",
   "import",
@@ -46,7 +48,8 @@ function register(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /-?\b\d+(?:\.\d+)?(?:px|phx|ms|s|deg|%)?\b/,
+    begin:
+      /-?\b\d+(?:\.\d+)?(?:%|(?:px|phx|rem|pt|cm|mm|in|ms|s|deg|rad|turn)?\b)/,
     relevance: 0,
   };
 

@@ -1,5 +1,5 @@
 const GNUPLOT_KEYWORDS =
-  "plot splot replot refresh set unset show if else do while fit load call reset print pause save reread history help exit quit cd pwd system shell test update bind eval stats undefine raise lower eq ne";
+  "plot splot replot refresh set unset show if else do for while fit load call reset print pause save reread history help exit quit cd pwd system shell test update bind eval stats undefine raise lower eq ne";
 
 const GNUPLOT_BUILT_INS =
   "sin cos tan asin acos atan atan2 exp log log10 sqrt abs floor ceil int sgn erf erfc gamma lgamma norm invnorm rand real imag arg besj0 besj1 besy0 besy1 lambertw column defined exists stringcolumn timecolumn valid word words strlen strstrt substr sprintf gprintf";
@@ -51,7 +51,7 @@ function register(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/,
+    begin: /\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/,
     relevance: 0,
   };
 

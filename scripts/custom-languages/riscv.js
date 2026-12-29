@@ -143,7 +143,7 @@ function register(hljs) {
     aliases: ["riscvasm", "rv"],
     case_insensitive: true,
     keywords: {
-      $pattern: /\.?[a-z_][\w.]*/,
+      $pattern: /\.?[a-z_][\w.]*|\.\d[a-z]+/,
       keyword: [
         ...scored(SHARED, 0),
         ...scored(COMMON, 1),

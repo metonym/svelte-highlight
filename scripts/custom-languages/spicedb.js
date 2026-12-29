@@ -1,4 +1,5 @@
-const SPICEDB_KEYWORDS = "definition relation permission caveat use this nil";
+const SPICEDB_KEYWORDS =
+  "definition relation permission caveat use this nil with expiration";
 
 /** @type {import("highlight.js").LanguageFn} */
 function register() {

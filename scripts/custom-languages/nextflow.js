@@ -1,5 +1,5 @@
 const NEXTFLOW_KEYWORDS =
-  "def|0 include|0 from|0 as|0 params|0 emit|0 publishDir|0 container|0 " +
+  "def|0 if|0 else|0 return|0 include|0 from|0 as|0 params|0 emit|0 publishDir|0 container|0 " +
   "cpus|0 memory|0 time|0 tag|0 label|0 errorStrategy|0 conda|0 cache|0 " +
   "storeDir|0 true|0 false|0 null|0";
 
@@ -64,7 +64,7 @@ function register(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /\b\d+(?:\.\d+)?\b/,
+    begin: /\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?)\b/,
     relevance: 0,
   };
 

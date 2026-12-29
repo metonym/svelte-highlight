@@ -1,5 +1,5 @@
 const LIKEC4_KEYWORDS =
-  "specification model views global element extend view include exclude deployment relationship metadata description";
+  "specification model views global element extend view include exclude deployment relationship metadata description technology tag extends autoLayout";
 
 const LIKEC4_ATTRS =
   "style shape color icon opacity multiple group title link of";

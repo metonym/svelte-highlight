@@ -39,6 +39,12 @@ const SOQL_FUNCTIONS =
 
 /** @type {import("highlight.js").LanguageFn} */
 function register(hljs) {
+  const NUMBER = {
+    className: "number",
+    begin: /\b\d+(?:\.\d+)?[lLdD]?\b/,
+    relevance: 0,
+  };
+
   const STRING = {
     className: "string",
     begin: /'/,
@@ -168,7 +174,7 @@ function register(hljs) {
       literal: SOQL_LITERALS,
       built_in: SOQL_FUNCTIONS,
     },
-    contains: [STRING, BIND_VARIABLE, hljs.C_NUMBER_MODE],
+    contains: [STRING, BIND_VARIABLE, NUMBER],
     relevance: 10,
   };
 
@@ -200,7 +206,7 @@ function register(hljs) {
       ...PLATFORM_MEMBERS,
       ANNOTATION,
       MEMBER,
-      hljs.C_NUMBER_MODE,
+      NUMBER,
     ],
   };
 }

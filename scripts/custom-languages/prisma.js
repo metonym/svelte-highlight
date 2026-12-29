@@ -53,7 +53,7 @@ function register(hljs) {
           /\s+/,
           /[A-Za-z_]\w*/,
         ],
-        beginScope: { 1: "keyword", 3: "title class_" },
+        beginScope: { 1: "keyword", 3: "title.class" },
       },
       ATTRIBUTE,
       STRING,

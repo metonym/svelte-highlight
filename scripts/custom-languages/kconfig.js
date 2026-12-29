@@ -70,6 +70,11 @@ function register(hljs) {
       CONFIG_DEF,
       HELP_BLOCK,
       VARIABLE,
+      {
+        className: "number",
+        begin: /-?\b(?:0[xX][\da-fA-F]+|\d+)\b/,
+        relevance: 0,
+      },
     ],
   };
 }

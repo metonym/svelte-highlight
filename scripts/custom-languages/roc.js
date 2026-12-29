@@ -34,6 +34,7 @@ const ROC_BUILT_INS = "dbg expect";
 
 /** @type {import("highlight.js").LanguageFn} */
 function register(hljs) {
+  /** @type {import("highlight.js").Mode} */
   const INTERPOLATION = {
     className: "subst",
     variants: [
@@ -42,9 +43,11 @@ function register(hljs) {
     ],
   };
 
+  /** @type {import("highlight.js").Mode} */
   const STRING = {
     className: "string",
     variants: [
+      { begin: /'(?:\\(?:u\([\da-fA-F]+\)|.)|[^'\\\n])'/ },
       { begin: /"""/, end: /"""/ },
       {
         begin: /"/,
@@ -82,7 +85,8 @@ function register(hljs) {
 
   const NUMBER = {
     className: "number",
-    begin: /\b(?:0x[0-9a-fA-F_]+|\d[\d_]*(?:\.[\d_]+)?)\b/,
+    begin:
+      /\b(?:0x[0-9a-fA-F_]+|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?)(?:[iu](?:8|16|32|64|128)|f32|f64|dec)?\b/,
     relevance: 0,
   };
 

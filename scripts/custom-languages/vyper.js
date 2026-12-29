@@ -23,6 +23,7 @@ function register(hljs) {
     className: "number",
     variants: [
       { begin: /\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\b/ },
+      { begin: /\b0[bB][01]+\b/ },
       { begin: /\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?\b/ },
     ],
     relevance: 0,
@@ -41,7 +42,7 @@ function register(hljs) {
 
   const NAMED_DECLARATION = {
     begin: [/\b(?:struct|interface|event|enum|flag)/, /\s+/, /[a-zA-Z_]\w*/],
-    beginScope: { 1: "keyword", 3: "title class_" },
+    beginScope: { 1: "keyword", 3: "title.class" },
   };
 
   return {
@@ -58,13 +59,13 @@ function register(hljs) {
       { className: "string", begin: /"""/, end: /"""/ },
       {
         className: "string",
-        begin: /b"/,
+        begin: /\b[bx]"/,
         end: /"/,
         contains: [hljs.BACKSLASH_ESCAPE],
       },
       {
         className: "string",
-        begin: /b'/,
+        begin: /\b[bx]'/,
         end: /'/,
         contains: [hljs.BACKSLASH_ESCAPE],
       },

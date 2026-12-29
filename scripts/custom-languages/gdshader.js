@@ -177,7 +177,7 @@ function register(hljs) {
   };
 
   const FUNCTION_DECL = {
-    className: "title function_",
+    className: "title.function",
     begin: /\b(?:vertex|fragment|light|sky|fog|start|process)(?=\s*\()/,
     relevance: 5,
   };
@@ -189,7 +189,7 @@ function register(hljs) {
   };
 
   const BUILTIN_VAR = {
-    className: "variable language_",
+    className: "variable.language",
     begin: new RegExp(`\\b(?:${GDSHADER_BUILTIN_VARS.join("|")})\\b`),
     relevance: 0,
   };

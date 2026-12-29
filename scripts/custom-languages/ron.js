@@ -7,7 +7,7 @@ function register(hljs) {
   };
 
   const STRUCT_NAME = {
-    className: "title class_",
+    className: "title.class",
     begin: /\b[A-Z][A-Za-z0-9_]*(?=\s*[({])/,
     relevance: 0,
   };
@@ -57,7 +57,10 @@ function register(hljs) {
       { begin: /\b0b[01_]+\b/ },
       { begin: /\b0o[0-7_]+\b/ },
       { begin: /\b(?:inf|NaN)\b/ },
-      { begin: /[+-]?\b\d[\d_]*\.?[\d_]*(?:[eE][+-]?\d+)?\b/ },
+      {
+        begin:
+          /[+-]?\b\d[\d_]*\.?[\d_]*(?:[eE][+-]?\d+)?(?:[iu](?:8|16|32|64|128)|f32|f64)?\b/,
+      },
     ],
     relevance: 0,
   };
@@ -69,7 +72,7 @@ function register(hljs) {
     },
     contains: [
       hljs.C_LINE_COMMENT_MODE,
-      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.COMMENT(/\/\*/, /\*\//, { contains: ["self"] }),
       ATTRIBUTE,
       RAW_STRING,
       BYTE_STRING,

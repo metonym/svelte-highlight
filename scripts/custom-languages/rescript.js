@@ -15,7 +15,7 @@ function register(hljs) {
       { begin: /\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\b/ },
       { begin: /\b0[oO][0-7][0-7_]*\b/ },
       { begin: /\b0[bB][01][01_]*\b/ },
-      { begin: /\b\d[\d_]*(?:\.[\d_]*)?(?:[eE][+-]?\d+)?\b/ },
+      { begin: /\b\d[\d_]*(?:\.[\d_]*)?(?:n|(?:[eE][+-]?\d+)?)\b/ },
     ],
     relevance: 0,
   };

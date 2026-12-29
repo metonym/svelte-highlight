@@ -75,9 +75,10 @@ const YANG_LITERALS = "true false current deprecated obsolete";
 function register(hljs) {
   const STRING = {
     className: "string",
-    begin: /"/,
-    end: /"/,
-    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      { begin: /"/, end: /"/, contains: [hljs.BACKSLASH_ESCAPE] },
+      { begin: /'/, end: /'/ },
+    ],
   };
 
   const PREFIXED_ID = {
