@@ -11,14 +11,21 @@ function assertResolvable(target: string) {
     const glob = new Bun.Glob(relative);
     const matches = [...glob.scanSync({ cwd: PACKAGE_DIR })];
     expect(matches.length).toBeGreaterThan(0);
-  } else {
-    expect(existsSync(join(PACKAGE_DIR, relative))).toBe(true);
+    return matches;
   }
+  expect(existsSync(join(PACKAGE_DIR, relative))).toBe(true);
+  return [relative];
 }
+
+/** `DiffFileListItem` is internal, though `./*.svelte` matches it. */
+const isUntyped = (file: string) =>
+  /\.(js|svelte)$/.test(file) &&
+  file !== "DiffFileListItem.svelte" &&
+  !existsSync(join(PACKAGE_DIR, `${file.replace(/\.js$/, "")}.d.ts`));
 
 if (packageExists) {
   describe("published package shape", () => {
-    test("every exports map entry resolves to a file on disk", async () => {
+    test("every exports map entry resolves to a file with types", async () => {
       const pkgJson = await Bun.file(join(PACKAGE_DIR, "package.json")).json();
 
       for (const conditions of Object.values(pkgJson.exports)) {
@@ -27,7 +34,9 @@ if (packageExists) {
             ? [conditions]
             : Object.values(conditions as Record<string, string>);
 
-        for (const target of targets) assertResolvable(target);
+        for (const target of targets) {
+          expect(assertResolvable(target).filter(isUntyped)).toEqual([]);
+        }
       }
     });
 
@@ -50,6 +59,6 @@ if (packageExists) {
   });
 } else {
   console.warn(
-    "Skipping tests/package-shape.test.ts: ./package not found. Run `bun run build:lib && bun run package` first.",
+    "Skipping tests/package-shape.test.ts: ./package not found. `bun test:package-types` builds it first.",
   );
 }

@@ -16,7 +16,7 @@
     "test:static-app": "bun run build:lib && bun run package && cd tests/e2e/static-app && bun install && bun run test",
     "test:types": "bun check && bun check -p tsconfig.core.json",
     "test:svelte-types": "svelte-typecheck --tsconfig tsconfig.svelte.json --checker bun --fail-on-warnings",
-    "test:package-types": "bun run package && svelte-typecheck --tsconfig tsconfig.package-types.json --checker bun --fail-on-warnings",
+    "test:package-types": "bun run package && svelte-typecheck --tsconfig tsconfig.package-types.json --checker bun --fail-on-warnings && bun test tests/package-shape.test.ts",
     "bench": "ostia bench bench/*.bench.ts",
     "bench:ab": "ostia ab --base-setup \"bun scripts/index.ts\"",
     "lint:svelte": "svelte-lint",
