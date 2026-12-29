@@ -3769,6 +3769,8 @@ A grammar's `illegal` pattern only aborts `tokenizeAuto`/`highlightAuto`: a cand
 
 ## [Supported Styles](SUPPORTED_STYLES.md)
 
+## [Supported Themes](SUPPORTED_THEMES.md)
+
 ## Examples
 
 - [examples/cdn](examples/cdn): no bundler, no Svelte
