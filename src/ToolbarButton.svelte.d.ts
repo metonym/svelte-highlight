@@ -16,13 +16,13 @@ export type ToolbarButtonProps = Omit<HTMLButtonAttributes, "type"> &
      * pressed style. Leave it unset for a plain action.
      * @default undefined
      */
-    pressed?: boolean;
+    pressed?: boolean | undefined;
 
     /**
      * Renders an `<a>` with this `href` instead of a `<button>`.
      * @default undefined
      */
-    href?: string;
+    href?: string | undefined;
 
     /** The icon or text inside the button. */
     children?: Snippet | undefined;
@@ -31,61 +31,61 @@ export type ToolbarButtonProps = Omit<HTMLButtonAttributes, "type"> &
      * Width and height of the button.
      * @default "2em"
      */
-    "--toolbar-button-size"?: string;
+    "--toolbar-button-size"?: string | undefined;
 
     /**
      * Gap between the button's content.
      * @default "0.4em"
      */
-    "--toolbar-button-gap"?: string;
+    "--toolbar-button-gap"?: string | undefined;
 
     /**
      * Button padding.
      * @default "0.3em"
      */
-    "--toolbar-button-padding"?: string;
+    "--toolbar-button-padding"?: string | undefined;
 
     /**
      * Button background.
      * @default "transparent"
      */
-    "--toolbar-button-background"?: string;
+    "--toolbar-button-background"?: string | undefined;
 
     /**
      * Icon and text color.
      * @default "color-mix(in srgb, currentColor 72%, transparent)"
      */
-    "--toolbar-button-color"?: string;
+    "--toolbar-button-color"?: string | undefined;
 
     /**
      * Button background on hover.
      * @default "color-mix(in srgb, currentColor 12%, transparent)"
      */
-    "--toolbar-button-hover-background"?: string;
+    "--toolbar-button-hover-background"?: string | undefined;
 
     /**
      * Button background when pressed or active.
      * @default "color-mix(in srgb, currentColor 18%, transparent)"
      */
-    "--toolbar-button-pressed-background"?: string;
+    "--toolbar-button-pressed-background"?: string | undefined;
 
     /**
      * Button border radius.
      * @default "6px"
      */
-    "--toolbar-button-border-radius"?: string;
+    "--toolbar-button-border-radius"?: string | undefined;
 
     /**
      * Button border.
      * @default "none"
      */
-    "--toolbar-button-border"?: string;
+    "--toolbar-button-border"?: string | undefined;
 
     /**
      * Button font size.
      * @default "inherit"
      */
-    "--toolbar-button-font-size"?: string;
+    "--toolbar-button-font-size"?: string | undefined;
   };
 
 /**

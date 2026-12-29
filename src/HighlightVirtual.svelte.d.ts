@@ -22,20 +22,20 @@ export type HighlightVirtualProps = Omit<
    * Extra lines rendered above and below the viewport.
    * @default 12
    */
-  overscan?: number;
+  overscan?: number | undefined;
 
   /**
    * Lines between engine checkpoints.
    * @default 100
    */
-  checkpointInterval?: number;
+  checkpointInterval?: number | undefined;
 
   /**
    * Tokenize the rest of the document in idle time after the first paint,
    * so far jumps don't stall. Costs memory for the whole document up front.
    * @default false
    */
-  tokenizeAhead?: boolean;
+  tokenizeAhead?: boolean | undefined;
 
   /**
    * Accessible name of the scrollable code region. The region is
@@ -43,7 +43,7 @@ export type HighlightVirtualProps = Omit<
    * `CodeWindow`, the window's `title` or `label` is the default.
    * @default "Code"
    */
-  label?: string;
+  label?: string | undefined;
 
   /** Called when the rendered window changes. */
   onwindowchange?: ((detail: WindowChangeDetail) => void) | undefined;
@@ -63,7 +63,10 @@ declare const HighlightVirtual: Component<
      * Scroll a given line into the rendered window, without animation.
      * `align` places it at the viewport's top (default) or middle.
      */
-    scrollToLine(line: number, options?: { align?: "start" | "center" }): void;
+    scrollToLine(
+      line: number,
+      options?: { align?: "start" | "center" | undefined },
+    ): void;
   }
 >;
 type HighlightVirtual = ReturnType<typeof HighlightVirtual>;

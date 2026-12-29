@@ -23,40 +23,40 @@ export type DiffViewProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
    * While streaming, keep the newest row in view until the reader scrolls.
    * @default true
    */
-  follow?: boolean;
+  follow?: boolean | undefined;
 
   /**
    * Show accept/reject buttons on each change. An `actions` snippet
    * shows without this.
    * @default false
    */
-  review?: boolean;
+  review?: boolean | undefined;
 
   /**
    * Wrap long lines instead of scrolling each side sideways. Rows are
    * measured, so wrapped rows keep virtualization.
    * @default false
    */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
 
   /**
    * `"colorblind"` uses blue and orange instead of green and red.
    * @default "default"
    */
-  palette?: "default" | "colorblind";
+  palette?: "default" | "colorblind" | undefined;
 
   /**
    * Extra rows rendered above and below the viewport.
    * @default 10
    */
-  overscan?: number;
+  overscan?: number | undefined;
 
   /**
    * Handle n/p (next/previous change), e/c (expand/collapse), v (view),
    * and a/r/u (accept/reject/undo, with `review`) while focused.
    * @default true
    */
-  keyboard?: boolean;
+  keyboard?: boolean | undefined;
 
   /**
    * Render only the rows in view. `"auto"` virtualizes past 500 rows, so
@@ -64,7 +64,7 @@ export type DiffViewProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
    * rendering of every row.
    * @default "auto"
    */
-  virtualize?: "auto" | boolean;
+  virtualize?: "auto" | boolean | undefined;
 
   /** Replaces a fold row. */
   fold?: Snippet<[props: DiffFoldProps]> | undefined;

@@ -165,7 +165,7 @@ Components use Svelte 5 runes, but the app that renders them can be in legacy mo
 - **Handlers.** `{...rest}` on an element replaces the component's own handler, or is replaced by it. If the element sets `onclick`, take `onclick` out of `$props()` and call it after the component's own work, as `CopyButton` does.
 - **Bindable props** take no fallback: `$bindable()`, not `$bindable("")`. Svelte throws when an app binds a variable that starts `undefined`. Put the default in a `$derived`, as `WrapToggle` does.
 
-`tests/components-runes.test.ts` checks the last two, and that every component compiles in runes mode without a warning.
+`tests/components-runes.test.ts` checks the last two, and that every component compiles in runes mode without a warning. `bun lint` checks that every optional member in a `.svelte.d.ts` file accepts `undefined`.
 
 **Svelte version.** The lowest version in `peerDependencies` is one where the components compile and also render on the server. The two differ: 5.20 compiles `Highlight`, then throws when it renders it. `tests/components-ssr.test.ts` renders every component with that version, installed as `svelte-min`, so change both together.
 
