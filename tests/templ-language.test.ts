@@ -93,7 +93,7 @@ test("templ highlights script component blocks as JavaScript", () => {
 
 test("templ script blocks balance nested braces in the JS body", () => {
   const result = highlight(
-    'script greet(name string) {\n\tif (name) { alert("Hi " + name) }\n}',
+    'script greet(name string) {\n\tif (name) { alert("Hi " + name) }\n\treturn name\n}',
   );
 
   // content after the nested `}` but before the true closing `}` must
@@ -101,6 +101,7 @@ test("templ script blocks balance nested braces in the JS body", () => {
   // prematurely at the `if`'s own closing brace
   expect(result).toContain('<span class="hljs-title function_">alert</span>');
   expect(result).toContain('<span class="hljs-string">&quot;Hi &quot;</span>');
+  expect(result).toContain('<span class="hljs-keyword">return</span>');
 });
 
 test("templ highlights line comments", () => {

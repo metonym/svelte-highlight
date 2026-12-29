@@ -42,10 +42,10 @@ export const title = "Hello";
 
 <p>after the hr</p>`;
 
-test("astro highlights the closing frontmatter fence as meta", () => {
+test("astro highlights both frontmatter fences as meta", () => {
   const result = highlight(frontmatterSnippet);
 
-  expect(result).toContain('<span class="hljs-meta">---');
+  expect(result.match(/<span class="hljs-meta">---/g)).toHaveLength(2);
 });
 
 test("astro highlights frontmatter as TypeScript", () => {
