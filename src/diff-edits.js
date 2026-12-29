@@ -590,14 +590,16 @@ export function applyEdits(source, edits) {
   }
 
   splices.sort((x, y) => x.start - y.start);
-  /** @type {string[]} */
-  const out = [];
+  // Not `push(...lines)`: V8 throws past about 125,000 arguments.
+  /** @type {string[][]} */
+  const runs = [];
   let pos = 0;
   for (const s of splices) {
-    out.push(...lines.slice(pos, s.start), ...s.lines);
+    runs.push(lines.slice(pos, s.start), s.lines);
     pos = s.end;
   }
-  out.push(...lines.slice(pos));
+  runs.push(lines.slice(pos));
+  const out = runs.flat();
   const text = out.join("\n");
   return { text: out.length === 0 || noEol ? text : `${text}\n`, results };
 }
@@ -614,8 +616,8 @@ export function applyEdits(source, edits) {
 export function streamEditPrefix(source, partialOutput, { done = false } = {}) {
   const { format, edits } = parseEdits(partialOutput);
   const { lines } = splitText(source);
-  /** @type {string[]} */
-  const out = [];
+  /** @type {string[][]} */
+  const runs = [];
   let pos = 0;
   let tail = "";
   let settled = true;
@@ -627,21 +629,22 @@ export function streamEditPrefix(source, partialOutput, { done = false } = {}) {
     const searchLines = splitText(edit.search).lines;
     const hit = searchLines.length ? locate(lines, searchLines, pos) : null;
     if (!hit || hit.start < pos) continue;
-    out.push(...lines.slice(pos, hit.start));
+    runs.push(lines.slice(pos, hit.start));
     if (!edit.complete) {
       // Show the replacement as it streams in, partial last line included.
       const cut = edit.replace.lastIndexOf("\n");
-      if (cut >= 0) out.push(...edit.replace.slice(0, cut).split("\n"));
+      if (cut >= 0) runs.push(edit.replace.slice(0, cut).split("\n"));
       tail = edit.replace.slice(cut + 1);
       settled = false;
       break;
     }
     pos = hit.start + searchLines.length;
     const found = lines.slice(hit.start, pos);
-    out.push(...reindent(splitText(edit.replace).lines, searchLines, found));
+    runs.push(reindent(splitText(edit.replace).lines, searchLines, found));
   }
   const finished = done && settled;
-  if (finished) out.push(...lines.slice(pos));
+  if (finished) runs.push(lines.slice(pos));
+  const out = runs.flat();
   let after = out.length ? `${out.join("\n")}\n` : "";
   after += tail;
   return { after, format, edits, done: finished };
