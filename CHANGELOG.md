@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.0.3](https://github.com/metonym/svelte-highlight/releases/tag/v8.0.3) - 2026-12-28
+
+**Fixes**
+
+- `bash` styles every comment, not only one at the start of the input, and `ini` styles numbers; `shell` and `crontab` had the `bash` bug too ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- about 75 custom grammars recognize comments, numbers, strings and keywords they missed, such as nested block comments in `dafny`, `odin`, `v` and `wgsl` ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- titles and variables in 16 custom grammars, such as `fish`, `prisma` and `svelte`, get a color with the `css-highlights` engine and styled tokens ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- `AnsiOutput`, `HighlightEditable`, `HighlightStream`, `HighlightVirtual` and `Typewriter` keep code left to right inside `dir="rtl"`, which moved a line's trailing punctuation to its start ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- `AnsiOutput` renders without `text`, and `HighlightStream`, `MarkdownStream` and `HighlightEditable` render `null` or a number, which threw ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+- every optional prop accepts `undefined` under `exactOptionalPropertyTypes` ([#721](https://github.com/metonym/svelte-highlight/pull/721))
+
 ## [8.0.2](https://github.com/metonym/svelte-highlight/releases/tag/v8.0.2) - 2026-12-28
 
 **Fixes**
