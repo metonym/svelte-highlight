@@ -239,7 +239,7 @@ const HLJS_PATCH_NAMES = [
   "vim",
 ] as const;
 
-export type HljsPatch = {
+type HljsPatch = {
   name: string;
   path: string;
 };
@@ -251,7 +251,7 @@ export const HLJS_PATCHES: readonly HljsPatch[] = HLJS_PATCH_NAMES.map(
   }),
 );
 
-export type LanguageEntry = {
+type LanguageEntry = {
   name: string;
   moduleName: string;
   kind: "custom" | "hljs";

@@ -180,7 +180,7 @@ export class FakeRange {
   }
 }
 
-export class FakeHighlight extends Set<FakeRange> {}
+class FakeHighlight extends Set<FakeRange> {}
 
 export function h(
   localName: string,

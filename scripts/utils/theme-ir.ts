@@ -3,7 +3,7 @@ export function canonicalizeProperty(prop: string): string {
   return lower === "background" ? "background-color" : lower;
 }
 
-export type SelectorShape =
+type SelectorShape =
   | { kind: "base"; scopes: [] }
   | { kind: "single"; scopes: [string] }
   | { kind: "compound"; scopes: string[] }

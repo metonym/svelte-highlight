@@ -3,14 +3,14 @@
 /** @typedef {import("./ansi.d.ts").AnsiColor} AnsiColor */
 /** @typedef {import("./ansi.d.ts").AnsiSegment} AnsiSegment */
 
-export const FOREGROUND_FALLBACK = "#d4d4d4";
-export const CONTRAST_TARGET = 4.5;
+const FOREGROUND_FALLBACK = "#d4d4d4";
+const CONTRAST_TARGET = 4.5;
 
 /**
  * xterm defaults, each overridable via `--ansi-<name>`.
  * @type {Record<string, string>}
  */
-export const ANSI_COLOR_DEFAULTS = {
+const ANSI_COLOR_DEFAULTS = {
   black: "#000000",
   red: "#cd0000",
   green: "#00cd00",
@@ -57,7 +57,7 @@ const INDEXED_HEX = [];
  * @param {number} index
  * @returns {string}
  */
-export function indexedHex(index) {
+function indexedHex(index) {
   const cached = INDEXED_HEX[index];
   if (cached !== undefined) return cached;
   const [r, g, b] = indexedRgb(index);
@@ -81,7 +81,7 @@ const NAMED_CSS = new Map(
  * @param {AnsiColor} color
  * @returns {string}
  */
-export function cssColor(color) {
+function cssColor(color) {
   if ("name" in color) {
     return /** @type {string} */ (NAMED_CSS.get(color.name));
   }
@@ -95,7 +95,7 @@ export function cssColor(color) {
  * @param {string} hex A `#rrggbb` string.
  * @returns {[number, number, number]}
  */
-export function hexToRgb(hex) {
+function hexToRgb(hex) {
   const value = hex.replace("#", "");
   return [
     Number.parseInt(value.slice(0, 2), 16),
@@ -180,7 +180,7 @@ function colorLuminance(color) {
  * @param {boolean} autoContrast
  * @returns {string | undefined}
  */
-export function foregroundCss(segment, autoContrast) {
+function foregroundCss(segment, autoContrast) {
   // Transparent keeps layout and copy text.
   if (segment.conceal) return "transparent";
   if (autoContrast && segment.bg) {

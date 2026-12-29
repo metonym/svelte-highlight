@@ -45,7 +45,7 @@ export function diffData(name: string): unknown {
 }
 
 /** Every file, by name. */
-export function diffDataFiles(commits: CommitSummary[]): [string, unknown][] {
+function diffDataFiles(commits: CommitSummary[]): [string, unknown][] {
   return [
     ["commits.json", commits],
     ["range.json", { range: RANGE, patch: rangePatch(RANGE) }],

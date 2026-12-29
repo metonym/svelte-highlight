@@ -12,7 +12,7 @@ const ENTITIES: Record<string, string> = {
   "&#39;": "'",
 };
 
-export type DomCounters = {
+type DomCounters = {
   contentWrites: number;
   inserts: number;
   removals: number;

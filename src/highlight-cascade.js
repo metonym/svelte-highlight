@@ -64,7 +64,7 @@ const NODE_LIMIT = 4096;
  * @param {string} text
  * @returns {Selector | null}
  */
-export function parseSelector(text) {
+function parseSelector(text) {
   const normalized = text.replace(CHILD_COMBINATOR, " > ").trim();
   if (normalized === "") return null;
   /** @type {Compound[]} */
@@ -145,7 +145,7 @@ function colorDeclarations(body, counter, fonts) {
  * @param {boolean} [fonts]
  * @returns {Rule[]}
  */
-export function parseThemeRules(css, fonts = false) {
+function parseThemeRules(css, fonts = false) {
   /** @type {Rule[]} */
   const rules = [];
   const counter = { order: 0 };
