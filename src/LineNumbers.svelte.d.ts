@@ -64,10 +64,10 @@ export type LineNumbersProps = HTMLAttributes<HTMLDivElement> &
     /** Border color. @default currentColor */
     "--border-color"?: string;
 
-    /** Left cell padding. @default 1em */
+    /** Left cell padding. @default var(--padding, 1em) */
     "--padding-left"?: number | string;
 
-    /** Right cell padding. @default 1em */
+    /** Right cell padding. @default var(--padding, 1em) */
     "--padding-right"?: number | string;
 
     /** Highlighted line background. @default "rgba(254, 241, 96, 0.2)" */
