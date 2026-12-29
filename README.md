@@ -2967,6 +2967,10 @@ Other attributes are forwarded to the top-level `pre` element. `label` names the
 
 Use `bind:this`, then call `resolvedEngine()`. It returns the engine on screen, `"dom"` or `"css-highlights"`.
 
+#### Snippets
+
+- **children**: replaces the rendered `<pre>`, with `{ highlighted, events, langtag, wrap, languageName }`
+
 #### Callbacks
 
 - **onhighlight**: called after `code` is highlighted, once per change (not on unrelated re-renders), including when the result is empty (empty `code`)
@@ -3061,6 +3065,10 @@ Other attributes are forwarded to the top-level `button` element. A visually-hid
 | --copy-border        | Border of the button                 | `none`        |
 | --copy-z-index       | Stacking order of the button         | `2`           |
 
+#### Snippets
+
+- **children**: replaces the icon, with `{ copied, copying }`
+
 #### Callbacks
 
 - **oncopy**: called after a successful copy, with `{ code }` -- the `transform`-applied string, not the original `code` prop
@@ -3097,6 +3105,7 @@ Other attributes are forwarded to the top-level `div` element. The code block in
 #### Snippets
 
 - **titlebar**: content rendered in the mirrored trailing region of the title bar (empty by default, which keeps the title centered)
+- **children**: the code block to frame
 
 #### CSS Variables
 
@@ -3230,6 +3239,10 @@ Other attributes are forwarded to the top-level `pre` element.
 ```ts
 import type { LanguageName } from "svelte-highlight";
 ```
+
+#### Snippets
+
+- **children**: replaces the rendered `<pre>`, with `{ highlighted, events, langtag, wrap, languageName }`
 
 #### Callbacks
 
@@ -3525,6 +3538,10 @@ Use `bind:this`, then call `scrollToFile(index, options)`. `options` are `scroll
 | active | `string`   | `files[0]`     |
 
 Other attributes are forwarded to the top-level `div` element. `active` supports `bind:active` and is reconciled against `files`: an unknown value falls back to `files[0]`, removing the active file selects its former neighbor, and an empty `files` array sets `active` to `undefined`.
+
+#### Snippets
+
+- **children**: the active file's code, with `{ active }`
 
 #### Callbacks
 
