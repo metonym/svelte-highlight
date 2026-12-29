@@ -511,7 +511,7 @@ Every `Highlight` variant forwards other attributes to its top-level element, so
 
 ### Container variables
 
-These apply to the outer container of every component (the `pre` element for `Highlight`, `HighlightAuto`, and `LangTag`; the `div` element for `LineNumbers`).
+These apply to the outer container of these components: the `pre` element for `Highlight`, `HighlightAuto`, and `LangTag`; the `div` element for `LineNumbers`. `HighlightEditable` reads only `--border-radius` and `--overflow-x`.
 
 | Variable        | Description                                | Default value |
 | :-------------- | :----------------------------------------- | :------------ |
