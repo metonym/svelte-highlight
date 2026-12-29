@@ -1,5 +1,6 @@
-import { $ } from "bun";
+import path from "node:path";
+import { $, Glob } from "bun";
 
-for await (const dir of $`find examples -maxdepth 1 -mindepth 1 -type d`.lines()) {
-  if (dir) await $`cd ${dir} && bun update && bun prune && bun dedupe`;
+for await (const file of new Glob("examples/*/package.json").scan()) {
+  await $`cd ${path.dirname(file)} && bun update && bun prune && bun dedupe`;
 }
