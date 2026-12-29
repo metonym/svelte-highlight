@@ -115,6 +115,8 @@ await replaceOnce(
   `  "${name}": \`// TODO: a short, multi-construct ${displayName} sample\`,\n};\n`,
 );
 
+await replaceOnce("tests/syntax-forms.ts", /\};\s*$/, `  "${name}": {},\n};\n`);
+
 {
   const path = "tests/languages.test.ts";
   const content = await Bun.file(path).text();
@@ -183,6 +185,7 @@ console.log(`Scaffolded "${name}" (${displayName}):
   scripts/custom-languages/${name}.js               (new)
   scripts/build-languages.ts                          (CUSTOM_LANGUAGE_NAMES)
   tests/differential-corpus.ts                        (CUSTOM_SNIPPETS)
+  tests/syntax-forms.ts                               (SYNTAX_FORMS)
   tests/languages.test.ts                             (language count)
   tests/${name}-language.test.ts                     (new)
   www/preview/${name}-preview-snippets.ts            (new)
@@ -192,10 +195,11 @@ console.log(`Scaffolded "${name}" (${displayName}):
 Next steps:
   1. Fill in the grammar body in scripts/custom-languages/${name}.js.
   2. Replace the TODO differential-corpus snippet with a real sample.
-  3. Write real assertions in tests/${name}-language.test.ts.
-  4. Add >= 3 real-world snippets to www/preview/${name}-preview-snippets.ts.
-  5. Run:
-     bun run build:lib && bun test tests/languages.test.ts tests/languages-golden.test.ts tests/${name}-language.test.ts --update-snapshots && bun run test:types
-  6. Add the snippet to the conformance corpus: bun scripts/build-conformance.ts
-  7. Format and lint what you changed: bun fix:changed
+  3. List the comments, strings, numbers and keywords of the language's reference in tests/syntax-forms.ts.
+  4. Write real assertions in tests/${name}-language.test.ts.
+  5. Add >= 3 real-world snippets to www/preview/${name}-preview-snippets.ts.
+  6. Run:
+     bun run build:lib && bun test tests/syntax-forms.test.ts tests/grammar-lint.test.ts tests/languages.test.ts tests/languages-golden.test.ts tests/${name}-language.test.ts --update-snapshots && bun run test:types
+  7. Add the snippet to the conformance corpus: bun scripts/build-conformance.ts
+  8. Format and lint what you changed: bun fix:changed
 `);
