@@ -89,7 +89,7 @@ const greet = (user: User): string => {
     display: flex;
     gap: 0.75rem;
     align-items: center;
-    border: 1px solid var(--cds-ui-04, #8d8d8d);
+    border: 1px solid var(--cds-border-strong-01, #8d8d8d);
     border-radius: 4px;
     padding: 0.25rem 0.75rem;
   }
@@ -103,7 +103,7 @@ const greet = (user: User): string => {
 
   .mode-button {
     cursor: pointer;
-    border: 1px solid var(--cds-ui-04, #8d8d8d);
+    border: 1px solid var(--cds-border-strong-01, #8d8d8d);
     border-radius: 4px;
     background: transparent;
     color: inherit;
@@ -113,9 +113,9 @@ const greet = (user: User): string => {
   }
 
   .mode-button.selected {
-    background: var(--cds-interactive-01, #0f62fe);
-    border-color: var(--cds-interactive-01, #0f62fe);
-    color: var(--cds-text-04, #ffffff);
+    background: var(--cds-button-primary, #0f62fe);
+    border-color: var(--cds-button-primary, #0f62fe);
+    color: var(--cds-text-on-color, #ffffff);
   }
 
   .hint {
