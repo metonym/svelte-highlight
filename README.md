@@ -3342,7 +3342,7 @@ Use `bind:this`, then call `scrollToLine(line)` -- works in both `virtualize` an
 | :-------------- | :------------------------------------------------------------------------ | :----------------------------------- |
 | text            | `string`                                                                   | `""`                                  |
 | done            | `boolean`                                                                  | `false`                               |
-| resolveLanguage | `(lang: string \| undefined, segment: FenceSegment) => LanguageType \| Promise<LanguageType> \| undefined` | resolves via `loadLanguage`, falling back to plaintext |
+| resolveLanguage | `(lang: string \| undefined, segment: FenceSegment) => LanguageType \| Promise<LanguageType \| undefined> \| undefined` | resolves via `loadLanguage`, falling back to plaintext |
 | caret           | `boolean`                                                                  | `true`                                |
 | autoScroll      | `boolean`                                                                  | `true`                                |
 | doneText        | `string`                                                                   | `"Code finished streaming"`           |
