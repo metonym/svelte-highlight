@@ -3534,8 +3534,8 @@ Import from `svelte-highlight/HighlightTokens.svelte`. See [Custom renderers](#c
 
 | Name     | Type                                                    | Default value |
 | :------- | :------------------------------------------------------ | :------------ |
-| code     | `any`                                                   | —             |
-| language | `LanguageType`                                          | —             |
+| code     | `any`                                                   | N/A (required) |
+| language | `LanguageType`                                          | N/A (required) |
 | theme    | `string \| ThemePalette`                                | `undefined`   |
 | color    | `string`                                                | `undefined`   |
 | line     | `Snippet<[tokens, index]>`                              | `undefined`   |
