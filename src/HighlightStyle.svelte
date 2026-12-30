@@ -152,6 +152,10 @@
   {/if}</svelte:head
 >
 
-<div class={scopeClass} style={inlineStyle} {...$$restProps}>
+<div
+  style={inlineStyle}
+  {...$$restProps}
+  class={$$restProps.class ?? scopeClass}
+>
   <slot {scopeClass} />
 </div>

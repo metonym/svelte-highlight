@@ -22,7 +22,7 @@
   $: regionLabel.set(title || label);
 </script>
 
-<div class="code-window {variant}" {...$$restProps}>
+<div {...$$restProps} class={$$restProps.class ?? `code-window ${variant}`}>
   <div class="titlebar">
     {#if variant === "macos"}
       <span class="titlebar-lead">
