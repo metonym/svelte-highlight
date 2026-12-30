@@ -11,7 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "svelte-highlight": "^8.0.0"
+    "svelte-highlight": "^8.0.3"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "latest",

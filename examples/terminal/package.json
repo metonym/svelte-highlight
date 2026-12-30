@@ -6,10 +6,10 @@
     "plain": "bun src/plain.js"
   },
   "dependencies": {
-    "svelte": "^5.61.1",
-    "svelte-highlight": "^8.0.0"
+    "svelte": "^5.64.0",
+    "svelte-highlight": "^8.0.3"
   },
   "devDependencies": {
-    "svelte-bun": "^0.11.2"
+    "svelte-bun": "^0.15.0"
   }
 }
