@@ -53,8 +53,7 @@ jobs:
       - name: Cache the base tree
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
-          # ostia names the tree <sha>-<hash of the --base-setup commands>.
-          path: node_modules/.cache/ostia/ab/${{ steps.base.outputs.sha }}-*
+          path: .ostia/ab
           key: ostia-ab-${{ runner.os }}-${{ steps.base.outputs.sha }}
 
       - name: Run bench:ab
