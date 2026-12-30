@@ -6,15 +6,15 @@
     "build": "rollup -c"
   },
   "dependencies": {
-    "svelte-highlight": "^8.0.0"
+    "svelte-highlight": "^8.0.3"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "latest",
     "@rollup/plugin-node-resolve": "latest",
+    "@rollup/plugin-terser": "latest",
     "@tsconfig/svelte": "latest",
     "rollup": "latest",
     "rollup-plugin-svelte": "latest",
-    "rollup-plugin-terser": "latest",
     "svelte": "latest",
     "svelte-preprocess": "latest",
     "typescript": "^6.0.3"
