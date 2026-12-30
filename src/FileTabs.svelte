@@ -121,7 +121,7 @@
   });
 </script>
 
-<div class="file-tabs" bind:this={root} {...$$restProps}>
+<div bind:this={root} {...$$restProps} class={$$restProps.class ?? "file-tabs"}>
   <div role="tablist" class="tablist">
     {#each files as file, index (file)}
       <button

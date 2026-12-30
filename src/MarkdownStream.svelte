@@ -178,7 +178,7 @@
   }
 </script>
 
-<div class="shl-md" aria-busy={!done} {...$$restProps}>
+<div aria-busy={!done} {...$$restProps} class={$$restProps.class ?? "shl-md"}>
   {#each segments as segment (segment.id)}
     {@const languageKey =
       segment.kind === "fence" ? cacheKey(segment.lang) : ""}
