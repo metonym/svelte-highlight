@@ -12,7 +12,7 @@ describe("CodeToolbar SSR", () => {
 
     expect(body).toContain('role="toolbar"');
     expect(body).toMatch(
-      /class="shl-toolbar hljs svelte-[\w-]+ shl-toolbar-sticky"/,
+      /class="shl-toolbar hljs shl-toolbar-sticky svelte-[\w-]+"/,
     );
     expect(body).toContain('data-language="typescript"');
     expect(body).toContain("typescript");

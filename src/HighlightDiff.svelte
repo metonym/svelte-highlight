@@ -78,8 +78,11 @@
 </script>
 
 <div
-  class="shl-diff-layout shl-diff-theme {className ?? ''}"
-  class:shl-diff-colorblind={palette === "colorblind"}
+  class={[
+    "shl-diff-layout shl-diff-theme",
+    className,
+    { "shl-diff-colorblind": palette === "colorblind" },
+  ]}
   {style}
 >
   <DiffView

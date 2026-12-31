@@ -137,7 +137,7 @@
   style:border-radius="var(--border-radius, 0)"
   {...rest}><code
     bind:this={element}
-    class:hljs={true}
+    class="hljs"
     contenteditable={readonly ? "false" : "true"}
     spellcheck="false"
     tabindex="0"

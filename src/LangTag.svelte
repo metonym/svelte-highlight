@@ -20,17 +20,16 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <pre
-  class:langtag
-  class:wrap
   data-language={languageName}
   style:overflow-x="var(--overflow-x, auto)"
   style:overflow-y="var(--overflow-y, auto)"
   style:border-radius="var(--border-radius, 0)"
   style:width="var(--width, auto)"
   style:max-width="var(--max-width, none)"
-  {...rest}><code
+  {...rest}
+  class={[rest.class, { langtag, wrap }]}><code
     bind:this={codeElement}
-    class:hljs={true}
+    class="hljs"
     tabindex="0"
     role="region"
     aria-label={label ?? region?.label ?? "Code"}

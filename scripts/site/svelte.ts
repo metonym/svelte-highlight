@@ -16,6 +16,10 @@ export const options = {
   // brings its components' styles in its JS (and the prerender, in <head>).
   css: "injected",
   preprocess: [optimizeImports()],
+  compilerOptions: {
+    // The site's components are in legacy mode.
+    warningFilter: ({ code }) => !code.endsWith("_deprecated"),
+  },
 } satisfies SvelteBunOptions;
 
 export default svelte(options);

@@ -27,7 +27,7 @@ bun i svelte-highlight
 yarn add svelte-highlight
 ```
 
-Version 8 needs Svelte 5.26 or later. For Svelte 3 and 4, install `svelte-highlight@7`. See [MIGRATION.md](MIGRATION.md) to upgrade from version 7.
+Version 8 needs Svelte 5.56 or later. For Svelte 3 and 4, install `svelte-highlight@7`. See [MIGRATION.md](MIGRATION.md) to upgrade from version 7.
 
 ## Basic Usage
 

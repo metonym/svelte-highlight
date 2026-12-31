@@ -1,6 +1,6 @@
 # Migrating from version 7 to version 8
 
-Version 8 is written in Svelte 5 runes. It needs Svelte 5.26 or later. Your own components can stay in legacy mode. Callback props and snippets work there too.
+Version 8 is written in Svelte 5 runes. It needs Svelte 5.56 or later. Your own components can stay in legacy mode. Callback props and snippets work there too.
 
 ## Steps
 

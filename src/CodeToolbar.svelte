@@ -22,8 +22,7 @@
   role="toolbar"
   aria-label={label}
   {...rest}
-  class={["shl-toolbar hljs", className]}
-  class:shl-toolbar-sticky={sticky}
+  class={["shl-toolbar hljs", className, { "shl-toolbar-sticky": sticky }]}
 >
   <div class="shl-toolbar-start">
     {#if title}
