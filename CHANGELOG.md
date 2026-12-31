@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.1.0](https://github.com/metonym/svelte-highlight/releases/tag/v8.1.0) - 2026-12-30
+
+**Features**
+
+- require Svelte 5.56 or later; apps on 5.26 to 5.55 need to upgrade Svelte first ([#723](https://github.com/metonym/svelte-highlight/pull/723))
+- the components no longer cause deprecation warnings on Svelte 5.62 and later, which deprecates `class:`, `use:` and `{@const}` ([#723](https://github.com/metonym/svelte-highlight/pull/723))
+
+**Fixes**
+
+- `AnsiOutput`, `CodeWindow`, `FileTabs`, `HighlightStyle` and `MarkdownStream` keep their own class when `class` is `undefined`, which removed it and the styles that depend on it ([#723](https://github.com/metonym/svelte-highlight/pull/723))
+- `DiffFileList`, `DiffMinimap`, `DiffStats`, `DiffView` and `HighlightDiff` accept an array or object `class`, which rendered as `[object Object]` or a comma-separated string ([#723](https://github.com/metonym/svelte-highlight/pull/723))
+
 ## [8.0.3](https://github.com/metonym/svelte-highlight/releases/tag/v8.0.3) - 2026-12-28
 
 **Fixes**
