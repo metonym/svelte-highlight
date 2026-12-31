@@ -76,6 +76,12 @@ The components are written in Svelte 5 runes. See [MIGRATION.md](https://github.
 - importing `HighlightAuto` adds 79 KB gzipped instead of 446 KB
 - `DiffView` no longer renders rows again while the same rows are in range (about 6% faster scrolling on a 50,000-line diff)
 
+## [7.28.6](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.6) - 2026-12-30
+
+**Fixes**
+
+- `AnsiOutput`, `CodeWindow`, `FileTabs`, `HighlightStyle` and `MarkdownStream` keep their own class when `class` is `undefined`, which removed it and the styles that depend on it ([#724](https://github.com/metonym/svelte-highlight/pull/724))
+
 ## [7.28.5](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.5) - 2026-12-29
 
 **Fixes**
