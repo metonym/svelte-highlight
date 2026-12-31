@@ -116,6 +116,6 @@
   {/if}</svelte:head
 >
 
-<div class={scopeClass} style={inlineStyle} {...rest}>
+<div style={inlineStyle} {...rest} class={rest.class ?? scopeClass}>
   {@render children?.({ scopeClass })}
 </div>
