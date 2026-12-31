@@ -50,6 +50,8 @@ export default {
     "types",
     "bench",
     "www",
+    "spec",
+    "tsconfig.core.json",
     "README.md",
     "SUPPORTED_LANGUAGES.md",
     "SUPPORTED_STYLES.md",
