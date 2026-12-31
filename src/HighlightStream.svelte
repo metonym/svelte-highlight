@@ -246,14 +246,13 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <pre
     bind:this={container}
-    class:hljs={true}
-    class:shl-virtual={true}
     tabindex="0"
     role="region"
     aria-label={label ?? region?.label ?? "Code"}
     aria-busy={!done}
     onscroll={handleScroll}
-    {...rest}><code
+    {...rest}
+    class={["hljs shl-virtual", rest.class]}><code
       >{#if !mounted}{code}{:else}<span
         class="shl-virtual-sizer"
         style="height: {lineCount * lineHeight}px;"
@@ -285,7 +284,7 @@
       tabindex="0"
       role="region"
       aria-label={label ?? region?.label ?? "Code"}></code>{:else}<code
-      class:hljs={true}
+      class="hljs"
       tabindex="0"
       role="region"
       aria-label={label ?? region?.label ?? "Code"}>{@html firstHtml}</code

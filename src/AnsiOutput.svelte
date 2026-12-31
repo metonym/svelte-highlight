@@ -19,12 +19,11 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <pre
-  class="ansi"
-  class:wrap
   tabindex="0"
   role="region"
   aria-label={label ?? region?.label ?? "Terminal output"}
-  {...rest}><code
+  {...rest}
+  class={[rest.class ?? "ansi", { wrap }]}><code
     >{#each segments as segment}{#if segment.link}<a
       href={segment.link}
       rel="noopener noreferrer"

@@ -49,7 +49,6 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
-  class:langtag
   data-language={languageName}
   style:overflow-x="var(--overflow-x, auto)"
   style:overflow-y="var(--overflow-y, auto)"
@@ -60,17 +59,18 @@
   role="region"
   aria-label={label ?? region?.label ?? "Code with line numbers"}
   {...rest}
+  class={[rest.class, { langtag }]}
 >
   <table role="presentation">
-    <tbody class:hljs={true}>
+    <tbody class="hljs">
       {#each renderedLines as line, i}
-        {@const lineNumber = i + startingLineNumber}
-        {@const lineState = lineStates[i]}
-        {@const background = lineBackground(lineState)}
-        <tr class:dimmed={focusMode && !lineState}>
+        {const lineNumber = $derived(i + startingLineNumber)}
+        {const lineState = $derived(lineStates[i])}
+        {const background = $derived(lineBackground(lineState))}
+        <tr class={{ dimmed: focusMode && !lineState }}>
           <td
             aria-hidden="true"
-            class:hljs={true}
+            class="hljs"
             style:position="sticky"
             style:inset-inline-start="0"
             style:text-align="end"
@@ -81,13 +81,13 @@
               {lineNumber}
             </code>
             {#if background}
-              <div class:line-background={true} style:background></div>
+              <div class="line-background" style:background></div>
             {/if}
           </td>
           <td>
-            <pre class:wrap><code>{@html line || "\n"}</code></pre>
+            <pre class={{ wrap }}><code>{@html line || "\n"}</code></pre>
             {#if background}
-              <div class:line-background={true} style:background></div>
+              <div class="line-background" style:background></div>
             {/if}
           </td>
         </tr>

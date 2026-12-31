@@ -29,8 +29,11 @@
 >
   {#each marks as mark (mark.rowIndex)}
     <span
-      class="shl-diff-mark shl-diff-mark-{mark.kind}"
-      class:shl-diff-mark-rejected={mark.decision === "rejected"}
+      class={[
+        "shl-diff-mark",
+        `shl-diff-mark-${mark.kind}`,
+        { "shl-diff-mark-rejected": mark.decision === "rejected" },
+      ]}
       style="top: {mark.top * 100}%; height: max(2px, {mark.height * 100}%);"
     ></span>
   {/each}

@@ -25,7 +25,7 @@
     "upgrade-examples": "bun scripts/upgrade-examples.ts"
   },
   "peerDependencies": {
-    "svelte": "^5.26.0"
+    "svelte": "^5.56.0"
   },
   "peerDependenciesMeta": {
     "svelte": {
@@ -49,10 +49,10 @@
     "postcss-inline-css-vars": "^0.1.0",
     "postcss-merge-rules": "^9.1.5",
     "statius": "0.15.0",
-    "svelte": "^5.61.0",
+    "svelte": "^5.64.0",
     "svelte-bun": "^0.16.0",
     "svelte-lint": "^0.12.0",
-    "svelte-min": "npm:svelte@5.26.0",
+    "svelte-min": "npm:svelte@5.56.0",
     "svelte-typecheck": "^0.11.1"
   },
   "repository": {

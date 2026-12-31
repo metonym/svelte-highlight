@@ -63,10 +63,11 @@
     handleClick();
     onclick?.(event);
   }}
-  class:static={!(absolute ?? !inToolbar)}
-  class:toolbar={inToolbar}
-  class:copied
   {...rest}
+  class={[
+    rest.class,
+    { static: !(absolute ?? !inToolbar), toolbar: inToolbar, copied },
+  ]}
 >
   {#if children}
     {@render children({ copied, copying })}

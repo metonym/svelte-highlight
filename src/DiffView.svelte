@@ -475,11 +475,16 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <section
-  class="shl-diff shl-diff-theme {className ?? ''}"
-  class:shl-diff-split={view === "split"}
-  class:shl-diff-colorblind={palette === "colorblind"}
-  class:shl-diff-streaming={snapshot.streaming}
-  class:shl-diff-wrap={wrap}
+  class={[
+    "shl-diff shl-diff-theme",
+    className,
+    {
+      "shl-diff-split": view === "split",
+      "shl-diff-colorblind": palette === "colorblind",
+      "shl-diff-streaming": snapshot.streaming,
+      "shl-diff-wrap": wrap,
+    },
+  ]}
   data-select={selectSide}
   aria-label="Diff: {stats.additions} additions, {stats.deletions} deletions"
   tabindex="0"
@@ -505,27 +510,32 @@
       >
         <div
           bind:this={windowEl}
-          class="shl-diff-window"
-          class:shl-diff-window-flat={!virtualized}
+          class={["shl-diff-window", { "shl-diff-window-flat": !virtualized }]}
           style={virtualized
             ? `transform: translateY(${windowTop}px);`
             : undefined}
         >
           {#each visible as item (item.row.key)}
-            {@const row = item.row}
-            {@const decision =
-              row.change === undefined ? undefined : decisions.get(row.change)}
+            {const row = $derived(item.row)}
+            {const decision = $derived(
+              row.change === undefined ? undefined : decisions.get(row.change),
+            )}
             <div
-              class="shl-diff-row shl-diff-{row.kind}"
-              class:shl-diff-moved={row.moved !== undefined}
-              class:shl-diff-current={row.change !== undefined &&
-                row.change === current}
-              class:shl-diff-accepted={decision === "accepted"}
-              class:shl-diff-rejected={decision === "rejected"}
-              class:shl-diff-unpaired-old={row.kind === "change" &&
-                row.old === undefined}
-              class:shl-diff-unpaired-new={row.kind === "change" &&
-                row.new === undefined}
+              class={[
+                "shl-diff-row",
+                `shl-diff-${row.kind}`,
+                {
+                  "shl-diff-moved": row.moved !== undefined,
+                  "shl-diff-current":
+                    row.change !== undefined && row.change === current,
+                  "shl-diff-accepted": decision === "accepted",
+                  "shl-diff-rejected": decision === "rejected",
+                  "shl-diff-unpaired-old":
+                    row.kind === "change" && row.old === undefined,
+                  "shl-diff-unpaired-new":
+                    row.kind === "change" && row.new === undefined,
+                },
+              ]}
               style="{wrap || row.note
                 ? 'min-height'
                 : 'height'}: {lineHeight}px;"
@@ -669,7 +679,7 @@
                 >
               {/if}
               {#if row.first && row.change !== undefined && (review || actions)}
-                {@const change = row.change}
+                {const change = $derived(row.change)}
                 <span class="shl-diff-actions" role="cell">
                   {#if actions}{@render actions({
                       change,

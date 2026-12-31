@@ -115,8 +115,7 @@
         type="button"
         role="tab"
         id="{baseId}-tab-{index}"
-        class="tab"
-        class:active={file === current}
+        class={["tab", { active: file === current }]}
         aria-controls="{baseId}-panel"
         tabindex={file === current ? 0 : -1}
         aria-selected={file === current}

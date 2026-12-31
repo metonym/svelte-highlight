@@ -180,7 +180,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <pre {...rest}><code
-    class:hljs={true}
+    class="hljs"
     tabindex="0"
     role="region"
     aria-label={label ?? region?.label ?? "Code"}

@@ -214,13 +214,12 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <pre
   bind:this={container}
-  class:shl-virtual={true}
-  class:hljs={true}
   tabindex="0"
   role="region"
   aria-label={label ?? region?.label ?? "Code"}
   onscroll={handleScroll}
-  {...rest}><code
+  {...rest}
+  class={["hljs shl-virtual", rest.class]}><code
     >{#if prerendered}{@html prerendered.head}{prerendered.rest}{:else}<span
       class="shl-virtual-sizer"
       style="height: {lineCount * lineHeight}px;"

@@ -82,7 +82,17 @@ const out = await Bun.build({
   splitting: true,
   // Tests route chunks by Vite-style names, such as highlight-cascade-<hash>.js.
   naming: { chunk: "[name]-[hash].[ext]" },
-  plugins: [fixtureList, fixtureCss, alias, svelte()],
+  plugins: [
+    fixtureList,
+    fixtureCss,
+    alias,
+    svelte({
+      compilerOptions: {
+        // The fixtures are in legacy mode.
+        warningFilter: ({ code }) => !code.endsWith("_deprecated"),
+      },
+    }),
+  ],
 });
 if (!out.success) {
   console.error(out.logs);

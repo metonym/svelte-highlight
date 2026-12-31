@@ -122,7 +122,9 @@
         <div class="shl-md-text">{segment.text}</div>
       {/if}
     {:else}
-      {@const language = languages[cacheKey(segment.lang)] ?? plaintext}
+      {const language = $derived(
+        languages[cacheKey(segment.lang)] ?? plaintext,
+      )}
       {#if fence}
         {@render fence({ segment, language })}
       {:else}

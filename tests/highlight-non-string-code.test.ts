@@ -10,7 +10,7 @@ const { default: HighlightAutoSync } =
 describe("non-string code does not crash hljs during SSR", () => {
   it.each([
     ["Highlight", 42, Highlight, "42</span></code>"],
-    ["Highlight", undefined, Highlight, 'hljs"></code>'],
+    ["Highlight", undefined, Highlight, 'aria-label="Code"></code>'],
     ["HighlightAuto", 42, HighlightAuto, ">42</code>"],
     ["HighlightAutoSync", 42, HighlightAutoSync, "42</span></code>"],
   ])("%s renders %p", (_name, code, component, expected) => {

@@ -189,18 +189,18 @@
   }
 
   /**
-   * @param {HTMLElement} node
    * @param {string} key
+   * @returns {import("svelte/attachments").Attachment<HTMLElement>}
    */
-  function track(node, key) {
-    node.dataset.key = key;
-    observer?.observe(node);
-    resizer?.observe(node);
-    return {
-      destroy() {
+  function track(key) {
+    return (node) => {
+      node.dataset.key = key;
+      observer?.observe(node);
+      resizer?.observe(node);
+      return () => {
         observer?.unobserve(node);
         resizer?.unobserve(node);
-      },
+      };
     };
   }
 
@@ -278,14 +278,13 @@
 
 <div {...rest} class="shl-diff-file-list shl-diff-theme {className ?? ''}">
   {#each files as file, index (keyOf(file, index))}
-    {@const key = keyOf(file, index)}
-    {@const fileStats = statsOf(file, key)}
-    {@const isCollapsed = collapsed.has(key)}
+    {const key = $derived(keyOf(file, index))}
+    {const fileStats = $derived(statsOf(file, key))}
+    {const isCollapsed = $derived(collapsed.has(key))}
     <section
-      class="shl-diff-file"
-      class:shl-diff-file-collapsed={isCollapsed}
+      class={["shl-diff-file", { "shl-diff-file-collapsed": isCollapsed }]}
       bind:this={sections[index]}
-      use:track={key}
+      {@attach track(key)}
       aria-label={file.path}
     >
       {#if header}{@render header({
