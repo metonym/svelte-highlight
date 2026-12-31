@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.28.6](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.6) - 2026-12-30
+
+**Fixes**
+
+- `AnsiOutput`, `CodeWindow`, `FileTabs`, `HighlightStyle` and `MarkdownStream` keep their own class when `class` is `undefined`, which removed it and the styles that depend on it ([#724](https://github.com/metonym/svelte-highlight/pull/724))
+
 ## [7.28.5](https://github.com/metonym/svelte-highlight/releases/tag/v7.28.5) - 2026-12-29
 
 **Fixes**
