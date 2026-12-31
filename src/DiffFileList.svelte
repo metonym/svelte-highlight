@@ -276,7 +276,7 @@
   };
 </script>
 
-<div {...rest} class="shl-diff-file-list shl-diff-theme {className ?? ''}">
+<div {...rest} class={["shl-diff-file-list shl-diff-theme", className]}>
   {#each files as file, index (keyOf(file, index))}
     {const key = $derived(keyOf(file, index))}
     {const fileStats = $derived(statsOf(file, key))}

@@ -113,7 +113,7 @@
   );
 </script>
 
-<div class="shl-md" aria-busy={!done} {...rest}>
+<div aria-busy={!done} {...rest} class={rest.class ?? "shl-md"}>
   {#each segments as segment (segment.id)}
     {#if segment.kind === "text"}
       {#if prose}

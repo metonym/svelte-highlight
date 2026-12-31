@@ -10,7 +10,7 @@
   $effect(() => diff.on("navigate", (detail) => (position = detail)));
 </script>
 
-<span {...rest} class="shl-diff-stats shl-diff-theme {className ?? ''}">
+<span {...rest} class={["shl-diff-stats shl-diff-theme", className]}>
   <span class="shl-diff-stats-add">+{stats.additions}</span>
   <span class="shl-diff-stats-del">−{stats.deletions}</span>
   <span>

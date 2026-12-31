@@ -22,7 +22,7 @@
 
 <div
   {...rest}
-  class="shl-diff-minimap shl-diff-theme {className ?? ''}"
+  class={["shl-diff-minimap shl-diff-theme", className]}
   title="Changes in this file. Click to jump."
   role="presentation"
   onclick={handleClick}

@@ -21,7 +21,7 @@
   setContext(CODE_REGION, region);
 </script>
 
-<div class="code-window {variant}" {...rest}>
+<div {...rest} class={rest.class ?? `code-window ${variant}`}>
   <div class="titlebar">
     {#if variant === "macos"}
       <span class="titlebar-lead">
